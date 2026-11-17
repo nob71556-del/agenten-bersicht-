@@ -1,0 +1,158 @@
+//
+//  NativeBridge.swift
+//  FastFlow
+//
+//  Verbindung zwischen Web-App und iOS. Die Web-App ruft
+//  window.webkit.messageHandlers.fastflow.postMessage({ type: ... }) auf und bekommt
+//  ein Promise mit der Antwort zurück.
+//
+//  Nachrichten:
+//    haptic                 { style: "light" | "medium" | "success" }
+//    storage.get            -> String? (gespeicherter App-Zustand als JSON)
+//    storage.set            { value: String }
+//    notifications.request  -> Bool (Erlaubnis erteilt?)
+//    notifications.schedule { items: [{ id, at (ms seit 1970), title, body }] } -> Anzahl geplant
+//    notifications.clear
+//
+
+import Foundation
+import UIKit
+import UserNotifications
+import WebKit
+
+final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
+    private static let notificationPrefix = "ff."
+    /// iOS erlaubt höchstens 64 ausstehende lokale Mitteilungen pro App.
+    private static let maxPending = 60
+
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage,
+        replyHandler: @escaping (Any?, String?) -> Void
+    ) {
+        guard let body = message.body as? [String: Any], let type = body["type"] as? String else {
+            replyHandler(nil, "invalid message")
+            return
+        }
+
+        switch type {
+        case "haptic":
+            Haptics.play(body["style"] as? String ?? "light")
+            replyHandler(true, nil)
+
+        case "storage.get":
+            replyHandler(AppStorageFile.read(), nil)
+
+        case "storage.set":
+            if let value = body["value"] as? String {
+                AppStorageFile.write(value)
+                replyHandler(true, nil)
+            } else {
+                replyHandler(nil, "missing value")
+            }
+
+        case "notifications.request":
+            Task { @MainActor in
+                let granted = (try? await UNUserNotificationCenter.current()
+                    .requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+                replyHandler(granted, nil)
+            }
+
+        case "notifications.schedule":
+            let items = body["items"] as? [[String: Any]] ?? []
+            Task { @MainActor in
+                let count = await Self.schedule(items)
+                replyHandler(count, nil)
+            }
+
+        case "notifications.clear":
+            Task { @MainActor in
+                await Self.removeOurPending()
+                replyHandler(true, nil)
+            }
+
+        default:
+            replyHandler(nil, "unknown type \(type)")
+        }
+    }
+
+    // MARK: Mitteilungen
+
+    private static func removeOurPending() async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests()
+        let ids = pending.map(\.identifier).filter { $0.hasPrefix(notificationPrefix) }
+        center.removePendingNotificationRequests(withIdentifiers: ids)
+    }
+
+    private static func schedule(_ items: [[String: Any]]) async -> Int {
+        let center = UNUserNotificationCenter.current()
+        await removeOurPending()
+        let settings = await center.notificationSettings()
+        guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return 0 }
+
+        let now = Date()
+        var added = 0
+        for item in items.prefix(maxPending) {
+            guard let id = item["id"] as? String, id.hasPrefix(notificationPrefix),
+                  let atMs = item["at"] as? Double,
+                  let title = item["title"] as? String else { continue }
+            let fireDate = Date(timeIntervalSince1970: atMs / 1000)
+            let interval = fireDate.timeIntervalSince(now)
+            guard interval > 1 else { continue }
+
+            let content = UNMutableNotificationContent()
+            content.title = title
+            content.body = item["body"] as? String ?? ""
+            content.sound = .default
+            // Absoluter Zeitabstand: unabhängig von Zeitzone und Sommerzeit korrekt.
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+            do {
+                try await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+                added += 1
+            } catch {
+                continue
+            }
+        }
+        return added
+    }
+}
+
+// MARK: - Haptik
+
+enum Haptics {
+    static func play(_ style: String) {
+        DispatchQueue.main.async {
+            switch style {
+            case "success":
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+            case "medium":
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            default:
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
+        }
+    }
+}
+
+// MARK: - Dauerhafter Speicher
+
+/// Speichert den App-Zustand als JSON-Datei in „Application Support“.
+/// Sicherer als nur der WebView-Speicher, den iOS in Ausnahmefällen leeren kann.
+enum AppStorageFile {
+    private static var url: URL? {
+        guard let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("fastflow-state.json")
+    }
+
+    static func read() -> String? {
+        guard let url, let data = try? Data(contentsOf: url) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    static func write(_ value: String) {
+        guard let url, let data = value.data(using: .utf8) else { return }
+        try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+}

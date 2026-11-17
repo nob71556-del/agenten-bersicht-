@@ -476,7 +476,7 @@ function validate(plan) {
 }
 function plannedReminders(date, plan, lead, limit) {
   const out = [];
-  for (const w of intervals(date, plan).filter(x => x.end > date)) {
+  for (const w of intervals(date, plan, -2, 31).filter(x => x.end > date)) {
     if (w.start > date) out.push({ at: w.start, title: 'Essensfenster ist offen', body: `Dein Fenster läuft ${hoursText(Math.round((w.end - w.start) / 60000))}.` });
     const warn = new Date(w.end - lead * 60000);
     if (warn > date && warn > w.start) out.push({ at: warn, title: 'Essensfenster schließt bald', body: `Noch ${hoursText(lead)}, dann beginnt deine Fastenphase.` });
@@ -545,6 +545,12 @@ function emaTrend(weights, alpha = 0.1) {
 // ================= Hilfen =================
 const $ = id => document.getElementById(id);
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Brücke zur iOS-App (WKWebView). Im Browser nicht vorhanden.
+const NATIVE = window.webkit?.messageHandlers?.fastflow ? { call: msg => window.webkit.messageHandlers.fastflow.postMessage(msg) } : null;
+const nativeCall = msg => NATIVE ? Promise.resolve().then(() => NATIVE.call(msg)).catch(() => null) : Promise.resolve(null);
+const haptic = style => { if (NATIVE) nativeCall({ type: 'haptic', style }); };
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toM = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const fmtM = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
@@ -754,7 +760,9 @@ function updateSea() {
 
 // ================= Effekte =================
 document.addEventListener('pointerdown', e => {
-  const b = e.target.closest('button'); if (!b || b.disabled || REDUCE || b.classList.contains('otterbtn')) return;
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  haptic(b.classList.contains('primary') ? 'medium' : 'light');
+  if (REDUCE || b.classList.contains('otterbtn')) return;
   const r = b.getBoundingClientRect(), s = Math.max(r.width, r.height);
   const sp = document.createElement('span'); sp.className = 'ripple';
   sp.style.width = sp.style.height = s + 'px'; sp.style.left = (e.clientX - r.left - s / 2) + 'px'; sp.style.top = (e.clientY - r.top - s / 2) + 'px';
@@ -765,6 +773,7 @@ function toast(msg) {
   $('toastRoot').replaceChildren(t); setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 2200);
 }
 function celebrate() {
+  haptic('success');
   if (REDUCE) return;
   const cx = window.innerWidth / 2, cy = window.innerHeight * 0.45;
   for (let i = 0; i < 26; i++) {
@@ -800,6 +809,7 @@ let pendingPlanSave = null;
 const store = {
   mode: 'local', col: null, unsub: null,
   async init() {
+    if (NATIVE) { this.nativeRaw = await nativeCall({ type: 'storage.get' }); return this.fallback(null); }
     let db = null, uid = null;
     try {
       if (window.claude?.use) {
@@ -834,13 +844,15 @@ const store = {
     if (this.unsub) { try { this.unsub(); } catch (e) {} this.unsub = null; }
     this.mode = 'local'; this.col = null; this.notice = msg;
     try {
-      const s = JSON.parse(localStorage.getItem(LS_KEY));
+      const s = JSON.parse(this.nativeRaw || lsGet(LS_KEY));
       if (s && Array.isArray(s.plan) && s.plan.length === 7) Object.assign(state, { plan: s.plan, planSaved: !!s.planSaved, jokers: s.jokers ?? 2, sessions: s.sessions || [], weights: s.weights || [], profile: s.profile || null });
     } catch (e) {}
     if (!state.ready) boot(); else refresh();
   },
   saveLocal() {
-    try { localStorage.setItem(LS_KEY, JSON.stringify({ plan: state.plan, planSaved: state.planSaved, jokers: state.jokers, sessions: state.sessions, weights: state.weights, profile: state.profile })); } catch (e) {}
+    const json = JSON.stringify({ plan: state.plan, planSaved: state.planSaved, jokers: state.jokers, sessions: state.sessions, weights: state.weights, profile: state.profile });
+    lsSet(LS_KEY, json);
+    if (NATIVE) { this.nativeRaw = json; nativeCall({ type: 'storage.set', value: json }); }
   },
   async savePlan() { if (this.mode === 'db') await this.col.doc('plan').set({ rules: state.plan, jokers: state.jokers }); else this.saveLocal(); },
   async saveProfile() { if (this.mode === 'db') await this.col.doc('profile').set({ name: state.profile.name, onboarded: true, since: state.profile.since || Date.now() }); else this.saveLocal(); },
@@ -865,7 +877,7 @@ function savePlanSoon() {
   state.planSaved = true; clearTimeout(pendingPlanSave);
   pendingPlanSave = setTimeout(async () => {
     try { await store.savePlan(); toast('Plan gespeichert'); } catch (e) { toast('Plan konnte nicht gespeichert werden'); }
-    pendingPlanSave = null; recordCompleted();
+    pendingPlanSave = null; recordCompleted(); scheduleNative();
   }, 500);
 }
 let recording = false;
@@ -1276,7 +1288,8 @@ function viewProfil() {
     <div class="card"><h2>Name</h2>
       <div class="row"><input type="text" id="nameInput" maxlength="30" value="${esc(state.profile?.name || '')}" aria-label="Dein Name" style="flex:1 1 180px"><button type="button" id="saveName">Speichern</button></div></div>
     <div class="card"><h2>Erinnerungen</h2>
-      <p class="muted small">So würde dich die iOS-App erinnern. Diese Webseite selbst kann keine Mitteilungen senden.</p>
+      ${NATIVE ? `<div class="row between"><span><b>Mitteilungen</b><br><span class="muted small">Erinnerung, wenn dein Fenster öffnet und kurz bevor es schließt</span></span><label class="switch"><input type="checkbox" id="notifyToggle" ${notify.on ? 'checked' : ''} aria-label="Mitteilungen aktiv"><span></span></label></div>`
+        : `<p class="muted small">So würde dich die iOS-App erinnern. Diese Webseite selbst kann keine Mitteilungen senden.</p>`}
       <label class="field">Vorlauf vor Fensterende (Minuten)<input type="number" id="leadInput" min="5" max="120" step="5" value="${lead}" style="width:8em"></label>
       <ul class="sess">${rem.length ? rem.map((r, k) => `<li style="animation-delay:${k * 40}ms"><span class="mono muted">${DAYS[dayIdx(r.at)]} ${ddmm(r.at)} · ${hhmm(r.at)}</span><b>${r.title}</b><span class="muted small">${r.body}</span></li>`).join('') : '<li class="muted">Keine Erinnerungen geplant.</li>'}</ul></div>
     <div class="card"><h2>Serie & Joker</h2>
@@ -1287,12 +1300,20 @@ function viewProfil() {
       ${simulated ? `<p class="small">Testzeit aktiv: ${FULL[dayIdx(now)]} ${ddmm(now)} ${hhmm(now)} Uhr</p>` : ''}</div>
     <div class="card"><h2>Gesundheit</h2>
       <p class="small">FastFlow ist nur für Erwachsene und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten bitte vorher ärztlichen Rat einholen. Bei Schwindel, Unwohlsein oder starkem Hunger: Fasten beenden und etwas essen.</p></div>
-    <div class="card"><h2>Speicher</h2><p class="small muted">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : 'Deine Daten liegen nur in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p>
+    <div class="card"><h2>Speicher</h2><p class="small muted">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : NATIVE ? 'Deine Daten liegen nur auf diesem iPhone.' : 'Deine Daten liegen nur in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p>
       <button type="button" class="danger" id="resetAll">Alles zurücksetzen</button>
       <div class="row" id="resetConfirm" hidden><span class="small">Profil, Plan, Verlauf und Gewichte löschen und neu einrichten?</span><button type="button" class="danger" id="resetYes">Ja, alles löschen</button><button type="button" class="ghost" id="resetNo">Abbrechen</button></div></div>
   </div>`;
 }
-let profilLead = 30;
+let profilLead = Math.min(120, Math.max(5, +(lsGet('ff-notify-lead') || 30)));
+const notify = { on: lsGet('ff-notify-on') === '1' };
+/** Plant echte iOS-Mitteilungen für die nächsten Wochen (max. 60, iOS erlaubt 64). */
+function scheduleNative() {
+  if (!NATIVE) return;
+  if (!notify.on || !state.profile) { nativeCall({ type: 'notifications.clear' }); return; }
+  const items = plannedReminders(new Date(), state.plan, profilLead, 60).map((r, i) => ({ id: 'ff.' + r.at.getTime() + '.' + i, at: r.at.getTime(), title: r.title, body: r.body }));
+  nativeCall({ type: 'notifications.schedule', items });
+}
 
 // ================= Onboarding =================
 const ob = { step: 0, name: '', adult: false, health: false, preset: 'p16', blocked: false };
@@ -1383,7 +1404,7 @@ function showOnboarding() {
 }
 function showApp() {
   $('onboard').hidden = true; $('app').hidden = false; $('tabbar').hidden = false; $('buddy').hidden = false;
-  mountOtters(); renderView(); recordCompleted(); watchStage();
+  mountOtters(); renderView(); recordCompleted(); watchStage(); scheduleNative();
   setTimeout(() => floNext(currentView(), true), 700);
 }
 function boot() {
@@ -1408,7 +1429,15 @@ $('app').addEventListener('change', async e => {
     t.blur(); savePlanSoon(); renderView(false);
     const hints = validate(state.plan); if (hints.length) floSay(`Mir ist was aufgefallen: ${hints[0].msg}`);
   } else if (t.id === 'simInput' && t.value) { now = new Date(t.value); simulated = true; renderView(false); toast('Testzeit gesetzt'); }
-  else if (t.id === 'leadInput') { profilLead = Math.min(120, Math.max(5, Math.round(+t.value || 30))); t.blur(); renderView(false); }
+  else if (t.id === 'leadInput') { profilLead = Math.min(120, Math.max(5, Math.round(+t.value || 30))); lsSet('ff-notify-lead', String(profilLead)); t.blur(); renderView(false); scheduleNative(); }
+  else if (t.id === 'notifyToggle') {
+    if (t.checked) {
+      const granted = await nativeCall({ type: 'notifications.request' });
+      if (!granted) { t.checked = false; toast('Mitteilungen sind in den iOS-Einstellungen aus'); return; }
+      notify.on = true; lsSet('ff-notify-on', '1'); scheduleNative(); toast('Erinnerungen aktiv');
+      floSay(`Ab jetzt stupse ich dich an, wenn die Flut kommt und kurz bevor die Ebbe beginnt.`, { happy: true });
+    } else { notify.on = false; lsSet('ff-notify-on', '0'); scheduleNative(); toast('Erinnerungen aus'); }
+  }
   else if (t.id === 'jokerInput') { state.jokers = Math.min(10, Math.max(0, Math.round(+t.value || 0))); t.blur(); savePlanSoon(); }
 });
 $('app').addEventListener('submit', async e => {
@@ -1468,6 +1497,7 @@ $('app').addEventListener('click', async e => {
   else if (b.id === 'resetYes') {
     for (const id of [...state.sessions.map(s => s.id), ...state.weights.map(w => w.id), 'plan', 'profile']) { try { await store.remove(id); } catch (err) {} }
     Object.assign(state, { profile: null, planSaved: false, sessions: [], weights: [], plan: PRESETS.p16.rules() });
+    notify.on = false; lsSet('ff-notify-on', '0'); scheduleNative(); store.saveLocal();
     location.hash = '#heute'; showOnboarding();
   }
 });
