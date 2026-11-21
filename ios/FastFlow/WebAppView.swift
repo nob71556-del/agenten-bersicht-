@@ -29,11 +29,20 @@ struct WebAppView: UIViewRepresentable {
         webView.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView.allowsLinkPreview = false
         webView.navigationDelegate = context.coordinator
+        // Zurück in der App: Wasserzähler aus dem Widget übernehmen und Widgets auffrischen.
+        context.coordinator.resumeObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak webView] _ in
+            webView?.evaluateJavaScript("window.ffResume && window.ffResume()", completionHandler: nil)
+        }
         #if DEBUG
         if #available(iOS 16.4, *) { webView.isInspectable = true } // Safari > Entwickler zum Debuggen
         #endif
 
-        if let url = Bundle.main.url(forResource: "webapp", withExtension: "html") {
+        // Je nach Xcode-Version liegt die Datei im Bundle direkt oder im Unterordner „Web“.
+        let bundled = Bundle.main.url(forResource: "webapp", withExtension: "html")
+            ?? Bundle.main.url(forResource: "webapp", withExtension: "html", subdirectory: "Web")
+        if let url = bundled {
             webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         } else {
             webView.loadHTMLString("<body style='background:#050d1a;color:#fff;font:17px -apple-system;padding:40px'>webapp.html fehlt im App-Bundle.</body>", baseURL: nil)
@@ -45,6 +54,11 @@ struct WebAppView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         let bridge = NativeBridge()
+        var resumeObserver: NSObjectProtocol?
+
+        deinit {
+            if let resumeObserver { NotificationCenter.default.removeObserver(resumeObserver) }
+        }
 
         /// Externe Links (https) im Safari öffnen statt in der App.
         func webView(

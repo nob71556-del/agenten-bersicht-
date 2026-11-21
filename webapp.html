@@ -405,6 +405,33 @@ button.mini { padding: 7px 10px; border-radius: 10px; font-size: 13px; flex: non
 /* Ohne Einblend-Animationen neu zeichnen (z. B. minütliche Aktualisierung) */
 .quiet .seg, .quiet .xpbar i, .quiet .bodyfill, .quiet .badge, .quiet .sess li, .quiet .day, .quiet .barr, .quiet .stagebody, .quiet .bigdelta, .quiet .balbar span, .quiet .obtime { animation: none !important; }
 .quiet svg.chart .trend { animation: none; stroke-dashoffset: 0; }
+/* Vorschau der iOS-Homescreen-Widgets */
+.hsrow { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.hsw { position: relative; flex: none; width: 158px; height: 158px; border-radius: 26px; overflow: hidden; scroll-snap-align: start; padding: 14px;
+  background: linear-gradient(#050d1a, #0a2233 55%, #0f3d52); box-shadow: 0 10px 26px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.07); display: grid; align-content: start; gap: 3px; }
+.hsw.med { width: 328px; }
+.hsw::before { content: ""; position: absolute; inset: 0; opacity: .7; background-image: radial-gradient(#fff 0.7px, transparent 1px), radial-gradient(#fff 0.6px, transparent 1px); background-size: 37px 31px, 53px 47px; background-position: 6px 9px, 21px 17px; -webkit-mask-image: linear-gradient(#000 35%, transparent 60%); mask-image: linear-gradient(#000 35%, transparent 60%); }
+.hsw::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -8px; height: var(--sea, 30%); border-radius: 46% 54% 0 0 / 14px 18px 0 0; background: linear-gradient(rgba(95,227,208,.2), #0c3345 14%, #03101c); }
+.hsw > * { position: relative; z-index: 1; min-width: 0; }
+.hsw .lab { font: 800 9px var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--glow); }
+.hsw .lab.m { color: var(--moon); } .hsw .lab.s { color: var(--glow-2); }
+.hsw .big { font: 800 15px/1.15 var(--f-display); overflow-wrap: anywhere; hyphens: auto; }
+.hsw .num { font: 800 26px/1.05 var(--f-display); font-variant-numeric: tabular-nums; }
+.hsw .sm { font: 600 10px var(--f-body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hsw .push { margin-top: auto; }
+.hsw.col { display: flex; flex-direction: column; }
+.hsring { position: absolute; inset: 14px; z-index: 1; }
+.hsring svg { width: 100%; height: 100%; }
+.hsring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 1px; }
+.hsring .t { font: 800 19px var(--f-display); font-variant-numeric: tabular-nums; }
+.hsdots { display: flex; gap: 4px; } .hsdots i { flex: 1; height: 5px; border-radius: 5px; background: rgba(147,180,185,.25); } .hsdots i.d { background: var(--glow); } .hsdots i.c { background: var(--moon); }
+.hsbar { height: 7px; border-radius: 7px; background: rgba(147,180,185,.2); overflow: hidden; } .hsbar i { display: block; height: 100%; border-radius: 7px; background: linear-gradient(90deg, #f6ecc8, #5fe3d0); }
+.hsbal { position: relative; height: 8px; border-radius: 8px; background: linear-gradient(90deg, rgba(255,143,110,.55), rgba(147,180,185,.25), rgba(139,227,165,.6)); } .hsbal span { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--moon); box-shadow: 0 0 8px var(--moon); }
+.hsdrops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; justify-items: center; } .hsdrops .drop { width: 19px; height: 24px; }
+.hsbtn { text-align: center; font: 800 13px var(--f-display); color: #050d1a; padding: 6px; border-radius: 99px; background: linear-gradient(90deg, #5fe3d0, #7fb6ff); }
+.hsplan { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; align-items: center; font: 700 12px var(--f-display); } .hsplan .trk { position: relative; height: 7px; border-radius: 7px; background: rgba(127,182,255,.16); overflow: hidden; } .hsplan .trk i { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: linear-gradient(90deg, #5fe3d0, #7fb6ff); }
+.hsname { text-align: center; font-size: 11px; color: var(--muted); margin-top: 6px; }
+.hscell { flex: none; }
 @media (max-width: 380px) { .tiles { grid-template-columns: 1fr 1fr; } .otterbtn { width: 78px; height: 78px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -1820,6 +1847,71 @@ function scheduleNative() {
   const items = plannedReminders(new Date(), state.plan, profilLead, 60).map((r, i) => ({ id: 'ff.' + r.at.getTime() + '.' + i, at: r.at.getTime(), title: r.title, body: r.body }));
   nativeCall({ type: 'notifications.schedule', items });
 }
+// ---------- Homescreen-Widgets (nur iOS-App) ----------
+// Die App rechnet alles aus und übergibt es den Widgets: Essensfenster der nächsten 16 Tage, Perlen, Serie, Wochenbilanz.
+let lastWidgetSig = '', widgetTimer = null, widgetReady = false, resumeBusy = false;
+function buildWidgetPayload() {
+  const real = new Date(), rw = rewards(), wk = report('week', state.sessions, real, state.jokers), st = streak(state.sessions, real, state.jokers);
+  const nb = rw.badges.find(b => !b.on && BADGE_PROG[b.id]) || rw.badges.find(b => !b.on) || null;
+  const pr = nb && BADGE_PROG[nb.id] ? BADGE_PROG[nb.id](rw.c) : null;
+  return {
+    v: 1, name: state.profile?.name || '',
+    windows: intervals(real, state.plan, -2, 16).map(w => ({ s: w.start.getTime(), e: w.end.getTime(), t: plannedPair(w.day, state.plan)?.target ?? null })),
+    stats: {
+      pearls: Math.round(rw.pearls), rank: rw.rankName, nextRank: rw.next ? rw.next.name : null, rankProgress: +rw.progress.toFixed(3), toNext: Math.round(rw.toNext),
+      streak: st.days, jokersLeft: st.left, weekDeltaMin: Math.round(wk.delta), weekFastedMin: Math.round(wk.fasted * 60), weekTargetMin: Math.round(wk.target * 60),
+      weekPhases: wk.n, weekAdjusted: wk.adjusted, nextBadge: nb ? nb.name : null, nextBadgeProgress: pr ? +Math.min(1, pr[0] / pr[1]).toFixed(3) : null,
+    },
+  };
+}
+function pushWidget() {
+  if (!NATIVE || !state.profile || !widgetReady) return;
+  clearTimeout(widgetTimer);
+  widgetTimer = setTimeout(() => {
+    const data = buildWidgetPayload(), day = dayKey(new Date()), water = waterToday();
+    const sig = JSON.stringify(data) + day + water;
+    if (sig === lastWidgetSig) return;
+    lastWidgetSig = sig;
+    nativeCall({ type: 'widget.update', payload: JSON.stringify({ ...data, generatedAt: Date.now() }), waterDay: day, water });
+  }, 600);
+}
+/** Wird beim Start und bei jeder Rückkehr in die App aufgerufen: Wasserzähler aus dem Widget übernehmen, dann Widgets auffrischen. */
+window.ffResume = async () => {
+  if (!NATIVE || !state.profile || resumeBusy) return;
+  resumeBusy = true;
+  try {
+    const r = await nativeCall({ type: 'widget.pull' }), day = dayKey(new Date());
+    if (r && r.known && r.day === day && Number.isFinite(r.water) && r.water !== waterToday()) {
+      if (r.water > 0) state.days.water[day] = r.water; else delete state.days.water[day];
+      saveDaysSoon(); lastWidgetSig = '';
+      if (!$('app').hidden && currentView() === 'heute' && !sheetEl) renderView(false);
+    }
+  } finally { resumeBusy = false; widgetReady = true; }
+  pushWidget();
+};
+/** Vorschau der sieben iOS-Homescreen-Widgets, mit denselben Daten, die die App an die Widgets übergibt. */
+function homeWidgetPreview() {
+  const d = buildWidgetPayload(), real = new Date(), snap = resolve(real, state.plan), s = d.stats;
+  if (!snap) return '<p class="muted small">Aktiviere im Plan mindestens einen Tag, dann gibt es hier eine Vorschau.</p>';
+  const f = snap.mode === 'fasting', p = Math.min(1, Math.max(0, (real - snap.start) / (snap.end - snap.start)));
+  const cell = (name, html) => `<div class="hscell">${html}<p class="hsname">${name}</p></div>`;
+  const C = 2 * Math.PI * 52;
+  const ring = `<div class="hsw" style="--sea:${f ? 26 : 40}%"><div class="hsring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(147,180,185,.2)" stroke-width="9"/><circle cx="60" cy="60" r="52" fill="none" stroke="${f ? '#5fe3d0' : '#f6ecc8'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" transform="rotate(-90 60 60)"/></svg>
+    <div class="c"><span class="lab${f ? '' : ' m'}">${f ? 'Ebbe' : 'Flut'}</span><span class="t">${clock(snap.end - real)}</span><span class="sm">bis ${hhmm(snap.end)}</span></div></div></div>`;
+  const h = (real - snap.start) / 3600000, bi = bodyStageIndex(h), bp = BODY[bi];
+  const body = `<div class="hsw col"><span class="lab${f ? '' : ' m'}">Im Körper${f ? ' · ' + bp.short : ''}</span><span class="big">${f ? bp.title : 'Dein Körper tankt auf'}</span>
+    <span class="push hsdots">${BODY.map((_, i) => `<i class="${!f ? '' : i < bi ? 'd' : i === bi ? 'c' : ''}"></i>`).join('')}</span><span class="sm">${f ? (BODY[bi + 1] && snap.start.getTime() + BODY[bi + 1].from * 3600000 < snap.end.getTime() ? `${BODY[bi + 1].title} in ${hoursText(Math.max(0, Math.round((BODY[bi + 1].from - h) * 60)))}` : `Flut ${dayWord(snap.end)} um ${hhmm(snap.end)}`) : `Ebbe ab ${hhmm(snap.end)} Uhr`}</span></div>`;
+  const moon = `<div class="hsw col" style="--sea:18%;align-items:center;text-align:center"><div style="width:70px;height:70px">${moonSvg(f ? p : 1)}</div><span class="big" style="font-size:14px">${f ? `Zu ${Math.round(p * 100)} % gefüllt` : 'Vollmond'}</span><span class="sm">${f ? `Vollmond ${dayWord(snap.end)} ${hhmm(snap.end)}` : 'Zeit zu essen'}</span></div>`;
+  const dm = s.weekDeltaMin, pos = Math.min(96, Math.max(4, 50 + dm / Math.max(120, s.weekTargetMin * 0.12) * 46));
+  const bal = `<div class="hsw col"><span class="lab">Wochenbilanz</span>${s.weekPhases ? `<span class="num" style="color:${dm >= 5 ? 'var(--ok)' : dm <= -5 ? 'var(--coral)' : 'var(--ink)'}">${signed(dm)}</span><span class="sm" style="white-space:normal">${dm >= 5 ? 'mehr gefastet als geplant' : dm <= -5 ? 'weniger gefastet als geplant' : 'genau im Plan'}</span><div class="push hsbal"><span style="left:${pos}%"></span></div>` : '<span class="big" style="font-size:14px">Noch keine Phase in dieser Woche</span>'}</div>`;
+  const pearls = `<div class="hsw col"><span class="lab m">Dein Rang</span><span class="big" style="font-size:15px">${s.rank}</span><span class="num"><span class="pearl" style="vertical-align:-1px"></span> ${s.pearls}</span><div class="push hsbar"><i style="width:${Math.round(s.rankProgress * 100)}%"></i></div><span class="sm">${s.nextRank ? `Noch ${s.toNext} bis ${s.nextRank}` : 'Höchster Rang erreicht'}</span></div>`;
+  const wn = waterToday();
+  const water = `<div class="hsw col" style="--sea:36%"><div class="row between" style="flex-wrap:nowrap"><span class="lab s">Wasser</span><span class="big" style="font-size:13px">${wn} / 8</span></div><div class="hsdrops">${Array.from({ length: 8 }, (_, i) => dropSvg(i < wn, false)).join('')}</div><div class="push hsbtn">+ 1 Glas</div></div>`;
+  const up = d.windows.filter(w => w.e > real.getTime()).slice(0, 3);
+  const plan = `<div class="hsw med col" style="--sea:14%;gap:7px"><div class="row between" style="flex-wrap:nowrap"><span class="lab">Dein Fahrplan</span><span class="sm" style="color:var(--ink)"><b style="color:${f ? 'var(--glow)' : 'var(--moon)'}">${f ? 'Ebbe' : 'Flut'}</b> ${clock(snap.end - real)}</span></div>
+    ${up.map(w => { const a = new Date(w.s), e = new Date(w.e), sf = (a - startOfDay(a)) / 86400000, len = Math.min(1 - sf, (w.e - w.s) / 86400000); const dw0 = dayWord(a), dw = dw0 === 'heute' ? 'Heute' : dw0 === 'morgen' ? 'Morgen' : DAYS[dayIdx(a)]; return `<div class="hsplan"><span>${dw}</span><span class="trk"><i style="left:${sf * 100}%;width:${len * 100}%"></i></span><span class="sm mono">${hhmm(a)}–${hhmm(e)}</span></div>`; }).join('')}</div>`;
+  return `<div class="hsrow">${cell('Gezeiten', ring)}${cell('Körper', body)}${cell('Dein Mond', moon)}${cell('Wochenbilanz', bal)}${cell('Perlen & Rang', pearls)}${cell('Wasser', water)}${cell('Fahrplan', plan)}</div>`;
+}
 function viewProfil() {
   const rem = plannedReminders(new Date(), state.plan, profilLead, 6);
   return `<div class="top"><div><p class="eyebrow">Du & FastFlow</p><h1>Profil</h1></div></div>
@@ -1832,6 +1924,11 @@ function viewProfil() {
         : `<p class="muted small">So würde dich die iOS-App erinnern. Diese Webseite selbst kann keine Mitteilungen senden.</p>`}
       <label class="field">Vorlauf vor Fensterende (Minuten)<input type="number" id="leadInput" min="5" max="120" step="5" value="${profilLead}" style="width:8em"></label>
       <ul class="sess">${rem.length ? rem.map((r, k) => `<li style="animation-delay:${k * 40}ms"><span class="mono muted">${DAYS[dayIdx(r.at)]} ${ddmm(r.at)} · ${hhmm(r.at)}</span><b>${r.title}</b><span class="muted small">${r.body}</span></li>`).join('') : '<li class="muted">Keine Erinnerungen geplant.</li>'}</ul></div>
+    <div class="card"><h2>Homescreen-Widgets</h2>
+      ${NATIVE ? `<p class="small">Halte auf dem Homescreen eine freie Stelle gedrückt, tippe oben links auf „Bearbeiten“ und dann auf „Widget hinzufügen“. Suche nach „FastFlow“.</p>`
+        : `<p class="small muted">Diese sieben Widgets gibt es in der iOS-App für den Homescreen. Hier siehst du eine nachgebaute Vorschau mit deinen Daten. Auf dem iPhone laufen Countdown und Fortschritt live, und der Wasser-Knopf zählt direkt im Widget.</p>`}
+      ${homeWidgetPreview()}
+      <p class="small muted">„Gezeiten“ gibt es auch für den Sperrbildschirm. Perlen, Serie und Bilanz aktualisieren sich, sobald du FastFlow öffnest.</p></div>
     <div class="card"><h2>Serie & Joker</h2>
       <label class="field">Joker (verfehlte Tage, die die Serie nicht abreißen lassen)<input type="number" id="jokerInput" min="0" max="10" step="1" value="${state.jokers}" style="width:8em"></label></div>
     <div class="card"><h2>Testmodus</h2>
@@ -1936,6 +2033,7 @@ function renderView(animate = true) {
   applyFlo();
   checkUnlocks();
   updateSea();
+  pushWidget();
 }
 function refresh() {
   if (!state.ready) return;
@@ -1953,7 +2051,7 @@ function showOnboarding() {
 }
 function showApp() {
   $('onboard').hidden = true; $('app').hidden = false; $('tabbar').hidden = false;
-  mountOtters(); renderView(); recordCompleted(); watchStage(); scheduleNative();
+  mountOtters(); renderView(); recordCompleted(); watchStage(); scheduleNative(); window.ffResume();
   setTimeout(() => floNext(currentView(), true), 700);
 }
 function boot() {
@@ -1963,7 +2061,7 @@ function boot() {
 }
 
 window.addEventListener('hashchange', () => { if (!state.profile) return; commitPlanTimes(); closeSheet(true); renderView(); floNext(currentView(), true); window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) commitPlanTimes(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) commitPlanTimes(); else window.ffResume(); });
 $('otterBtn').addEventListener('click', () => {
   const o = $('otterBtn').querySelector('.otter');
   if (o && !REDUCE) { o.classList.remove('happy'); void o.getBoundingClientRect(); o.classList.add('happy'); setTimeout(() => o.classList.remove('happy'), 2200); }
@@ -2017,6 +2115,7 @@ $('app').addEventListener('click', async e => {
     if (n) state.days.water[k] = n; else delete state.days.water[k];
     waterPop = +b.dataset.water > 0; saveDaysSoon();
     const slot = b.closest('.wslot'); if (slot) slot.innerHTML = wWater(); else renderView(false);
+    pushWidget();
     if (+b.dataset.water > 0 && n === 8) { celebrate(); floSay(`Acht Gläser! Dein Körper sagt Danke – und ich notier's mit Ausrufezeichen.`, { happy: true }); }
   }
   else if (b.dataset.stage) { bodyPick = +b.dataset.stage; renderView(false); const st = BODY[bodyPick]; floSay(`${st.title}: ${st.what.split('. ')[0]}.`); }
@@ -2068,7 +2167,7 @@ $('app').addEventListener('click', async e => {
 });
 
 setInterval(() => { if (!state.profile || $('app').hidden) return; if (!simulated) now = new Date(); if (currentView() === 'heute') updateRing(); }, 1000);
-setInterval(() => { if (state.profile && !simulated) { now = new Date(); now.setSeconds(0, 0); updateSea(); recordCompleted(); watchStage(); if (currentView() === 'heute' && !sheetEl) renderView(false); } }, 60000);
+setInterval(() => { if (state.profile && !simulated) { now = new Date(); now.setSeconds(0, 0); updateSea(); recordCompleted(); watchStage(); if (currentView() === 'heute' && !sheetEl) renderView(false); pushWidget(); } }, 60000);
 
 document.documentElement.lang = 'de';
 mountOtters();
