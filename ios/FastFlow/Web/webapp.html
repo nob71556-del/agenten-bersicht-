@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="dark"><style>html,body{margin:0;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:auto;user-select:auto}</style></head><body>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="dark"><style>:root{--sat:env(safe-area-inset-top,0px)}html,body{margin:0;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior-y:none}input,textarea{-webkit-user-select:auto;user-select:auto}</style></head><body>
 <title>FastFlow Gezeiten</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -32,12 +32,13 @@ body {
   margin: 0; background: var(--night); color: var(--ink);
   font-family: var(--f-body); font-size: 15px; line-height: 1.5;
 }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: calc(env(safe-area-inset-top, 0px) * 1.35); z-index: 30; pointer-events: none; background: linear-gradient(var(--night) 70%, transparent); }
 #sea { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
 .app {
   position: relative; z-index: 1; max-width: 520px; margin: 0 auto; min-height: 100%;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 18px calc(var(--tabbar) + 150px + env(safe-area-inset-bottom, 0px));
+  padding-block: calc(18px + var(--sat, 0px)) calc(var(--tabbar) + 30px + env(safe-area-inset-bottom, 0px));
 }
 h1, h2, h3 { font-family: var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
 h1 { font-size: 1.55rem; font-weight: 800; }
@@ -82,13 +83,25 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
 
 input[type="text"], input[type="number"], input[type="time"], input[type="date"], input[type="datetime-local"] {
-  font: inherit; font-family: var(--f-mono); color: var(--ink); background: rgba(5, 18, 28, .6);
-  border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; min-width: 0;
+  font: inherit; font-family: var(--f-mono); font-size: 16px; color: var(--ink); background: rgba(5, 18, 28, .6);
+  border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; min-width: 0; max-width: 100%;
   transition: border-color .2s, box-shadow .2s;
 }
 input[type="text"] { font-family: var(--f-body); font-size: 17px; width: 100%; }
 input:focus { border-color: var(--glow); box-shadow: 0 0 0 4px rgba(95,227,208,.15); outline: none; }
-label.field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+label.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 13px; color: var(--muted); min-width: 0; }
+/* Zeit- und Datumsfelder: Der sichtbare Rahmen ist ein eigenes Element mit fester Größe.
+   Das eigentliche Feld füllt ihn exakt aus. So kann es auf keinem Gerät breiter werden als sein Platz
+   (iOS gibt diesen Feldern sonst eine eigene Mindestbreite, wodurch sie sich überlappen). */
+.tf { position: relative; display: block; width: 100%; min-width: 0; height: 46px; border-radius: 12px; background: rgba(5, 18, 28, .6); border: 1px solid var(--edge); overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.tf:focus-within { border-color: var(--glow); box-shadow: 0 0 0 4px rgba(95,227,208,.15); }
+.tf input { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; max-width: none; margin: 0; padding: 0 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  -webkit-appearance: none; appearance: none; text-align: left; line-height: 44px; }
+.tf input:focus { box-shadow: none; }
+.tf input::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.tf input::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .65; }
+.row > .tf { flex: 1 1 210px; width: auto; }
+.times1 { display: grid; gap: 10px; }
 
 /* Schalter */
 .switch { position: relative; width: 50px; height: 30px; flex: none; }
@@ -118,9 +131,10 @@ label.field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 .ring .prog { fill: none; stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 0 10px rgba(95,227,208,.55)); }
 .ring .tick { stroke: rgba(147,180,185,.35); stroke-width: 2; }
 .ring .bead { fill: var(--moon); filter: drop-shadow(0 0 8px rgba(246,236,200,.9)); }
-.ringcenter { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 4px; }
+.ringcenter { position: absolute; inset: 0 17%; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; text-align: center; gap: 4px; }
+.ringcenter .until { text-wrap: balance; }
 .ringcenter .mode { font-family: var(--f-mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--glow); }
-.ringcenter .time { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.2rem, 11vw, 3rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.ringcenter .time { font-family: var(--f-display); font-weight: 800; font-size: clamp(1.5rem, 10.4vw, 3rem); line-height: 1; font-variant-numeric: tabular-nums; }
 .ringcenter .until { font-size: 13px; color: var(--muted); }
 .eating .ringcenter .mode { color: var(--moon); }
 
@@ -128,6 +142,7 @@ label.field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 .tile { background: rgba(5, 18, 28, .45); border: 1px solid var(--edge); border-radius: 16px; padding: 12px; min-width: 0; }
 .tile b { display: block; font-family: var(--f-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .tile span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-family: var(--f-mono); }
+.tile b span { font: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
 .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .kpis .tile b { font-size: 1.5rem; }
 .kpis .tile small { color: var(--muted); font-size: 12px; display: block; }
@@ -148,7 +163,7 @@ label.field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 /* Plan */
 .day { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: rgba(5,18,28,.45); border: 1px solid var(--edge); transition: opacity .3s, transform .3s; }
 .day.off { opacity: .55; }
-.day .times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
 .day .meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; background: rgba(127,182,255,.14); color: #cfe2ff; font-family: var(--f-mono); }
 .pill.glow { background: rgba(95,227,208,.16); color: #b8fff3; }
@@ -197,14 +212,21 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 .tabbar a[aria-current="page"]::after { content: ""; position: absolute; bottom: 0; width: 18px; height: 3px; border-radius: 3px; background: var(--glow); box-shadow: 0 0 10px var(--glow); animation: pop .4s both; }
 
 /* Maskottchen Flo */
+/* Flo sitzt fest in der Kopfzeile jeder Seite (verdeckt nie Inhalt). Seine Sprechblase erscheint nur auf Antippen
+   oder bei Meilensteinen kurz über der Tab-Leiste. */
 .buddy {
   position: fixed; z-index: 15; left: 50%; transform: translateX(-50%);
-  bottom: calc(var(--tabbar) + 6px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--tabbar) + 10px + env(safe-area-inset-bottom, 0px));
   width: min(520px, 100%); padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
-  display: flex; align-items: flex-end; gap: 6px; pointer-events: none;
+  pointer-events: none;
 }
-.otterbtn { pointer-events: auto; background: none; border: 0; padding: 0; width: 92px; height: 92px; flex: none; border-radius: 50%; overflow: visible; box-shadow: none; }
-.otterbtn:active { transform: scale(.92) rotate(-4deg); }
+.otterbtn { background: none; border: 0; padding: 0; width: 64px; height: 64px; flex: none; border-radius: 50%; overflow: visible; box-shadow: none; }
+.otterbtn:active { transform: scale(.92) rotate(4deg); }
+.headflo { width: 58px; height: 58px; margin: -4px -2px 0 0; }
+.headflo.has-note::after { content: ""; position: absolute; top: 3px; right: 3px; width: 13px; height: 13px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 3px rgba(5,13,26,.85), 0 0 10px var(--coral); animation: pop .4s both; }
+.topright { display: flex; align-items: flex-start; gap: 8px; flex: none; }
+.top > div:first-child { min-width: 0; }
+.top h1 { overflow-wrap: anywhere; }
 .otterbtn > span, .otterbtn > [data-otter] { display: block; width: 100%; height: 100%; }
 .otter { width: 100%; height: 100%; overflow: visible; display: block; }
 .otter .bob { animation: bob 3.2s ease-in-out infinite; transform-origin: 60px 100px; }
@@ -218,13 +240,15 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 .otter .waterline { animation: lap 2.6s ease-in-out infinite; }
 @keyframes lap { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
 .bubble {
-  pointer-events: auto; position: relative; margin-bottom: 44px; max-width: 340px;
-  background: rgba(246, 236, 200, .97); color: #10232b; border-radius: 18px 18px 18px 6px; padding: 11px 14px;
-  font-size: 14.5px; line-height: 1.4; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.35);
-  transform-origin: 0 100%; animation: bubbleIn .45s cubic-bezier(.3,.7,.4,1.5);
+  pointer-events: auto; position: relative; display: flex; align-items: flex-end; gap: 10px; min-width: 0;
+  background: rgba(246, 236, 200, .97); color: #10232b; border-radius: 20px; padding: 10px 14px 10px 10px;
+  font-size: 14.5px; line-height: 1.4; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  transform-origin: 50% 100%; animation: bubbleIn .45s cubic-bezier(.3,.7,.4,1.5);
   cursor: pointer;
 }
-.bubble::before { content: ""; position: absolute; left: -7px; bottom: 10px; border: 8px solid transparent; border-right-color: rgba(246,236,200,.97); border-left: 0; }
+.bubble .bface { width: 46px; height: 46px; flex: none; display: block; }
+.bubble .btext { min-width: 0; flex: 1; padding-bottom: 2px; }
+.bubble .bclose { align-self: flex-start; font-size: 11px; color: #5a6b62; font-weight: 700; flex: none; }
 .bubble.out { animation: bubbleOut .35s ease-in forwards; }
 @keyframes bubbleIn { from { opacity: 0; transform: scale(.6) translateY(10px); } }
 @keyframes bubbleOut { to { opacity: 0; transform: scale(.8) translateY(8px); } }
@@ -233,9 +257,9 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 @keyframes caret { 50% { opacity: 0; } }
 
 /* Onboarding */
-.onboard { position: fixed; inset: 0; z-index: 40; overflow-y: auto; display: grid; place-items: center;
+.onboard { position: fixed; inset: 0; z-index: 40; overflow-y: auto; display: flex;
   padding: calc(24px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); }
-.onboard .panel { width: min(460px, 100%); display: grid; gap: 18px; }
+.onboard .panel { width: min(460px, 100%); display: grid; gap: 18px; margin: auto; }
 .onboard .hero { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .onboard .hero .otterbtn { width: 150px; height: 150px; pointer-events: none; }
 .onboard h1 { font-size: 1.9rem; text-align: center; }
@@ -243,7 +267,7 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 .dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(147,180,185,.35); transition: width .35s, background .35s; }
 .dots i.on { width: 26px; background: var(--glow); }
 .choices { display: grid; gap: 10px; }
-.choice { text-align: left; display: grid; gap: 2px; padding: 14px 16px; border-radius: 18px; background: rgba(5,18,28,.5); }
+.choice { text-align: left; display: grid; gap: 2px; padding: 12px 16px; border-radius: 18px; background: rgba(5,18,28,.5); }
 .choice b { font-family: var(--f-display); font-size: 1.02rem; }
 .choice span { color: var(--muted); font-weight: 500; font-size: 13px; }
 .choice[aria-pressed="true"] { border-color: var(--glow); background: rgba(95,227,208,.16); box-shadow: 0 0 0 3px rgba(95,227,208,.15); }
@@ -344,13 +368,12 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 /* ---- v2: Sheets, Tages-Anpassung, Widgets ---- */
 .miss { color: var(--coral); }
 a.btn { display: inline-block; text-decoration: none; text-align: center; }
-.times2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.times2 input { width: 100%; }
+.times2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.times2 > * { min-width: 0; }
 button.wide { width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
 .wslot { display: grid; min-width: 0; }
 .view-host { display: grid; gap: 14px; align-content: start; }
 .view-host > .top { margin-bottom: 2px; }
-.noflo .app { padding-bottom: calc(var(--tabbar) + 36px + env(safe-area-inset-bottom, 0px)); }
 .qa { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 .qa button { display: grid; gap: 1px; padding: 10px 12px; line-height: 1.25; }
 .qa button small { font-weight: 600; font-size: 11px; opacity: .78; }
@@ -361,7 +384,7 @@ button.wide { width: 100%; display: flex; justify-content: center; align-items: 
 svg.chart .barr.over { fill: url(#barOver); }
 svg.chart.spark { height: 60px; }
 .obtime { display: grid; gap: 6px; padding: 12px; border-radius: 16px; background: rgba(5,18,28,.5); border: 1px solid var(--edge); animation: pop .4s both; }
-.obtime input { width: 100%; }
+
 /* Sheet */
 .sheetwrap { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; background: rgba(2,8,16,.6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: fadeIn .25s both; }
 .sheetwrap.out { animation: fadeOut .26s both; }
@@ -385,8 +408,9 @@ svg.chart.spark { height: 60px; }
 .indlist li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(5,18,28,.45); font-size: 14px; }
 .indlist b { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Wasser */
-.drops { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.drop { width: 30px; height: 38px; }
+.drops { display: grid; grid-template-columns: repeat(8, minmax(0, 34px)); gap: 6px; align-items: center; }
+.drops .pill { grid-column: 1 / -1; justify-self: start; }
+.drop { width: 100%; height: auto; aspect-ratio: 24 / 30; }
 .drop path { fill: rgba(127,182,255,.12); stroke: rgba(127,182,255,.45); stroke-width: 1.4; transition: fill .3s; }
 .drop.on path { fill: #4fb4e8; stroke: #9fdcff; filter: drop-shadow(0 0 6px rgba(79,180,232,.7)); }
 .drop.new { animation: dropIn .6s cubic-bezier(.3,.7,.4,1.6) both; }
@@ -397,12 +421,14 @@ svg.chart.spark { height: 60px; }
 .tiptext { font-family: var(--f-display); font-size: 1.08rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 /* Widget-Verwaltung */
 .wlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.wrowm { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; background: rgba(5,18,28,.5); border: 1px solid var(--edge); animation: viewIn .3s both; }
-.wrowm .grow { flex: 1; min-width: 0; display: grid; }
+.sheet > * { min-width: 0; }
+.wrowm .acts { display: flex; gap: 6px; margin-left: auto; flex: none; }
+.wrowm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px; border-radius: 16px; background: rgba(5,18,28,.5); border: 1px solid var(--edge); animation: viewIn .3s both; }
+.wrowm .grow { flex: 1 1 110px; min-width: 0; display: grid; }
 .wrowm small { color: var(--muted); font-size: 12px; line-height: 1.3; }
 .wrowm .bicon { width: 38px; height: 38px; flex: none; background: rgba(95,227,208,.14); color: var(--glow); }
 .wrowm .bicon svg { width: 20px; height: 20px; }
-button.mini { padding: 7px 10px; border-radius: 10px; font-size: 13px; flex: none; }
+button.mini { padding: 0 11px; min-height: 36px; min-width: 36px; border-radius: 10px; font-size: 13px; flex: none; }
 /* Ohne Einblend-Animationen neu zeichnen (z. B. minütliche Aktualisierung) */
 .quiet .seg, .quiet .xpbar i, .quiet .bodyfill, .quiet .badge, .quiet .sess li, .quiet .day, .quiet .barr, .quiet .stagebody, .quiet .bigdelta, .quiet .balbar span, .quiet .obtime { animation: none !important; }
 .quiet svg.chart .trend { animation: none; stroke-dashoffset: 0; }
@@ -433,7 +459,7 @@ button.mini { padding: 7px 10px; border-radius: 10px; font-size: 13px; flex: non
 .hsplan { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; align-items: center; font: 700 12px var(--f-display); } .hsplan .trk { position: relative; height: 7px; border-radius: 7px; background: rgba(127,182,255,.16); overflow: hidden; } .hsplan .trk i { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: linear-gradient(90deg, #5fe3d0, #7fb6ff); }
 .hsname { text-align: center; font-size: 11px; color: var(--muted); margin-top: 6px; }
 .hscell { flex: none; }
-@media (max-width: 380px) { .tiles { grid-template-columns: 1fr 1fr; } .otterbtn { width: 78px; height: 78px; } }
+@media (max-width: 380px) { .tiles { grid-template-columns: 1fr 1fr; } .tiles > :last-child:nth-child(odd) { grid-column: 1 / -1; } .headflo { width: 50px; height: 50px; } .card { padding: 16px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
@@ -462,7 +488,6 @@ button.mini { padding: 7px 10px; border-radius: 10px; font-size: 13px; flex: non
 </div>
 
 <div class="buddy" id="buddy" hidden>
-  <button class="otterbtn" id="otterBtn" type="button" aria-label="Flo antippen für einen neuen Gedanken"><span data-otter></span></button>
   <div class="bubble" id="bubble" role="status" aria-live="polite" hidden></div>
 </div>
 
@@ -708,7 +733,7 @@ const OTTER = `<svg class="otter" viewBox="0 0 120 120" aria-hidden="true">
 </svg>`;
 function mountOtters() { document.querySelectorAll('[data-otter]').forEach(el => { if (!el.firstChild) el.innerHTML = OTTER; }); }
 
-const flo = { idx: {}, timer: null, typing: null, lastView: null };
+const flo = { idx: {}, timer: null, typing: null, pending: null };
 function floLines(view) {
   const name = state.profile?.name || 'du';
   const real = new Date();
@@ -778,29 +803,53 @@ function floLines(view) {
   L.push(`Wusstest du? Ebbe und Flut wechseln etwa alle sechs Stunden. Dein Rhythmus darf aber ganz deiner sein.`);
   return L;
 }
-function floSay(text, { happy = false } = {}) {
-  if (!state.prefs.flo) return;
+/**
+ * Flo spricht je nach Einstellung (Profil › Flo):
+ *   'quiet'  (Standard) nur bei echten Ereignissen und wenn man ihn antippt
+ *   'chatty' auch beim Seitenwechsel und bei Eingaben
+ *   'off'    gar nicht; wichtige Rückmeldungen kommen als kurze Meldung oben
+ * level: 'ambient' = Plauderei, 'action' = Bestätigung einer Aktion, 'event' = Meilenstein oder Warnung
+ */
+function floSay(text, { happy = false, level = 'ambient', short = null, user = false } = {}) {
+  const mode = state.prefs.floMode;
+  if (mode === 'off') { if (short && level !== 'ambient') toast(short); return; }
+  if (mode === 'quiet' && !user && level !== 'event') {
+    if (level === 'action') { if (short) toast(short); flo.pending = text; floDot(); }
+    return;
+  }
+  flo.pending = null; floDot();
   const b = $('bubble');
   clearTimeout(flo.timer); clearInterval(flo.typing);
   b.hidden = false; b.classList.remove('out');
   b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
-  b.innerHTML = `<span class="who">Flo</span><span class="txt"></span><span class="caret"></span>`;
+  b.innerHTML = `<span class="bface" data-otter></span><span class="btext"><span class="who">Flo</span><span class="txt"></span><span class="caret"></span></span><span class="bclose" aria-hidden="true">✕</span>`;
+  mountOtters();
   const t = b.querySelector('.txt');
   if (REDUCE) { t.textContent = text; b.querySelector('.caret').remove(); }
   else {
     let i = 0;
     flo.typing = setInterval(() => { i += 2; t.textContent = text.slice(0, i); if (i >= text.length) { clearInterval(flo.typing); b.querySelector('.caret')?.remove(); } }, 22);
   }
-  const otter = document.querySelector('#otterBtn .otter');
+  const otter = b.querySelector('.otter');
   if (otter && happy && !REDUCE) { otter.classList.remove('happy'); requestAnimationFrame(() => otter.classList.add('happy')); setTimeout(() => otter.classList.remove('happy'), 2200); }
-  flo.timer = setTimeout(() => { b.classList.add('out'); setTimeout(() => { b.hidden = true; }, 350); }, 12000);
+  // Bleibt nur so lange stehen, wie man zum Lesen braucht.
+  flo.timer = setTimeout(floHide, Math.min(11000, 4500 + text.length * 45));
 }
-function floNext(view, reset = false) {
+/** Roter Punkt an Flo in der Kopfzeile: Er hat sich etwas notiert, das man durch Antippen lesen kann. */
+function floDot() { document.querySelectorAll('.headflo').forEach(x => x.classList.toggle('has-note', !!flo.pending)); }
+function floHide() {
+  const b = $('bubble');
+  clearTimeout(flo.timer); clearInterval(flo.typing);
+  if (b.hidden) return;
+  b.classList.add('out'); setTimeout(() => { b.hidden = true; }, 350);
+}
+function floNext(view, reset = false, user = false) {
+  if (user && flo.pending) { const t = flo.pending; floSay(t, { user: true }); return; }
   const lines = floLines(view);
   if (reset) flo.idx[view] = 0;
   const i = (flo.idx[view] ?? 0) % lines.length;
   flo.idx[view] = i + 1;
-  floSay(lines[i]);
+  floSay(lines[i], { user });
 }
 
 // ================= Animiertes Meer =================
@@ -944,12 +993,13 @@ const DEFAULT_WIDGETS = ['quick', 'body', 'balance', 'week', 'water'];
 const state = {
   profile: null, plan: presetRules('p16'), planSaved: false, jokers: 2, sessions: [], weights: [],
   days: { ov: {}, water: {} },                     // Tages-Anpassungen und Wasser je Tag
-  prefs: { flo: true, widgets: [...DEFAULT_WIDGETS] },
+  prefs: { floMode: 'quiet', widgets: [...DEFAULT_WIDGETS] },
   ready: false,
 };
 OV = state.days.ov;
 function setDays(d) { state.days = { ov: { ...(d?.ov || {}) }, water: { ...(d?.water || {}) } }; OV = state.days.ov; }
-function setPrefs(p) { state.prefs = { flo: p?.flo !== false, widgets: Array.isArray(p?.widgets) ? p.widgets.filter(w => typeof w === 'string') : [...DEFAULT_WIDGETS] }; }
+const FLO_MODES = ['quiet', 'chatty', 'off'];
+function setPrefs(p) { state.prefs = { floMode: FLO_MODES.includes(p?.floMode) ? p.floMode : (p?.flo === false ? 'off' : 'quiet'), widgets: Array.isArray(p?.widgets) ? p.widgets.filter(w => typeof w === 'string') : [...DEFAULT_WIDGETS] }; }
 const LS_KEY = 'fastflow-gezeiten-v1';
 let pendingPlanSave = null;
 let daysBusy = 0, prefsBusy = 0;
@@ -1027,7 +1077,7 @@ const store = {
   },
   async savePrefs() {
     prefsBusy++;
-    try { await this.putDoc('prefs', { flo: state.prefs.flo, widgets: state.prefs.widgets }); } finally { prefsBusy--; }
+    try { await this.putDoc('prefs', { floMode: state.prefs.floMode, flo: state.prefs.floMode !== 'off', widgets: state.prefs.widgets }); } finally { prefsBusy--; }
   },
   async putSession(s) {
     if (this.mode === 'db') return this.col.doc(s.id).set(sessDoc(s));
@@ -1112,11 +1162,11 @@ function celebrateFast(s) {
     celebrate(); pearlBurst(n);
     floSay(d >= 30
       ? `Geschafft, ${name} – und sogar ${hoursText(d)} länger als geplant! Dafür gibt's ${n} Perlen.`
-      : `Geschafft, ${name}! ${hoursText(sFasted(s))} gefastet. Dafür gibt's ${n} Perlen!`, { happy: true });
+      : `Geschafft, ${name}! ${hoursText(sFasted(s))} gefastet. Dafür gibt's ${n} Perlen!`, { happy: true, level: 'event' });
     setTimeout(checkUnlocks, 2000);
   } else {
     pearlBurst(n);
-    floSay(`Notiert: ${hoursText(sFasted(s))} gefastet, ${hoursText(-d)} kürzer als geplant. ${n} Perlen gibt's trotzdem – jede Ebbe zählt.`);
+    floSay(`Notiert: ${hoursText(sFasted(s))} gefastet, ${hoursText(-d)} kürzer als geplant. ${n} Perlen gibt's trotzdem – jede Ebbe zählt.`, { level: 'event' });
   }
 }
 
@@ -1285,7 +1335,7 @@ function showUnlock(kicker, title, desc, icon) {
   const o = document.createElement('div'); o.className = 'unlock'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', kicker);
   o.innerHTML = `<div class="unlockcard"><div class="rays"></div><span class="bicon big">${badgeSvg(icon)}</span><p class="eyebrow">${kicker}</p><h2>${esc(title)}</h2><p class="muted">${esc(desc)}</p><button type="button" class="primary">Weiter</button></div>`;
   document.body.appendChild(o); celebrate();
-  floSay(`Wow, ${state.profile.name}! „${title}“ – das schreib ich mir mit Sternchen auf!`, { happy: true });
+  floSay(`Wow, ${state.profile.name}! „${title}“ – das schreib ich mir mit Sternchen auf!`, { happy: true, level: 'event' });
   const close = () => { o.classList.add('out'); setTimeout(() => o.remove(), 300); };
   o.querySelector('button').addEventListener('click', close); o.addEventListener('click', e => { if (e.target === o) close(); });
   o.querySelector('button').focus();
@@ -1303,7 +1353,7 @@ function watchStage() {
   if (lastStageKey && key !== lastStageKey && key !== 'eat' && !simulated) {
     const st = BODY.find(s => s.key === key);
     toast(`Neue Phase: ${st.title}`); celebrate(); bodyPick = null;
-    floSay(`Meilenstein! Du bist jetzt in der Phase „${st.title}“. ${st.what.split('. ')[0]}.`, { happy: true });
+    floSay(`Meilenstein! Du bist jetzt in der Phase „${st.title}“. ${st.what.split('. ')[0]}.`, { happy: true, level: 'event' });
     if (currentView() === 'heute') renderView(false);
   }
   lastStageKey = key;
@@ -1325,7 +1375,7 @@ function openSheet(html) {
   closeSheet(true);
   const o = document.createElement('div'); o.className = 'sheetwrap';
   o.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
-  document.body.appendChild(o); sheetEl = o;
+  document.body.appendChild(o); sheetEl = o; floHide();
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeSheet(); });
   return o.firstElementChild;
 }
@@ -1341,7 +1391,7 @@ const windowInfo = (start, end) => {
 };
 
 // ---------- Tages-Anpassungen ----------
-async function setOverride(dayMs, patch, floText) {
+async function setOverride(dayMs, patch, note) {
   const day = new Date(dayMs), r = state.plan[dayIdx(day)];
   if (!r.enabled) return;
   const base = ruleFor(day, state.plan, true);
@@ -1349,19 +1399,19 @@ async function setOverride(dayMs, patch, floText) {
   if (next.start === next.end) { toast('Start und Ende dürfen nicht gleich sein'); return; }
   if (next.start === R.start(r) && next.end === R.end(r)) delete state.days.ov[dayKey(day)];
   else state.days.ov[dayKey(day)] = next;
-  await afterOverride(floText);
+  await afterOverride(note);
 }
 async function clearOverride(dayMs) {
   delete state.days.ov[dayKey(new Date(dayMs))];
-  await afterOverride('Zurück zum Plan. Hab ich notiert!');
+  await afterOverride({ text: 'Zurück zum Plan. Hab ich notiert!', short: 'Zurück zum Plan' });
 }
-async function afterOverride(floText) {
+async function afterOverride(note) {
   try { await store.saveDays(); } catch (e) { toast('Anpassung konnte nicht gespeichert werden'); }
   if (!simulated) { now = new Date(); now.setSeconds(0, 0); }
   renderView(false);
   await recordCompleted(true);
   scheduleNative();
-  if (floText) floSay(floText);
+  if (note) floSay(note.text, { level: note.level || 'action', short: note.short });
 }
 /** Passende Schnell-Aktionen zur aktuellen Lage. */
 function quickActions(snap) {
@@ -1384,25 +1434,25 @@ async function runQuickAction(act) {
   const name = state.profile?.name || '';
   if (act === 'eatNow' && snap.mode === 'fasting') {
     const pp = plannedPair(snap.next.day, state.plan), fasted = Math.floor((real - snap.start) / 60000);
-    await setOverride(snap.next.day, { start: m }, pp && fasted < pp.target - GOAL_TOLERANCE
+    await setOverride(snap.next.day, { start: m }, { short: 'Essensfenster gestartet', text: pp && fasted < pp.target - GOAL_TOLERANCE
       ? `Alles klar, ${name}: Flut ab jetzt. Du hast ${hoursText(fasted)} gefastet – auch das zählt als Perlen.`
-      : `Guten Appetit, ${name}! Ich hab die neue Zeit notiert.`);
+      : `Guten Appetit, ${name}! Ich hab die neue Zeit notiert.` });
   } else if (act === 'ateLate' && snap.mode === 'fasting') {
-    await setOverride(snap.prev.day, { end: m }, `Notiert: Du hast bis ${hhmm(real)} Uhr gegessen. Die Ebbe zählt ab jetzt – so bleibt deine Fastenzeit ehrlich.`);
+    await setOverride(snap.prev.day, { end: m }, { short: 'Fasten zählt ab jetzt', text: `Notiert: Du hast bis ${hhmm(real)} Uhr gegessen. Die Ebbe zählt ab jetzt – so bleibt deine Fastenzeit ehrlich.` });
   } else if (act === 'done' && snap.mode === 'eating') {
-    await setOverride(snap.cur.day, { end: m }, `Stark! Du bist früher fertig, die Ebbe beginnt jetzt. Jede Extra-Stunde bringt eine Perle mehr.`);
+    await setOverride(snap.cur.day, { end: m }, { short: 'Fasten beginnt jetzt', text: `Stark! Du bist früher fertig, die Ebbe beginnt jetzt. Jede Extra-Stunde bringt eine Perle mehr.` });
   } else if (act === 'later' && snap.mode === 'eating') {
     const r = ruleFor(new Date(snap.cur.day), state.plan, true), ns = m + 60;
     const pp = plannedPair(snap.cur.day, state.plan), prevEnd = snap.prev ? snap.prev.end.getTime() : null;
     if (ns > 1439 || (!R.crosses(r) && ns >= R.end(r) - 15)) { toast('Dann wäre dein Fenster vorbei. Nutze „Heute anpassen“.'); return; }
     // Schutz: über die Schnelltaste höchstens 6 h länger als geplant fasten.
     if (pp && prevEnd && (at(new Date(snap.cur.day), ns) - prevEnd) / 60000 > pp.target + 360) {
-      toast('Schon über 6 h länger als geplant'); floSay(`${name}, du fastest schon viel länger als geplant. Bitte iss jetzt etwas – dein Körper geht vor.`); return;
+      toast('Schon über 6 h länger als geplant'); floSay(`${name}, du fastest schon viel länger als geplant. Bitte iss jetzt etwas – dein Körper geht vor.`, { level: 'event' }); return;
     }
     const over = pp && prevEnd ? Math.round((at(new Date(snap.cur.day), ns) - prevEnd) / 60000) - pp.target : 0;
     await setOverride(snap.cur.day, { start: ns }, over >= 180
-      ? `Notiert bis ${fmtM(ns)} Uhr. Das sind dann ${hoursText(over)} mehr als geplant – hör gut auf deinen Körper, essen ist jederzeit okay.`
-      : `Du fastest weiter bis ${fmtM(ns)} Uhr. Die Extra-Zeit zählt als Perlen. Tipp auf „Ich esse jetzt schon“, sobald du isst.`);
+      ? { level: 'event', short: `Fasten bis ${fmtM(ns)} Uhr`, text: `Notiert bis ${fmtM(ns)} Uhr. Das sind dann ${hoursText(over)} mehr als geplant – hör gut auf deinen Körper, essen ist jederzeit okay.` }
+      : { short: `Du fastest weiter bis ${fmtM(ns)} Uhr`, text: `Du fastest weiter bis ${fmtM(ns)} Uhr. Die Extra-Zeit zählt als Perlen. Tipp auf „Ich esse jetzt schon“, sobald du isst.` });
   }
 }
 function openDaySheet() {
@@ -1416,8 +1466,8 @@ function openDaySheet() {
     <p class="eyebrow">Nur für heute</p><h2>${FULL[dayIdx(day)]} anpassen</h2>
     <p class="muted small">Laut Plan isst du heute ${fmtM(R.start(r))}–${fmtM(R.end(r))} Uhr. Dein Wochenplan bleibt unverändert.</p>
     <div class="times2">
-      <label class="field">Essen ab<input type="time" id="ovStart" value="${fmtM(R.start(e))}"></label>
-      <label class="field">Essen bis<input type="time" id="ovEnd" value="${fmtM(R.end(e))}"></label>
+      <label class="field">Essen ab<span class="tf"><input type="time" id="ovStart" value="${fmtM(R.start(e))}"></span></label>
+      <label class="field">Essen bis<span class="tf"><input type="time" id="ovEnd" value="${fmtM(R.end(e))}"></span></label>
     </div>
     <p class="small" id="ovInfo"></p>
     <div class="row"><button type="button" class="primary" id="ovApply">Übernehmen</button>${has ? '<button type="button" id="ovReset">Zurück zum Plan</button>' : ''}<button type="button" class="ghost" data-close>Abbrechen</button></div>`);
@@ -1429,7 +1479,7 @@ function openDaySheet() {
     const st = toM(s.value), e2 = toM(en.value);
     if (st === e2) { toast('Start und Ende dürfen nicht gleich sein'); return; }
     closeSheet();
-    await setOverride(day.getTime(), { start: st, end: e2 }, `Heute isst du ${fmtM(st)}–${fmtM(e2)} Uhr. Ich rechne deine Fastenzeit mit den echten Zeiten.`);
+    await setOverride(day.getTime(), { start: st, end: e2 }, { short: `Heute: ${fmtM(st)}–${fmtM(e2)} Uhr`, text: `Heute isst du ${fmtM(st)}–${fmtM(e2)} Uhr. Ich rechne deine Fastenzeit mit den echten Zeiten.` });
   });
   el.querySelector('#ovReset')?.addEventListener('click', async () => { closeSheet(); await clearOverride(day.getTime()); });
 }
@@ -1448,8 +1498,8 @@ function openPresetSheet(k) {
     <p class="eyebrow">Vorlage</p><h2>${p.title}</h2>
     <p class="muted small">Wähle selbst, wann du essen möchtest. Das Ende rechnet FastFlow passend zur Vorlage aus. Du kannst es aber auch frei ändern.</p>
     <div class="times2">
-      <label class="field">Essen ab<input type="time" id="psStart" value="${fmtM(p.start)}"></label>
-      <label class="field">Essen bis<input type="time" id="psEnd" value="${fmtM((p.start + p.len) % 1440)}"></label>
+      <label class="field">Essen ab<span class="tf"><input type="time" id="psStart" value="${fmtM(p.start)}"></span></label>
+      <label class="field">Essen bis<span class="tf"><input type="time" id="psEnd" value="${fmtM((p.start + p.len) % 1440)}"></span></label>
     </div>
     <p class="anticip" id="psInfo"></p>
     <h3>Übernehmen für</h3>
@@ -1607,8 +1657,8 @@ function openWidgetSheet() {
   const draw = () => {
     const on = state.prefs.widgets.filter(w => WIDGETS[w]), off = Object.keys(WIDGETS).filter(w => !on.includes(w));
     const row = (w, i, active) => `<li class="wrowm"><span class="bicon">${badgeSvg(WIDGETS[w].icon)}</span><div class="grow"><b>${WIDGETS[w].name}</b><small>${WIDGETS[w].desc}</small></div>
-      ${active ? `<button type="button" class="mini" data-op="up" data-w="${w}" ${i === 0 ? 'disabled' : ''} aria-label="${WIDGETS[w].name} nach oben">▲</button><button type="button" class="mini" data-op="down" data-w="${w}" ${i === on.length - 1 ? 'disabled' : ''} aria-label="${WIDGETS[w].name} nach unten">▼</button><button type="button" class="mini danger" data-op="remove" data-w="${w}" aria-label="${WIDGETS[w].name} entfernen">✕</button>`
-        : `<button type="button" class="mini primary" data-op="add" data-w="${w}">Hinzufügen</button>`}</li>`;
+      <span class="acts">${active ? `<button type="button" class="mini" data-op="up" data-w="${w}" ${i === 0 ? 'disabled' : ''} aria-label="${WIDGETS[w].name} nach oben">▲</button><button type="button" class="mini" data-op="down" data-w="${w}" ${i === on.length - 1 ? 'disabled' : ''} aria-label="${WIDGETS[w].name} nach unten">▼</button><button type="button" class="mini danger" data-op="remove" data-w="${w}" aria-label="${WIDGETS[w].name} entfernen">✕</button>`
+        : `<button type="button" class="mini primary" data-op="add" data-w="${w}">Hinzufügen</button>`}</span></li>`;
     el.innerHTML = `<p class="eyebrow">Deine Heute-Seite</p><h2>Widgets anpassen</h2>
       <h3>Aktiv <span class="muted small">${on.length}</span></h3><ul class="wlist">${on.length ? on.map((w, i) => row(w, i, true)).join('') : '<li class="muted small">Noch keine Widgets. Füge unten welche hinzu.</li>'}</ul>
       ${off.length ? `<h3>Weitere Widgets <span class="muted small">${off.length}</span></h3><ul class="wlist">${off.map(w => row(w, 0, false)).join('')}</ul>` : ''}
@@ -1627,11 +1677,14 @@ function openWidgetSheet() {
   });
 }
 
+/** Flo in der Kopfzeile. Antippen: er erzählt etwas. */
+const floHead = () => state.prefs.floMode === 'off' ? '' : `<button type="button" class="otterbtn headflo${flo.pending ? ' has-note' : ''}" data-flohead aria-label="Flo antippen, er erzählt dir etwas"><span data-otter></span></button>`;
+
 // ---------- Heute ----------
 let ringFromZero = true;
 function viewHeute() {
   const snap = resolve(now, state.plan), name = esc(state.profile?.name || '');
-  const head = `<div class="top"><div><p class="eyebrow">FastFlow · Gezeiten</p><h1>${greet()}, ${name}</h1></div><div class="date">${FULL[dayIdx(now)]}<br>${ddmm(now)}${simulated ? '<br>Testzeit ' + hhmm(now) : ''}</div></div>`;
+  const head = `<div class="top"><div><p class="eyebrow">${FULL[dayIdx(now)]} · ${ddmm(now)}${simulated ? ' · Testzeit ' + hhmm(now) : ''}</p><h1>${greet()}, ${name}</h1></div>${floHead()}</div>`;
   if (!snap) return head + `<div class="card"><h2>Kein aktiver Tag</h2><p class="muted">Aktiviere im Plan mindestens einen Wochentag.</p><a class="btn" href="#plan">Zum Plan</a></div>`;
   const real = new Date(), fasting = snap.mode === 'fasting';
   const ovToday = simulated ? null : state.days.ov[dayKey(real)];
@@ -1704,7 +1757,7 @@ function dayMetaHtml(i) {
     ${f !== null ? `<span class="pill">danach ${hoursText(f)} Ebbe</span>` : ''}`;
 }
 function viewPlan() {
-  return `<div class="top"><div><p class="eyebrow">Dein Rhythmus</p><h1>Plan</h1></div></div>
+  return `<div class="top"><div><p class="eyebrow">Dein Rhythmus</p><h1>Plan</h1></div>${floHead()}</div>
   <div class="stack">
     <div class="card">
       <h3>Vorlagen</h3>
@@ -1716,8 +1769,8 @@ function viewPlan() {
         <div class="row between"><h3>${FULL[i]}</h3>
           <label class="switch" title="${FULL[i]} an/aus"><input type="checkbox" id="en${i}" data-i="${i}" data-k="enabled" ${r.enabled ? 'checked' : ''} aria-label="${FULL[i]} aktiv"><span></span></label></div>
         ${r.enabled ? `<div class="times2">
-          <label class="field">Essen ab<input type="time" id="st${i}" data-i="${i}" data-k="start" value="${fmtM(R.start(r))}"></label>
-          <label class="field">Essen bis<input type="time" id="et${i}" data-i="${i}" data-k="end" value="${fmtM(R.end(r))}"></label></div>
+          <label class="field">Essen ab<span class="tf"><input type="time" id="st${i}" data-i="${i}" data-k="start" value="${fmtM(R.start(r))}"></span></label>
+          <label class="field">Essen bis<span class="tf"><input type="time" id="et${i}" data-i="${i}" data-k="end" value="${fmtM(R.end(r))}"></span></label></div>
         <div class="meta" id="meta${i}">${dayMetaHtml(i)}</div>`
         : `<p class="muted small">Kein Essensfenster – an diesem Tag ist durchgehend Ebbe.</p>`}
       </div>`).join('')}
@@ -1785,7 +1838,7 @@ function viewAnalyse() {
     ${rewardsCard(rw)}`;
   }
   const recent = state.sessions.slice(-8).reverse();
-  return `<div class="top"><div><p class="eyebrow">Deine Fasten-Analysen</p><h1>Analyse</h1></div></div>
+  return `<div class="top"><div><p class="eyebrow">Deine Fasten-Analysen</p><h1>Analyse</h1></div>${floHead()}</div>
   <div class="stack">${seg}${body}
     <div class="card"><h2>Letzte Fastenphasen</h2>
       <ul class="sess">${recent.length ? recent.map((s, k) => {
@@ -1793,7 +1846,7 @@ function viewAnalyse() {
         return `<li style="animation-delay:${k * 40}ms"><div class="row between"><span class="mono">${DAYS[dayIdx(st)]} ${hhmm(st)} → ${DAYS[dayIdx(en)]} ${hhmm(en)}</span><span class="pill ${d >= 5 ? 'glow' : d <= -5 && !ok ? 'coral' : ''}">${signed(d)}</span></div>
           <span class="small muted">${hoursText(sFasted(s))} gefastet · Soll ${hoursText(sTarget(s))} · <span class="${ok ? 'ok' : 'miss'}">${ok ? 'geschafft' : 'kürzer'}</span> · +${pearlsFor(s)} Perlen${sAdjusted(s) ? ' · eigene Zeiten' : ''}</span>
           <details><summary>Zeiten korrigieren</summary>
-          <div class="times2"><label class="field">Fasten ab<input type="datetime-local" id="as_${s.id}" value="${toLocalInput(st)}"></label><label class="field">Gegessen um<input type="datetime-local" id="ae_${s.id}" value="${toLocalInput(en)}"></label></div>
+          <div class="times1"><label class="field">Fasten ab<span class="tf"><input type="datetime-local" id="as_${s.id}" value="${toLocalInput(st)}"></span></label><label class="field">Gegessen um<span class="tf"><input type="datetime-local" id="ae_${s.id}" value="${toLocalInput(en)}"></span></label></div>
           <div class="row"><button type="button" data-act="fix" data-id="${s.id}">Speichern</button></div></details></li>`;
       }).join('') : '<li class="muted">Noch keine Einträge.</li>'}</ul>
       <div class="row"><button type="button" id="demoBtn">Beispieldaten laden</button><button type="button" class="danger" id="clearBtn">Verlauf löschen</button></div>
@@ -1827,10 +1880,10 @@ function viewGewicht() {
     ${pts.length > 1 ? `<div class="card"><h2>Verlauf</h2>${lineChart(pts)}</div>` : ''}
     <div class="card"><h3>Letzte Einträge</h3><ul class="sess">${state.weights.slice(-6).reverse().map((w, k) => `<li style="animation-delay:${k * 40}ms"><div class="row between"><span class="mono">${ddmm(new Date(w.date))} · ${Number(w.kg).toFixed(1)} kg</span><button type="button" class="link" data-act="delw" data-id="${w.id}">Löschen</button></div></li>`).join('')}</ul></div>`;
   }
-  return `<div class="top"><div><p class="eyebrow">Dein Trend</p><h1>Gewicht</h1></div></div>
+  return `<div class="top"><div><p class="eyebrow">Dein Trend</p><h1>Gewicht</h1></div>${floHead()}</div>
   <div class="stack"><div class="card">
     <form class="stack" id="weightForm">
-      <div class="row"><label class="field" style="flex:1 1 140px">Datum<input type="date" id="wDate" value="${toDateInput(new Date())}" required></label>
+      <div class="row"><label class="field" style="flex:1 1 140px">Datum<span class="tf"><input type="date" id="wDate" value="${toDateInput(new Date())}" required></span></label>
       <label class="field" style="flex:1 1 120px">Kilogramm<input type="number" id="wKg" min="30" max="350" step="0.1" inputmode="decimal" placeholder="z. B. 78,4" required></label></div>
       <button type="submit" class="primary">Gewicht eintragen</button>
     </form>
@@ -1915,11 +1968,14 @@ function homeWidgetPreview() {
 }
 function viewProfil() {
   const rem = plannedReminders(new Date(), state.plan, profilLead, 6);
-  return `<div class="top"><div><p class="eyebrow">Du & FastFlow</p><h1>Profil</h1></div></div>
+  return `<div class="top"><div><p class="eyebrow">Du & FastFlow</p><h1>Profil</h1></div>${floHead()}</div>
   <div class="stack">
     <div class="card"><h2>Name</h2>
-      <div class="row"><input type="text" id="nameInput" maxlength="30" value="${esc(state.profile?.name || '')}" aria-label="Dein Name" style="flex:1 1 180px"><button type="button" id="saveName">Speichern</button></div></div>
-    <div class="card"><div class="row between"><span><h2>Flo anzeigen</h2><span class="muted small">Der Seeotter mit Sprechblase unten links</span></span><label class="switch"><input type="checkbox" id="floToggle" ${state.prefs.flo ? 'checked' : ''} aria-label="Flo anzeigen"><span></span></label></div></div>
+      <div class="row"><input type="text" id="nameInput" maxlength="30" value="${esc(state.profile?.name || '')}" aria-label="Dein Name" style="flex:1 1 240px"><button type="button" id="saveName">Speichern</button></div></div>
+    <div class="card"><h2>Flo</h2>
+      <p class="muted small">Wie viel soll der Seeotter erzählen?</p>
+      <div class="row">${[['quiet', 'Ruhig'], ['chatty', 'Gesprächig'], ['off', 'Aus']].map(([k, l]) => `<button type="button" class="chip" data-flo="${k}" aria-pressed="${state.prefs.floMode === k}">${l}</button>`).join('')}</div>
+      <p class="small">${{ quiet: 'Flo sitzt oben rechts in der Kopfzeile und verdeckt nichts. Er meldet sich nur bei Meilensteinen, etwa wenn eine Fastenphase geschafft ist. Tipp ihn an, wenn du etwas hören möchtest.', chatty: 'Flo kommentiert auch Seitenwechsel und deine Eingaben. Seine Sprechblase erscheint kurz über der Leiste unten.', off: 'Flo ist ausgeblendet. Wichtige Rückmeldungen kommen als kurze Meldung oben.' }[state.prefs.floMode]}</p></div>
     <div class="card"><h2>Erinnerungen</h2>
       ${NATIVE ? `<div class="row between"><span><b>Mitteilungen</b><br><span class="muted small">Erinnerung, wenn dein Fenster öffnet und kurz bevor es schließt</span></span><label class="switch"><input type="checkbox" id="notifyToggle" ${notify.on ? 'checked' : ''} aria-label="Mitteilungen aktiv"><span></span></label></div>`
         : `<p class="muted small">So würde dich die iOS-App erinnern. Diese Webseite selbst kann keine Mitteilungen senden.</p>`}
@@ -1934,7 +1990,7 @@ function viewProfil() {
       <label class="field">Joker (verfehlte Tage, die die Serie nicht abreißen lassen)<input type="number" id="jokerInput" min="0" max="10" step="1" value="${state.jokers}" style="width:8em"></label></div>
     <div class="card"><h2>Testmodus</h2>
       <p class="muted small">Springe in der Heute-Ansicht zu einer anderen Uhrzeit, um deinen Plan auszuprobieren.</p>
-      <div class="row"><input type="datetime-local" id="simInput" value="${toLocalInput(now)}" aria-label="Testzeit"><button type="button" id="simSet">Testzeit setzen</button></div>
+      <div class="row"><span class="tf"><input type="datetime-local" id="simInput" value="${toLocalInput(now)}" aria-label="Testzeit"></span><button type="button" id="simSet">Testzeit setzen</button></div>
       <div class="row"><button type="button" data-step="-60">−1 h</button><button type="button" data-step="60">+1 h</button><button type="button" data-step="1440">+1 Tag</button><button type="button" id="simNow">Echte Zeit</button></div>
       ${simulated ? `<p class="small">Testzeit aktiv: ${FULL[dayIdx(now)]} ${ddmm(now)} ${hhmm(now)} Uhr</p>` : ''}</div>
     <div class="card"><h2>Gesundheit</h2>
@@ -1947,7 +2003,7 @@ function viewProfil() {
 
 // ================= Onboarding =================
 const ob = { step: 0, name: '', adult: false, health: false, preset: 'p16', start: PRESETS.p16.start, blocked: false };
-const obTimeRow = () => PRESETS[ob.preset].fixed ? '' : `<div class="obtime"><label class="field">Essen ab<input type="time" id="obStart" value="${fmtM(ob.start)}"></label><p class="small" id="obEnd">bis <b>${fmtM((ob.start + PRESETS[ob.preset].len) % 1440)} Uhr</b> · ${PRESETS[ob.preset].sub}</p></div>`;
+const obTimeRow = () => PRESETS[ob.preset].fixed ? '' : `<div class="obtime"><label class="field">Essen ab<span class="tf"><input type="time" id="obStart" value="${fmtM(ob.start)}"></span></label><p class="small" id="obEnd">bis <b>${fmtM((ob.start + PRESETS[ob.preset].len) % 1440)} Uhr</b> · ${PRESETS[ob.preset].sub}</p></div>`;
 function renderOnboarding() {
   const p = $('obPanel');
   const dots = `<div class="dots" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="${i === ob.step ? 'on' : ''}"></i>`).join('')}</div>`;
@@ -1982,6 +2038,7 @@ function renderOnboarding() {
       ${dots}<button type="button" class="primary" id="obFinish">FastFlow starten</button>`;
   }
   p.innerHTML = html; p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+  $('onboard').scrollTop = 0;
   mountOtters();
   const nameEl = $('obName'); if (nameEl) { nameEl.focus(); nameEl.addEventListener('input', () => { ob.name = nameEl.value; $('obNext').disabled = !ob.name.trim(); }); nameEl.addEventListener('keydown', e => { if (e.key === 'Enter' && ob.name.trim()) { ob.step++; renderOnboarding(); } }); }
 }
@@ -2010,14 +2067,15 @@ $('obPanel').addEventListener('click', async e => {
     state.plan = presetRules(ob.preset, ob.start); state.planSaved = true;
     try { await store.saveProfile(); await store.savePlan(); } catch (err) { toast('Speichern fehlgeschlagen, FastFlow läuft trotzdem'); }
     $('onboard').hidden = true; showApp(); celebrate();
-    setTimeout(() => floSay(`Willkommen an Bord, ${state.profile.name}! Tipp mich an, wenn du mehr von mir hören willst. Ich hab immer was in meinem Notizbuch.`, { happy: true }), 500);
+    setTimeout(() => floSay(`Willkommen an Bord, ${state.profile.name}! Tipp mich an, wenn du mehr von mir hören willst. Ich hab immer was in meinem Notizbuch.`, { happy: true, level: 'event' }), 500);
   }
 });
 
 // ================= Steuerung =================
 function applyFlo() {
-  $('buddy').hidden = !state.prefs.flo || $('app').hidden;
-  document.body.classList.toggle('noflo', !state.prefs.flo);
+  const off = state.prefs.floMode === 'off';
+  $('buddy').hidden = off || $('app').hidden;
+  if (off) $('bubble').hidden = true;
 }
 function renderView(animate = true) {
   if (!simulated) { now = new Date(); now.setSeconds(0, 0); }
@@ -2026,6 +2084,7 @@ function renderView(animate = true) {
   const host = document.querySelector(`.view-host[data-view="${v}"]`);
   ringFromZero = animate;
   host.innerHTML = { heute: viewHeute, plan: viewPlan, analyse: viewAnalyse, gewicht: viewGewicht, profil: viewProfil }[v]();
+  mountOtters();
   if (animate) { host.classList.remove('view'); void host.offsetWidth; host.classList.add('view'); }
   host.classList.toggle('quiet', !animate);
   document.querySelectorAll('.tabbar a').forEach(a => { if (a.dataset.tab === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -2063,12 +2122,10 @@ function boot() {
 
 window.addEventListener('hashchange', () => { if (!state.profile) return; commitPlanTimes(); closeSheet(true); renderView(); floNext(currentView(), true); window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) commitPlanTimes(); else window.ffResume(); });
-$('otterBtn').addEventListener('click', () => {
-  const o = $('otterBtn').querySelector('.otter');
-  if (o && !REDUCE) { o.classList.remove('happy'); void o.getBoundingClientRect(); o.classList.add('happy'); setTimeout(() => o.classList.remove('happy'), 2200); }
-  floNext(currentView());
-});
-$('bubble').addEventListener('click', () => floNext(currentView()));
+$('bubble').addEventListener('click', floHide);
+// Beim Tippen in ein Feld verschwindet die Sprechblase, damit nichts verdeckt ist.
+const isField = el => !!el?.matches?.('input:not([type="checkbox"]), textarea');
+document.addEventListener('focusin', e => { if (isField(e.target)) floHide(); });
 
 // Zeitfelder im Plan: live rechnen, nie das Feld schließen. Gespeichert wird beim Verlassen des Feldes.
 $('app').addEventListener('input', e => { const t = e.target; if (t.type === 'time' && t.dataset.k) planTimeInput(t); });
@@ -2082,10 +2139,6 @@ $('app').addEventListener('change', async e => {
   }
   else if (t.id === 'leadInput') { profilLead = Math.min(120, Math.max(5, Math.round(+t.value || 30))); lsSet('ff-notify-lead', String(profilLead)); renderView(false); scheduleNative(); }
   else if (t.id === 'jokerInput') { state.jokers = Math.min(10, Math.max(0, Math.round(+t.value || 0))); savePlanSoon(true); toast('Joker gespeichert'); }
-  else if (t.id === 'floToggle') {
-    state.prefs.flo = t.checked; applyFlo(); store.savePrefs().catch(() => {});
-    if (t.checked) floSay(`Da bin ich wieder, ${state.profile.name}! Hab ich was verpasst?`, { happy: true }); else { $('bubble').hidden = true; toast('Flo macht Pause. Du findest ihn hier im Profil.'); }
-  }
   else if (t.id === 'notifyToggle') {
     if (t.checked) {
       const granted = await nativeCall({ type: 'notifications.request' });
@@ -2106,7 +2159,18 @@ $('app').addEventListener('submit', async e => {
 });
 $('app').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.preset) openPresetSheet(b.dataset.preset);
+  if (b.dataset.flohead !== undefined) {
+    const o = b.querySelector('.otter');
+    if (o && !REDUCE) { o.classList.remove('happy'); void o.getBoundingClientRect(); o.classList.add('happy'); setTimeout(() => o.classList.remove('happy'), 2200); }
+    if (!$('bubble').hidden && !flo.pending) { floHide(); return; }
+    floNext(currentView(), false, true);
+  }
+  else if (b.dataset.flo) {
+    state.prefs.floMode = b.dataset.flo; applyFlo(); store.savePrefs().catch(() => {}); renderView(false);
+    if (b.dataset.flo === 'off') toast('Flo macht Pause. Du findest ihn hier im Profil.');
+    else floSay(b.dataset.flo === 'quiet' ? `Alles klar, ${state.profile.name}. Ich bin leise und melde mich nur, wenn es etwas zu feiern gibt.` : `Juhu, ${state.profile.name}! Dann erzähl ich dir wieder mehr aus meinem Notizbuch.`, { user: true, happy: true });
+  }
+  else if (b.dataset.preset) openPresetSheet(b.dataset.preset);
   else if (b.dataset.qa) { b.disabled = true; await runQuickAction(b.dataset.qa); }
   else if (b.id === 'dayAdjust') openDaySheet();
   else if (b.id === 'ovClear') await clearOverride(startOfDay(new Date()).getTime());
@@ -2117,7 +2181,7 @@ $('app').addEventListener('click', async e => {
     waterPop = +b.dataset.water > 0; saveDaysSoon();
     const slot = b.closest('.wslot'); if (slot) slot.innerHTML = wWater(); else renderView(false);
     pushWidget();
-    if (+b.dataset.water > 0 && n === 8) { celebrate(); floSay(`Acht Gläser! Dein Körper sagt Danke – und ich notier's mit Ausrufezeichen.`, { happy: true }); }
+    if (+b.dataset.water > 0 && n === 8) { celebrate(); floSay(`Acht Gläser! Dein Körper sagt Danke – und ich notier's mit Ausrufezeichen.`, { happy: true, level: 'event' }); }
   }
   else if (b.dataset.stage) { bodyPick = +b.dataset.stage; renderView(false); const st = BODY[bodyPick]; floSay(`${st.title}: ${st.what.split('. ')[0]}.`); }
   else if (b.dataset.period) { analysePeriod = b.dataset.period; renderView(false); floNext('analyse', true); }
