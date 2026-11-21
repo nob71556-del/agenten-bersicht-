@@ -172,7 +172,8 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 .sess { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .sess li { padding: 12px; border-radius: 14px; background: rgba(5,18,28,.45); display: grid; gap: 6px; font-size: 14px; animation: viewIn .4s both; }
 .sess .ok { color: var(--ok); }
-.tile b, .tile small, .badge b, .badge small { overflow-wrap: anywhere; } .sess .miss { color: var(--coral); }
+.tile b, .tile small, .badge b, .badge small { overflow-wrap: anywhere; hyphens: auto; }
+.badge b { font-size: 11.5px; } .sess .miss { color: var(--coral); }
 .sess summary { cursor: pointer; color: var(--glow); font-size: 13px; font-weight: 600; }
 .sess details .row { margin-top: 8px; }
 
@@ -340,6 +341,71 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 @keyframes burst { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.6); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -80px) scale(1); } }
 .ok { color: var(--ok); }
 .anticip { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; }
+/* ---- v2: Sheets, Tages-Anpassung, Widgets ---- */
+.miss { color: var(--coral); }
+a.btn { display: inline-block; text-decoration: none; text-align: center; }
+.times2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.times2 input { width: 100%; }
+button.wide { width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wslot { display: grid; min-width: 0; }
+.view-host { display: grid; gap: 14px; align-content: start; }
+.view-host > .top { margin-bottom: 2px; }
+.noflo .app { padding-bottom: calc(var(--tabbar) + 36px + env(safe-area-inset-bottom, 0px)); }
+.qa { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.qa button { display: grid; gap: 1px; padding: 10px 12px; line-height: 1.25; }
+.qa button small { font-weight: 600; font-size: 11px; opacity: .78; }
+.ovline { text-align: center; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; align-items: center; }
+.deltaline { text-align: center; font-size: 13px; font-weight: 700; }
+.pill.coral { background: rgba(255,143,110,.16); color: #ffc9b8; }
+.seg.ov { background: linear-gradient(90deg, #f6ecc8, #ffb98f); }
+svg.chart .barr.over { fill: url(#barOver); }
+svg.chart.spark { height: 60px; }
+.obtime { display: grid; gap: 6px; padding: 12px; border-radius: 16px; background: rgba(5,18,28,.5); border: 1px solid var(--edge); animation: pop .4s both; }
+.obtime input { width: 100%; }
+/* Sheet */
+.sheetwrap { position: fixed; inset: 0; z-index: 45; display: flex; align-items: flex-end; justify-content: center; background: rgba(2,8,16,.6); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: fadeIn .25s both; }
+.sheetwrap.out { animation: fadeOut .26s both; }
+.sheet { width: min(520px, 100%); max-height: 88%; overflow-y: auto; display: grid; gap: 12px; align-content: start;
+  padding: 22px max(18px, env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+  background: var(--glass-strong); border: 1px solid var(--edge); border-bottom: 0; border-radius: 26px 26px 0 0;
+  box-shadow: 0 -20px 60px rgba(0,0,0,.5); animation: sheetUp .38s cubic-bezier(.2,.9,.25,1.1) both; }
+.sheetwrap.out .sheet { animation: sheetDown .26s ease-in both; }
+.sheet::before { content: ""; justify-self: center; width: 44px; height: 5px; border-radius: 5px; background: rgba(147,180,185,.4); margin-bottom: 2px; }
+@keyframes sheetUp { from { transform: translateY(100%); } }
+@keyframes sheetDown { to { transform: translateY(100%); } }
+/* Wochenbilanz */
+.bigdelta { font-family: var(--f-display); font-weight: 800; font-size: 2.4rem; line-height: 1.05; font-variant-numeric: tabular-nums; animation: pop .5s both; }
+.bigdelta.sm { font-size: 1.35rem; display: block; }
+.wbalance.plus .bigdelta { color: var(--ok); text-shadow: 0 0 22px rgba(139,227,165,.45); }
+.wbalance.minus .bigdelta { color: var(--coral); }
+.balbar { position: relative; height: 10px; border-radius: 99px; margin: 4px 8px; background: linear-gradient(90deg, rgba(255,143,110,.5), rgba(147,180,185,.2) 50%, rgba(139,227,165,.55)); }
+.balbar i { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--ink); opacity: .6; }
+.balbar span { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--moon); box-shadow: 0 0 14px var(--moon); transition: left .9s cubic-bezier(.2,.8,.2,1); animation: pop .6s both; }
+.indlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.indlist li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(5,18,28,.45); font-size: 14px; }
+.indlist b { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Wasser */
+.drops { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.drop { width: 30px; height: 38px; }
+.drop path { fill: rgba(127,182,255,.12); stroke: rgba(127,182,255,.45); stroke-width: 1.4; transition: fill .3s; }
+.drop.on path { fill: #4fb4e8; stroke: #9fdcff; filter: drop-shadow(0 0 6px rgba(79,180,232,.7)); }
+.drop.new { animation: dropIn .6s cubic-bezier(.3,.7,.4,1.6) both; }
+@keyframes dropIn { 0% { transform: translateY(-16px) scale(.4); opacity: 0; } 60% { transform: translateY(2px) scale(1.2); opacity: 1; } 100% { transform: none; } }
+/* Mond, Notiz */
+.moonsvg { width: 84px; height: 84px; flex: none; filter: drop-shadow(0 0 14px rgba(246,236,200,.45)); animation: bob 5s ease-in-out infinite; }
+.wtip { background: linear-gradient(135deg, rgba(246,236,200,.14), rgba(14,44,62,.62)); }
+.tiptext { font-family: var(--f-display); font-size: 1.08rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+/* Widget-Verwaltung */
+.wlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.wrowm { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; background: rgba(5,18,28,.5); border: 1px solid var(--edge); animation: viewIn .3s both; }
+.wrowm .grow { flex: 1; min-width: 0; display: grid; }
+.wrowm small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.wrowm .bicon { width: 38px; height: 38px; flex: none; background: rgba(95,227,208,.14); color: var(--glow); }
+.wrowm .bicon svg { width: 20px; height: 20px; }
+button.mini { padding: 7px 10px; border-radius: 10px; font-size: 13px; flex: none; }
+/* Ohne Einblend-Animationen neu zeichnen (z. B. minütliche Aktualisierung) */
+.quiet .seg, .quiet .xpbar i, .quiet .bodyfill, .quiet .badge, .quiet .sess li, .quiet .day, .quiet .barr, .quiet .stagebody, .quiet .bigdelta, .quiet .balbar span, .quiet .obtime { animation: none !important; }
+.quiet svg.chart .trend { animation: none; stroke-dashoffset: 0; }
 @media (max-width: 380px) { .tiles { grid-template-columns: 1fr 1fr; } .otterbtn { width: 78px; height: 78px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -405,13 +471,20 @@ function fastingAfter(plan, i) {
 }
 function badge(plan, i) { const f = fastingAfter(plan, i); return f === null ? '–' : Math.round(f / 60) + ':' + R.hours(plan[i]); }
 const at = (day, m) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(m / 60), m % 60, 0);
-function intervals(date, plan, from = -2, to = 8) {
+// Tages-Anpassungen: 'YYYY-MM-DD' -> { start, end } (Minuten). Ersetzt für diesen Tag die Planregel.
+let OV = {};
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function ruleFor(day, plan, useOv = true) {
+  const r = plan[dayIdx(day)], o = useOv ? OV[dayKey(day)] : null;
+  return o && r.enabled ? { enabled: true, start: o.start, end: o.end } : r;
+}
+function intervals(date, plan, from = -2, to = 8, useOv = true) {
   const out = [];
   for (let off = from; off <= to; off++) {
-    const day = addDays(date, off), i = dayIdx(day), r = plan[i];
+    const day = addDays(date, off), i = dayIdx(day), r = ruleFor(day, plan, useOv);
     if (!r.enabled) continue;
     const s = at(day, R.start(r)), e = at(R.crosses(r) ? addDays(day, 1) : day, R.end(r));
-    if (e > s) out.push({ start: s, end: e, idx: i });
+    if (e > s) out.push({ start: s, end: e, idx: i, day: day.getTime(), ov: !!(useOv && OV[dayKey(day)]) });
   }
   out.sort((a, b) => a.start - b.start);
   const merged = [];
@@ -420,6 +493,24 @@ function intervals(date, plan, from = -2, to = 8) {
     if (last && it.start <= last.end) last.end = new Date(Math.max(last.end, it.end)); else merged.push({ ...it });
   }
   return merged;
+}
+/** Soll laut Plan für die Fastenphase, die am Essenstag `dayMs` endet. */
+function plannedPair(dayMs, plan) {
+  const P = intervals(new Date(dayMs), plan, -3, 3, false), i = P.findIndex(p => p.day === dayMs);
+  return i > 0 ? { plannedStart: P[i - 1].end.getTime(), plannedEnd: P[i].start.getTime(), target: Math.round((P[i].start - P[i - 1].end) / 60000) } : null;
+}
+/** Abgeschlossene Fastenphasen, wie sie wirklich waren (mit Tages-Anpassungen), samt Soll laut Plan. */
+function fastPairs(from, to, plan) {
+  if (to <= from) return [];
+  const days = Math.round((startOfDay(to) - startOfDay(from)) / 86400000);
+  const A = intervals(from, plan, -3, days + 3, true), out = [];
+  for (let k = 1; k < A.length; k++) {
+    const a = A[k];
+    if (a.start > to || a.start < from) continue;
+    const pp = plannedPair(a.day, plan); if (!pp) continue;
+    out.push({ day: a.day, start: A[k - 1].end.getTime(), end: a.start.getTime(), ...pp });
+  }
+  return out;
 }
 function fastingWindows(from, to, plan) {
   if (to <= from) return [];
@@ -449,14 +540,14 @@ function resolve(date, plan) {
     let sub;
     if (active.end.toDateString() !== date.toDateString()) sub = `Dein Fenster läuft über Mitternacht bis ${DAYS[dayIdx(active.end)]} ${endText} Uhr.`;
     else if (active.start < startOfDay(date)) sub = `Dein Übernacht-Fenster endet heute um ${endText} Uhr.`;
-    else { const p = fastingAfter(plan, active.idx); sub = p === null ? 'Genieße deine Mahlzeiten.' : `Genieße deine Mahlzeiten. Ab ${endText} Uhr startet eine ${hoursText(p)}-Fastenpause.`; }
-    return { mode: 'eating', start: active.start, end: active.end, stage: 'Essensfenster',
+    else { const nx = iv.find(x => x.start >= active.end); const p = nx ? Math.round((nx.start - active.end) / 60000) : null; sub = p === null ? 'Genieße deine Mahlzeiten.' : `Genieße deine Mahlzeiten. Ab ${endText} Uhr startet eine ${hoursText(p)}-Fastenpause.`; }
+    return { mode: 'eating', start: active.start, end: active.end, stage: 'Essensfenster', cur: active, prev: iv[iv.indexOf(active) - 1] || null, next: iv[iv.indexOf(active) + 1] || null,
       headline: `Essensfenster geöffnet bis ${endText} Uhr (${badge(plan, active.idx)})`, sub };
   }
   let prev = null, next = null;
   for (const x of iv) { if (x.end <= date) prev = x; else if (x.start > date && !next) next = x; }
   if (!prev || !next) return null;
-  return { mode: 'fasting', start: prev.end, end: next.start, stage: stage((date - prev.end) / 3600000),
+  return { mode: 'fasting', start: prev.end, end: next.start, prev, next, stage: stage((date - prev.end) / 3600000),
     headline: `Fastenphase seit ${hhmm(prev.end)} Uhr aktiv`,
     sub: `Nächstes Essensfenster: ${DAYS[dayIdx(next.start)]} ${hhmm(next.start)} Uhr (in ${hoursText(Math.floor((next.start - date) / 60000))}).` };
 }
@@ -485,10 +576,14 @@ function plannedReminders(date, plan, lead, limit) {
   return out.sort((a, b) => a.at - b.at).slice(0, limit);
 }
 // ---- Verlauf, Serie, Auswertung, Gewicht ----
-const sEnd = s => Math.min(s.actualEnd ?? s.plannedEnd, s.plannedEnd);
-const sTarget = s => Math.floor((s.plannedEnd - s.start) / 60000);
+// v2-Einträge speichern die echten Zeiten (start/actualEnd) und das Soll laut Plan (target, plannedStart/End).
+const GOAL_TOLERANCE = 10; // Minuten: wer 10 min früher isst, hat das Ziel trotzdem erreicht
+const sEnd = s => s.v === 2 ? s.actualEnd : Math.min(s.actualEnd ?? s.plannedEnd, s.plannedEnd);
+const sTarget = s => s.v === 2 ? s.target : Math.floor((s.plannedEnd - s.start) / 60000);
 const sFasted = s => Math.max(0, Math.floor((sEnd(s) - s.start) / 60000));
-const sGoal = s => sFasted(s) >= sTarget(s);
+const sGoal = s => sFasted(s) >= sTarget(s) - (s.v === 2 ? GOAL_TOLERANCE : 0);
+const sDelta = s => sFasted(s) - sTarget(s); // + = länger gefastet als geplant
+const sAdjusted = s => s.v === 2 && (Math.abs(s.start - s.plannedStart) > 300000 || Math.abs(s.actualEnd - s.plannedEnd) > 300000);
 function streak(sessions, today, jokers) {
   const byDay = new Map();
   for (const s of sessions) { const k = startOfDay(new Date(s.plannedEnd)).getTime(); (byDay.get(k) || byDay.set(k, []).get(k)).push(s); }
@@ -511,11 +606,14 @@ function periodRange(period, now) {
 }
 function report(period, sessions, now, jokers) {
   const r = periodRange(period, now);
-  const inP = sessions.filter(s => s.plannedEnd >= r.start.getTime() && s.plannedEnd < r.end.getTime() && s.plannedEnd <= now.getTime());
+  const inP = sessions.filter(s => s.plannedEnd >= r.start.getTime() && s.plannedEnd < r.end.getTime());
   const sum = f => inP.reduce((a, s) => a + f(s), 0);
   const st = streak(sessions, now, jokers);
   const fasted = sum(sFasted) / 60, target = sum(sTarget) / 60;
-  return { fasted, target, long: sum(s => Math.max(0, sFasted(s) - 960)) / 60, n: inP.length, ok: inP.filter(sGoal).length, streak: st };
+  const plus = inP.filter(s => sDelta(s) >= 5), minus = inP.filter(s => sDelta(s) <= -5);
+  return { fasted, target, long: sum(s => Math.max(0, sFasted(s) - 960)) / 60, n: inP.length, ok: inP.filter(sGoal).length, streak: st,
+    delta: sum(sDelta), adjusted: inP.filter(sAdjusted).length,
+    plusN: plus.length, plusMin: plus.reduce((a, s) => a + sDelta(s), 0), minusN: minus.length, minusMin: minus.reduce((a, s) => a - sDelta(s), 0) };
 }
 function buckets(period, sessions, now) {
   const r = periodRange(period, now), byMonth = period === 'year';
@@ -611,11 +709,16 @@ function floLines(view) {
       L.push(`Ich hab gelesen: Eiweiß und Gemüse halten viele Menschen lange satt. Vielleicht hilft dir das für die nächste Ebbe.`);
     }
     if (st.days >= 2) L.push(`Du hast es bisher super durchgehalten: ${st.days} Tage in Folge!`);
+    const wkB = report('week', state.sessions, real, state.jokers);
+    if (wkB.delta >= 30) L.push(`Ich hab nachgerechnet: Diese Woche hast du schon ${hoursText(wkB.delta)} mehr gefastet als geplant. Stark!`);
+    else if (wkB.delta <= -60) L.push(`Diese Woche fehlen ${hoursText(-wkB.delta)} zum Soll. Halb so wild – jede Ebbe zählt, und heute ist eine neue.`);
+    if (!simulated && state.days.ov[dayKey(real)]) L.push(`Heute läuft es anders als im Plan. Genau dafür bin ich da: Ich rechne einfach mit deinen echten Zeiten.`);
     if (lastS && !sGoal(lastS)) L.push(`Die letzte Fastenphase lief anders als geplant? Kein Problem. Ich lerne gerade: Dranbleiben zählt mehr als Perfektsein.`);
     L.push(`Seeotter halten beim Schlafen Händchen, damit sie nicht abtreiben. Ich halt mich an dir fest – du dich an deinem Plan?`);
   } else if (view === 'plan') {
     const hints = validate(state.plan);
     if (hints.length) L.push(`Mir ist was aufgefallen: ${hints[0].msg}`);
+    L.push(`Tipp eine Vorlage an, dann kannst du die Uhrzeit selbst wählen – zum Beispiel 16:8 ab 9 Uhr statt ab 12 Uhr.`);
     L.push(`Endet ein Fenster nach Mitternacht? Stell einfach eine Endzeit vor der Startzeit ein. Ich rechne das richtig um.`);
     L.push(`Tipp aus meinem Notizbuch: Ein Plan, den du gut halten kannst, schlägt einen perfekten Plan, der dich stresst.`);
     L.push(`Am Wochenende anders essen ist völlig okay. Jeder Tag darf seine eigenen Gezeiten haben.`);
@@ -624,6 +727,8 @@ function floLines(view) {
     else {
       const r = report(analysePeriod, state.sessions, real, state.jokers);
       if (r.n) L.push(`Ich hab nachgerechnet: ${Math.round(r.ok / r.n * 100)} % deiner Fastenphasen in diesem Zeitraum geschafft.`);
+      if (r.delta >= 5) L.push(`Unterm Strich hast du ${hoursText(r.delta)} mehr gefastet als dein Plan vorsieht. Das zählt alles als Perlen!`);
+      else if (r.delta <= -5) L.push(`Unterm Strich fehlen ${hoursText(-r.delta)} zum Soll. Ich schreib's ohne Wertung auf – Pläne dürfen sich dem Leben anpassen.`);
       const rw = rewards();
       L.push(rw.next ? `Du hast ${rw.pearls} Perlen gesammelt. Noch ${rw.toNext} bis zum Rang „${rw.next.name}“ – das schaffst du!` : `Gezeitenmeister! ${rw.pearls} Perlen. Ich bin sprachlos – und das passiert einem Otter selten.`);
       const nextBadge = rw.badges.find(b => !b.on); if (nextBadge) L.push(`Nächstes Abzeichen in Sicht: „${nextBadge.name}“ – ${nextBadge.desc}.`);
@@ -647,6 +752,7 @@ function floLines(view) {
   return L;
 }
 function floSay(text, { happy = false } = {}) {
+  if (!state.prefs.flo) return;
   const b = $('bubble');
   clearTimeout(flo.timer); clearInterval(flo.typing);
   b.hidden = false; b.classList.remove('out');
@@ -786,10 +892,10 @@ function celebrate() {
     document.body.appendChild(d); setTimeout(() => d.remove(), 2000);
   }
 }
-function countUp(root) {
+function countUp(root, instant = false) {
   root.querySelectorAll('[data-count]').forEach(el => {
     const to = +el.dataset.count, suf = el.dataset.suffix || '', dec = +(el.dataset.dec || 0);
-    if (REDUCE) { el.textContent = to.toFixed(dec) + suf; return; }
+    if (REDUCE || instant) { el.textContent = to.toFixed(dec) + suf; return; }
     const t0 = performance.now(), dur = 900;
     const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toFixed(dec) + suf; if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
@@ -798,14 +904,33 @@ function countUp(root) {
 
 // ================= Daten & Speicher =================
 const PRESETS = {
-  p16: { title: '16:8 · Klassiker', sub: 'Jeden Tag 12–20 Uhr essen', rules: () => DAYS.map(() => ({ enabled: true, start: 720, end: 1200 })) },
-  p14: { title: '14:10 · Sanfter Einstieg', sub: 'Jeden Tag 9–19 Uhr essen', rules: () => DAYS.map(() => ({ enabled: true, start: 540, end: 1140 })) },
-  p18: { title: '18:6 · Fortgeschritten', sub: 'Jeden Tag 10–16 Uhr essen', rules: () => DAYS.map(() => ({ enabled: true, start: 600, end: 960 })) },
-  pweek: { title: 'Woche & Wochenende', sub: 'Mo–Fr 8–14 Uhr · Sa 17–2 Uhr nachts · So 16–22 Uhr', rules: () => DAYS.map((_, i) => i === 5 ? { enabled: true, start: 1020, end: 120 } : i === 6 ? { enabled: true, start: 960, end: 1320 } : { enabled: true, start: 480, end: 840 }) },
+  p16: { title: '16:8 · Klassiker', sub: '16 h fasten, 8 h essen', start: 720, len: 480 },
+  p14: { title: '14:10 · Sanfter Einstieg', sub: '14 h fasten, 10 h essen', start: 540, len: 600 },
+  p18: { title: '18:6 · Fortgeschritten', sub: '18 h fasten, 6 h essen', start: 600, len: 360 },
+  pweek: { title: 'Woche & Wochenende', sub: 'Mo–Fr 8–14 Uhr · Sa 17–2 Uhr nachts · So 16–22 Uhr',
+    fixed: () => DAYS.map((_, i) => i === 5 ? { enabled: true, start: 1020, end: 120 } : i === 6 ? { enabled: true, start: 960, end: 1320 } : { enabled: true, start: 480, end: 840 }) },
 };
-const state = { profile: null, plan: PRESETS.p16.rules(), planSaved: false, jokers: 2, sessions: [], weights: [], ready: false };
+const uniformRules = (start, end) => DAYS.map(() => ({ enabled: true, start, end }));
+const presetRules = (k, start) => PRESETS[k].fixed ? PRESETS[k].fixed() : uniformRules(start ?? PRESETS[k].start, ((start ?? PRESETS[k].start) + PRESETS[k].len) % 1440);
+
+const DEFAULT_WIDGETS = ['quick', 'body', 'balance', 'week', 'water'];
+const state = {
+  profile: null, plan: presetRules('p16'), planSaved: false, jokers: 2, sessions: [], weights: [],
+  days: { ov: {}, water: {} },                     // Tages-Anpassungen und Wasser je Tag
+  prefs: { flo: true, widgets: [...DEFAULT_WIDGETS] },
+  ready: false,
+};
+OV = state.days.ov;
+function setDays(d) { state.days = { ov: { ...(d?.ov || {}) }, water: { ...(d?.water || {}) } }; OV = state.days.ov; }
+function setPrefs(p) { state.prefs = { flo: p?.flo !== false, widgets: Array.isArray(p?.widgets) ? p.widgets.filter(w => typeof w === 'string') : [...DEFAULT_WIDGETS] }; }
 const LS_KEY = 'fastflow-gezeiten-v1';
 let pendingPlanSave = null;
+let daysBusy = 0, prefsBusy = 0;
+
+const sessDoc = s => ({ kind: 'session', v: s.v === 2 ? 2 : 1, start: s.start, plannedEnd: s.plannedEnd, actualEnd: s.actualEnd ?? null,
+  plannedStart: s.plannedStart ?? null, target: s.target ?? null, manual: !!s.manual });
+const sessFrom = (id, v) => ({ id, v: v.v === 2 ? 2 : 1, start: v.start, plannedEnd: v.plannedEnd, actualEnd: v.actualEnd ?? null,
+  plannedStart: v.plannedStart ?? null, target: v.target ?? null, manual: !!v.manual });
 
 const store = {
   mode: 'local', col: null, unsub: null,
@@ -824,17 +949,20 @@ const store = {
     const timer = setTimeout(() => { if (first) this.fallback('Dein Konto antwortet gerade nicht. FastFlow speichert vorerst nur in diesem Browser.'); }, 10000);
     this.unsub = this.col.onSnapshot(snap => {
       clearTimeout(timer);
-      const sessions = [], weights = []; let planDoc = null, profDoc = null;
+      const sessions = [], weights = []; let planDoc = null, profDoc = null, daysDoc = null, prefsDoc = null;
       for (const d of snap.docs) {
         const v = d.data() || {};
         if (d.id === 'plan') planDoc = v; else if (d.id === 'profile') profDoc = v;
-        else if (v.kind === 'session') sessions.push({ id: d.id, start: v.start, plannedEnd: v.plannedEnd, actualEnd: v.actualEnd ?? null });
+        else if (d.id === 'days') daysDoc = v; else if (d.id === 'prefs') prefsDoc = v;
+        else if (v.kind === 'session') sessions.push(sessFrom(d.id, v));
         else if (v.kind === 'weight') weights.push({ id: d.id, date: v.date, kg: v.kg });
       }
       if (planDoc && Array.isArray(planDoc.rules) && planDoc.rules.length === 7) {
         if (!pendingPlanSave) state.plan = planDoc.rules;
         state.jokers = Number.isFinite(planDoc.jokers) ? planDoc.jokers : 2; state.planSaved = true;
       }
+      if (!daysBusy) setDays(daysDoc);
+      if (!prefsBusy) setPrefs(prefsDoc);
       state.profile = profDoc && profDoc.onboarded ? { name: String(profDoc.name || '').slice(0, 30), onboarded: true, since: Number(profDoc.since) || 0 } : null;
       state.sessions = sessions.sort((a, b) => a.plannedEnd - b.plannedEnd);
       state.weights = weights.sort((a, b) => a.date - b.date);
@@ -846,19 +974,36 @@ const store = {
     this.mode = 'local'; this.col = null; this.notice = msg;
     try {
       const s = JSON.parse(this.nativeRaw || lsGet(LS_KEY));
-      if (s && Array.isArray(s.plan) && s.plan.length === 7) Object.assign(state, { plan: s.plan, planSaved: !!s.planSaved, jokers: s.jokers ?? 2, sessions: s.sessions || [], weights: s.weights || [], profile: s.profile || null });
+      if (s && Array.isArray(s.plan) && s.plan.length === 7) {
+        Object.assign(state, { plan: s.plan, planSaved: !!s.planSaved, jokers: s.jokers ?? 2, weights: s.weights || [], profile: s.profile || null,
+          sessions: (s.sessions || []).map(x => sessFrom(x.id, x)) });
+        setDays(s.days); setPrefs(s.prefs);
+      }
     } catch (e) {}
     if (!state.ready) boot(); else refresh();
   },
   saveLocal() {
-    const json = JSON.stringify({ plan: state.plan, planSaved: state.planSaved, jokers: state.jokers, sessions: state.sessions, weights: state.weights, profile: state.profile });
+    const json = JSON.stringify({ plan: state.plan, planSaved: state.planSaved, jokers: state.jokers, sessions: state.sessions, weights: state.weights,
+      profile: state.profile, days: state.days, prefs: state.prefs });
     lsSet(LS_KEY, json);
     if (NATIVE) { this.nativeRaw = json; nativeCall({ type: 'storage.set', value: json }); }
   },
-  async savePlan() { if (this.mode === 'db') await this.col.doc('plan').set({ rules: state.plan, jokers: state.jokers }); else this.saveLocal(); },
-  async saveProfile() { if (this.mode === 'db') await this.col.doc('profile').set({ name: state.profile.name, onboarded: true, since: state.profile.since || Date.now() }); else this.saveLocal(); },
+  async putDoc(id, data) { if (this.mode === 'db') await this.col.doc(id).set(data); else this.saveLocal(); },
+  savePlan() { return this.putDoc('plan', { rules: state.plan, jokers: state.jokers }); },
+  saveProfile() { return this.putDoc('profile', { name: state.profile.name, onboarded: true, since: state.profile.since || Date.now() }); },
+  async saveDays() {
+    // Alte Tage aufräumen (älter als 60 Tage), damit das Dokument klein bleibt.
+    const limit = dayKey(addDays(new Date(), -60));
+    for (const m of [state.days.ov, state.days.water]) for (const k of Object.keys(m)) if (k < limit) delete m[k];
+    daysBusy++;
+    try { await this.putDoc('days', { ov: state.days.ov, water: state.days.water }); } finally { daysBusy--; }
+  },
+  async savePrefs() {
+    prefsBusy++;
+    try { await this.putDoc('prefs', { flo: state.prefs.flo, widgets: state.prefs.widgets }); } finally { prefsBusy--; }
+  },
   async putSession(s) {
-    if (this.mode === 'db') return this.col.doc(s.id).set({ kind: 'session', start: s.start, plannedEnd: s.plannedEnd, actualEnd: s.actualEnd ?? null });
+    if (this.mode === 'db') return this.col.doc(s.id).set(sessDoc(s));
     const i = state.sessions.findIndex(x => x.id === s.id); if (i >= 0) state.sessions[i] = s; else state.sessions.push(s);
     state.sessions.sort((a, b) => a.plannedEnd - b.plannedEnd); this.saveLocal();
   },
@@ -871,41 +1016,81 @@ const store = {
     if (this.mode === 'db') return this.col.doc(id).delete();
     state.sessions = state.sessions.filter(x => x.id !== id); state.weights = state.weights.filter(x => x.id !== id);
     if (id === 'profile') state.profile = null; if (id === 'plan') state.planSaved = false;
+    if (id === 'days') setDays(null); if (id === 'prefs') setPrefs(null);
     this.saveLocal();
   },
 };
-function savePlanSoon() {
+function savePlanSoon(quiet = false) {
   state.planSaved = true; clearTimeout(pendingPlanSave);
   pendingPlanSave = setTimeout(async () => {
-    try { await store.savePlan(); toast('Plan gespeichert'); } catch (e) { toast('Plan konnte nicht gespeichert werden'); }
+    try { await store.savePlan(); if (!quiet) toast('Plan gespeichert'); } catch (e) { toast('Plan konnte nicht gespeichert werden'); }
     pendingPlanSave = null; recordCompleted(); scheduleNative();
   }, 500);
 }
-let recording = false;
+let waterTimer = null;
+function saveDaysSoon() {
+  if (!waterTimer) daysBusy++;
+  clearTimeout(waterTimer);
+  waterTimer = setTimeout(async () => { waterTimer = null; daysBusy--; try { await store.saveDays(); } catch (e) {} }, 700);
+}
+
+/**
+ * Trägt beendete Fastenphasen mit ihren echten Zeiten ein (inklusive Tages-Anpassungen) und merkt sich das Soll laut Plan.
+ * Bereits eingetragene Phasen bleiben unverändert. Nur mit `resync` (nach einer Tages-Anpassung) werden
+ * die Phasen von heute und gestern neu berechnet; von Hand korrigierte Einträge bleiben immer stehen.
+ */
+let recording = false, recordAgain = false;
 const celebrated = new Set();
-async function recordCompleted() {
-  if (!state.planSaved || !state.profile || recording) return;
+async function recordCompleted(resync = false) {
+  if (!state.planSaved || !state.profile) return;
+  if (recording) { recordAgain = recordAgain || resync; return; }
   recording = true;
   try {
-    const real = new Date();
-    const last = state.sessions.length ? Math.max(...state.sessions.map(s => s.plannedEnd)) : null;
-    const lookback = addDays(real, -7).getTime();
-    const since = state.profile.since || 0;
-    const from = new Date(Math.max(last ?? lookback, lookback, since));
-    // Nur Phasen, die nach der Einrichtung begonnen haben – keine erfundene Vergangenheit.
-    const wins = fastingWindows(from, real, state.plan).filter(w => (last === null || w.start.getTime() >= last) && w.start.getTime() >= since);
-    for (const w of wins) await store.putSession({ id: 's_' + w.start.getTime(), start: w.start.getTime(), plannedEnd: w.end.getTime(), actualEnd: null });
-    if (wins.length) {
-      const newest = wins[wins.length - 1];
-      if (real - newest.end < 3 * 3600000 && !celebrated.has(newest.start.getTime())) {
-        celebrated.add(newest.start.getTime());
-        const done = { start: newest.start.getTime(), plannedEnd: newest.end.getTime(), actualEnd: null };
-        setTimeout(() => { celebrate(); pearlBurst(pearlsFor(done)); floSay(`Geschafft, ${state.profile.name}! Deine Fastenphase ist vorbei. Dafür gibt's ${pearlsFor(done)} Perlen!`, { happy: true }); setTimeout(checkUnlocks, 2000); }, 900);
+    const real = new Date(), since = state.profile.since || 0;
+    const from = new Date(Math.max(addDays(real, -7).getTime(), since));
+    const pairs = fastPairs(from, real, state.plan).filter(p => p.start >= since);
+    const recent = addDays(real, -1).getTime(); // Essenstage ab gestern dürfen neu berechnet werden
+    let changed = false, fresh = null;
+    for (const p of pairs) {
+      const id = 's_' + dayKey(new Date(p.day));
+      const ex = state.sessions.find(s => s.id === id);
+      if (!ex && state.sessions.some(s => s.v !== 2 && s.plannedEnd === p.plannedEnd)) continue; // alter Eintrag derselben Phase
+      const s = { id, v: 2, start: p.start, actualEnd: p.end, plannedStart: p.plannedStart, plannedEnd: p.plannedEnd, target: p.target, manual: false };
+      if (ex) {
+        if (ex.manual || !resync || p.day < recent) continue;
+        if (ex.start === s.start && ex.actualEnd === s.actualEnd && ex.target === s.target) continue;
       }
-      if (store.mode === 'local') refresh();
+      await store.putSession(s); changed = true;
+      if (real - p.end < 3 * 3600000) fresh = s;
     }
+    if (resync) {
+      // Phase von heute/gestern, die durch eine Anpassung (z. B. „Ich faste weiter“) noch nicht vorbei ist, wieder entfernen.
+      const keep = new Set(pairs.map(p => 's_' + dayKey(new Date(p.day))));
+      for (const s of [...state.sessions]) {
+        if (s.v === 2 && !s.manual && /^s_\d{4}-\d\d-\d\d$/.test(s.id) && s.plannedEnd >= recent && !keep.has(s.id)) { await store.remove(s.id); changed = true; }
+      }
+    }
+    if (fresh && !celebrated.has(fresh.id + fresh.actualEnd)) {
+      celebrated.add(fresh.id + fresh.actualEnd);
+      setTimeout(() => celebrateFast(fresh), 700);
+    }
+    if (changed && store.mode === 'local') refresh();
   } catch (e) { toast('Verlauf konnte nicht aktualisiert werden'); }
   recording = false;
+  if (recordAgain) { recordAgain = false; recordCompleted(true); }
+}
+function celebrateFast(s) {
+  const d = sDelta(s), n = pearlsFor(s), name = state.profile?.name || '';
+  if (sGoal(s)) {
+    celebrate(); pearlBurst(n);
+    floSay(d >= 30
+      ? `Geschafft, ${name} – und sogar ${hoursText(d)} länger als geplant! Dafür gibt's ${n} Perlen.`
+      : `Geschafft, ${name}! ${hoursText(sFasted(s))} gefastet. Dafür gibt's ${n} Perlen!`, { happy: true });
+    setTimeout(checkUnlocks, 2000);
+  } else {
+    pearlBurst(n);
+    floSay(`Notiert: ${hoursText(sFasted(s))} gefastet, ${hoursText(-d)} kürzer als geplant. ${n} Perlen gibt's trotzdem – jede Ebbe zählt.`);
+  }
 }
 
 // ================= Körper: was beim Fasten passiert =================
@@ -965,7 +1150,7 @@ function bodyCard(snap) {
       <div class="row between"><h2>Was gerade im Körper passiert</h2>${EV_DOTS(3)}</div>
       ${cellScene('refuel')}
       <p><b>Flut: Dein Körper tankt auf.</b> Nach dem Essen steigen Blutzucker und Insulin, und die Speicher (Glykogen) werden wieder gefüllt.</p>
-      ${last ? `<p class="small muted">Letzte Ebbe: ${hoursText(sFasted(last))} · ${sGoal(last) ? `<span class="ok">geschafft, +${pearlsFor(last)} Perlen</span>` : 'früher beendet'}</p>` : ''}
+      ${last ? `<p class="small muted">Letzte Ebbe: ${hoursText(sFasted(last))} · ${sGoal(last) ? `<span class="ok">geschafft, +${pearlsFor(last)} Perlen</span>` : `+${pearlsFor(last)} Perlen`}</p>` : ''}
     </div>`;
   }
   const h = (now - snap.start) / 3600000, cur = bodyStageIndex(h);
@@ -990,7 +1175,9 @@ const RANKS = [
   { at: 280, name: 'Riffkundiger' }, { at: 520, name: 'Tiefseetaucher' }, { at: 900, name: 'Mondgezeiten-Kenner' },
   { at: 1500, name: 'Gezeitenmeister' },
 ];
-const pearlsFor = s => Math.floor(sFasted(s) / 60) + (sGoal(s) ? 5 : 0);
+// 1 Perle je gefasteter Stunde (auch Extra-Stunden über dem Soll), 5 Bonus fürs Ziel.
+// Gedeckelt bei 24 h bzw. dem Soll: extrem langes Fasten wird bewusst nicht zusätzlich belohnt.
+const pearlsFor = s => Math.floor(Math.min(sFasted(s), Math.max(sTarget(s), 1440)) / 60) + (sGoal(s) ? 5 : 0);
 function bestRun(sessions) {
   const byDay = new Map();
   for (const s of sessions) { const k = startOfDay(new Date(s.plannedEnd)).getTime(); (byDay.get(k) || byDay.set(k, []).get(k)).push(s); }
@@ -1011,6 +1198,8 @@ const BADGES = [
   { id: 'deep', name: 'Tiefseetaucher', desc: 'Eine Fastenphase von 20 h oder länger', icon: 'shell', test: c => c.longest >= 20 },
   { id: 'comeback', name: 'Comeback', desc: 'Nach einer verpassten Phase wieder geschafft', icon: 'star', test: c => c.comeback },
   { id: 'scale', name: 'Waagemutig', desc: '5 Gewichtseinträge', icon: 'shell', test: c => c.weights >= 5 },
+  { id: 'bonus', name: 'Bonuswelle', desc: '30 min länger gefastet als geplant', icon: 'wave', test: c => c.bonus },
+  { id: 'flex', name: 'Flexibel', desc: 'Tag angepasst und Ziel trotzdem erreicht', icon: 'star', test: c => c.flex },
 ];
 const BADGE_ICON = {
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
@@ -1027,14 +1216,15 @@ function rewards() {
     if (sGoal(s)) { goals++; if (prevMiss) comeback = true; prevMiss = false; const h0 = new Date(s.start).getHours(); if (h0 >= 0 && h0 < 6) night = true; }
     else prevMiss = true;
   }
-  const c = { goals, best: bestRun(ss), hours, night, longest, comeback, weights: state.weights.length };
+  const c = { goals, best: bestRun(ss), hours, night, longest, comeback, weights: state.weights.length,
+    bonus: ss.some(s => sDelta(s) >= 30), flex: ss.some(s => sAdjusted(s) && sGoal(s)) };
   let r = 0; while (r + 1 < RANKS.length && pearls >= RANKS[r + 1].at) r++;
   const next = RANKS[r + 1];
   return {
     pearls, rank: r, rankName: RANKS[r].name, next,
     toNext: next ? next.at - pearls : 0,
     progress: next ? (pearls - RANKS[r].at) / (next.at - RANKS[r].at) : 1,
-    badges: BADGES.map(b => ({ ...b, on: !!b.test(c) })),
+    badges: BADGES.map(b => ({ ...b, on: !!b.test(c) })), c,
   };
 }
 function badgeSvg(icon) { return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BADGE_ICON[icon]}</svg>`; }
@@ -1042,7 +1232,7 @@ function rewardsCard(rw) {
   return `<div class="card rewardcard">
     <div class="row between"><div><p class="eyebrow">Dein Rang</p><h2>${rw.rankName}</h2></div><div class="pearlbig"><span class="pearl"></span><b data-count="${rw.pearls}">0</b></div></div>
     <div class="xpbar"><i style="--w:${Math.round(rw.progress * 100)}%"></i></div>
-    <p class="small muted">${rw.next ? `Noch ${rw.toNext} Perlen bis <b>${rw.next.name}</b>.` : 'Höchster Rang erreicht. Respekt!'} Du bekommst 1 Perle pro gefasteter Stunde und 5 extra für jede geschaffte Phase.</p>
+    <p class="small muted">${rw.next ? `Noch ${rw.toNext} Perlen bis <b>${rw.next.name}</b>.` : 'Höchster Rang erreicht. Respekt!'} 1 Perle pro gefasteter Stunde, 5 extra für jede geschaffte Phase. Fastest du länger als geplant, zählen die Extra-Stunden mit.</p>
     <h3>Abzeichen <span class="muted small">${rw.badges.filter(b => b.on).length} von ${rw.badges.length}</span></h3>
     <div class="badges">${rw.badges.map((b, i) => `<div class="badge${b.on ? ' on' : ''}" style="animation-delay:${i * 40}ms" title="${b.desc}"><span class="bicon">${badgeSvg(b.icon)}</span><b>${b.name}</b><small>${b.on ? 'freigeschaltet' : b.desc}</small></div>`).join('')}</div>
   </div>`;
@@ -1099,19 +1289,338 @@ let analysePeriod = 'week';
 const VIEWS = ['heute', 'plan', 'analyse', 'gewicht', 'profil'];
 const currentView = () => { const t = location.hash.slice(1); return VIEWS.includes(t) ? t : 'heute'; };
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 17 ? 'Hallo' : h < 22 ? 'Guten Abend' : 'Gute Nacht'; };
+const nowMin = d => d.getHours() * 60 + d.getMinutes();
+const signed = m => (m >= 5 ? '+' : m <= -5 ? '−' : '±') + hoursText(Math.abs(m));
 
+// ---------- Sheets (Fenster von unten) ----------
+let sheetEl = null;
+function openSheet(html) {
+  closeSheet(true);
+  const o = document.createElement('div'); o.className = 'sheetwrap';
+  o.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(o); sheetEl = o;
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeSheet(); });
+  return o.firstElementChild;
+}
+function closeSheet(instant = false) {
+  const o = sheetEl; if (!o) return; sheetEl = null;
+  if (instant || REDUCE) { o.remove(); return; }
+  o.classList.add('out'); setTimeout(() => o.remove(), 260);
+}
+const windowInfo = (start, end) => {
+  const r = { start, end }, dur = R.dur(r);
+  return start === end ? '<span class="miss">Start und Ende dürfen nicht gleich sein.</span>'
+    : `Fasten <b>${hoursText(1440 - dur)}</b> · Essen <b>${hoursText(dur)}</b>${R.crosses(r) ? ' · läuft über Mitternacht' : ''}`;
+};
+
+// ---------- Tages-Anpassungen ----------
+async function setOverride(dayMs, patch, floText) {
+  const day = new Date(dayMs), r = state.plan[dayIdx(day)];
+  if (!r.enabled) return;
+  const base = ruleFor(day, state.plan, true);
+  const next = { start: clampM(patch.start ?? R.start(base)), end: clampM(patch.end ?? R.end(base)) };
+  if (next.start === next.end) { toast('Start und Ende dürfen nicht gleich sein'); return; }
+  if (next.start === R.start(r) && next.end === R.end(r)) delete state.days.ov[dayKey(day)];
+  else state.days.ov[dayKey(day)] = next;
+  await afterOverride(floText);
+}
+async function clearOverride(dayMs) {
+  delete state.days.ov[dayKey(new Date(dayMs))];
+  await afterOverride('Zurück zum Plan. Hab ich notiert!');
+}
+async function afterOverride(floText) {
+  try { await store.saveDays(); } catch (e) { toast('Anpassung konnte nicht gespeichert werden'); }
+  if (!simulated) { now = new Date(); now.setSeconds(0, 0); }
+  renderView(false);
+  await recordCompleted(true);
+  scheduleNative();
+  if (floText) floSay(floText);
+}
+/** Passende Schnell-Aktionen zur aktuellen Lage. */
+function quickActions(snap) {
+  if (simulated) return [];
+  const real = new Date(), today = dayKey(real);
+  if (snap.mode === 'fasting') {
+    const sincePrev = real - snap.prev.end, toNext = snap.next.start - real;
+    if (sincePrev <= toNext && sincePrev <= 8 * 3600000) return [{ act: 'ateLate', label: 'Ich habe noch gegessen', hint: 'Fasten zählt ab jetzt' }];
+    if (dayKey(new Date(snap.next.day)) === today) return [{ act: 'eatNow', label: 'Ich esse jetzt schon', hint: 'Fenster startet jetzt' }];
+    return [];
+  }
+  const acts = [];
+  if (real - snap.cur.start >= 60000) acts.push({ act: 'done', label: 'Fertig gegessen', hint: 'Fasten beginnt jetzt' });
+  if (dayKey(new Date(snap.cur.day)) === today && real - snap.cur.start < 4 * 3600000) acts.push({ act: 'later', label: 'Ich faste noch weiter', hint: '+1 Stunde' });
+  return acts;
+}
+async function runQuickAction(act) {
+  const real = new Date(), m = nowMin(real), snap = resolve(real, state.plan);
+  if (!snap) return;
+  const name = state.profile?.name || '';
+  if (act === 'eatNow' && snap.mode === 'fasting') {
+    const pp = plannedPair(snap.next.day, state.plan), fasted = Math.floor((real - snap.start) / 60000);
+    await setOverride(snap.next.day, { start: m }, pp && fasted < pp.target - GOAL_TOLERANCE
+      ? `Alles klar, ${name}: Flut ab jetzt. Du hast ${hoursText(fasted)} gefastet – auch das zählt als Perlen.`
+      : `Guten Appetit, ${name}! Ich hab die neue Zeit notiert.`);
+  } else if (act === 'ateLate' && snap.mode === 'fasting') {
+    await setOverride(snap.prev.day, { end: m }, `Notiert: Du hast bis ${hhmm(real)} Uhr gegessen. Die Ebbe zählt ab jetzt – so bleibt deine Fastenzeit ehrlich.`);
+  } else if (act === 'done' && snap.mode === 'eating') {
+    await setOverride(snap.cur.day, { end: m }, `Stark! Du bist früher fertig, die Ebbe beginnt jetzt. Jede Extra-Stunde bringt eine Perle mehr.`);
+  } else if (act === 'later' && snap.mode === 'eating') {
+    const r = ruleFor(new Date(snap.cur.day), state.plan, true), ns = m + 60;
+    const pp = plannedPair(snap.cur.day, state.plan), prevEnd = snap.prev ? snap.prev.end.getTime() : null;
+    if (ns > 1439 || (!R.crosses(r) && ns >= R.end(r) - 15)) { toast('Dann wäre dein Fenster vorbei. Nutze „Heute anpassen“.'); return; }
+    // Schutz: über die Schnelltaste höchstens 6 h länger als geplant fasten.
+    if (pp && prevEnd && (at(new Date(snap.cur.day), ns) - prevEnd) / 60000 > pp.target + 360) {
+      toast('Schon über 6 h länger als geplant'); floSay(`${name}, du fastest schon viel länger als geplant. Bitte iss jetzt etwas – dein Körper geht vor.`); return;
+    }
+    const over = pp && prevEnd ? Math.round((at(new Date(snap.cur.day), ns) - prevEnd) / 60000) - pp.target : 0;
+    await setOverride(snap.cur.day, { start: ns }, over >= 180
+      ? `Notiert bis ${fmtM(ns)} Uhr. Das sind dann ${hoursText(over)} mehr als geplant – hör gut auf deinen Körper, essen ist jederzeit okay.`
+      : `Du fastest weiter bis ${fmtM(ns)} Uhr. Die Extra-Zeit zählt als Perlen. Tipp auf „Ich esse jetzt schon“, sobald du isst.`);
+  }
+}
+function openDaySheet() {
+  const real = new Date(), day = startOfDay(real), r = state.plan[dayIdx(day)];
+  if (!r.enabled) {
+    openSheet(`<h2>Heute anpassen</h2><p class="muted">Heute ist laut Plan kein Essensfenster. Aktiviere ${FULL[dayIdx(day)]} im Plan, wenn du heute essen möchtest.</p><button type="button" data-close>Schließen</button>`);
+    return;
+  }
+  const e = ruleFor(day, state.plan, true), has = !!state.days.ov[dayKey(day)];
+  const el = openSheet(`
+    <p class="eyebrow">Nur für heute</p><h2>${FULL[dayIdx(day)]} anpassen</h2>
+    <p class="muted small">Laut Plan isst du heute ${fmtM(R.start(r))}–${fmtM(R.end(r))} Uhr. Dein Wochenplan bleibt unverändert.</p>
+    <div class="times2">
+      <label class="field">Essen ab<input type="time" id="ovStart" value="${fmtM(R.start(e))}"></label>
+      <label class="field">Essen bis<input type="time" id="ovEnd" value="${fmtM(R.end(e))}"></label>
+    </div>
+    <p class="small" id="ovInfo"></p>
+    <div class="row"><button type="button" class="primary" id="ovApply">Übernehmen</button>${has ? '<button type="button" id="ovReset">Zurück zum Plan</button>' : ''}<button type="button" class="ghost" data-close>Abbrechen</button></div>`);
+  const s = el.querySelector('#ovStart'), en = el.querySelector('#ovEnd'), info = el.querySelector('#ovInfo');
+  const upd = () => { if (s.value && en.value) info.innerHTML = 'Essensfenster heute: ' + windowInfo(toM(s.value), toM(en.value)).replace(/Fasten <b>.*?<\/b> · /, ''); };
+  el.addEventListener('input', upd); upd();
+  el.querySelector('#ovApply').addEventListener('click', async () => {
+    if (!s.value || !en.value) return;
+    const st = toM(s.value), e2 = toM(en.value);
+    if (st === e2) { toast('Start und Ende dürfen nicht gleich sein'); return; }
+    closeSheet();
+    await setOverride(day.getTime(), { start: st, end: e2 }, `Heute isst du ${fmtM(st)}–${fmtM(e2)} Uhr. Ich rechne deine Fastenzeit mit den echten Zeiten.`);
+  });
+  el.querySelector('#ovReset')?.addEventListener('click', async () => { closeSheet(); await clearOverride(day.getTime()); });
+}
+
+// ---------- Vorlagen mit eigener Uhrzeit ----------
+function openPresetSheet(k) {
+  const p = PRESETS[k];
+  if (p.fixed) {
+    const el = openSheet(`<p class="eyebrow">Vorlage</p><h2>${p.title}</h2><p class="muted">${p.sub}. Danach kannst du jeden Tag einzeln ändern.</p>
+      <div class="row"><button type="button" class="primary" id="psFixed">Übernehmen</button><button type="button" class="ghost" data-close>Abbrechen</button></div>`);
+    el.querySelector('#psFixed').addEventListener('click', () => { state.plan = p.fixed(); closeSheet(); savePlanSoon(); renderView(false); floSay(`Neuer Rhythmus: ${p.title}. Ich hab mitgeschrieben!`); });
+    return;
+  }
+  let linked = true;
+  const el = openSheet(`
+    <p class="eyebrow">Vorlage</p><h2>${p.title}</h2>
+    <p class="muted small">Wähle selbst, wann du essen möchtest. Das Ende rechnet FastFlow passend zur Vorlage aus. Du kannst es aber auch frei ändern.</p>
+    <div class="times2">
+      <label class="field">Essen ab<input type="time" id="psStart" value="${fmtM(p.start)}"></label>
+      <label class="field">Essen bis<input type="time" id="psEnd" value="${fmtM((p.start + p.len) % 1440)}"></label>
+    </div>
+    <p class="anticip" id="psInfo"></p>
+    <h3>Übernehmen für</h3>
+    <div class="row"><button type="button" class="primary" data-apply="all">Alle Tage</button><button type="button" data-apply="week">Mo–Fr</button><button type="button" data-apply="weekend">Sa + So</button></div>
+    <button type="button" class="ghost" data-close>Abbrechen</button>`);
+  const s = el.querySelector('#psStart'), en = el.querySelector('#psEnd'), info = el.querySelector('#psInfo');
+  const upd = () => { if (s.value && en.value) info.innerHTML = `<span>${windowInfo(toM(s.value), toM(en.value))}</span>`; };
+  s.addEventListener('input', () => { if (linked && s.value) en.value = fmtM((toM(s.value) + p.len) % 1440); upd(); });
+  en.addEventListener('input', () => { linked = false; upd(); });
+  upd();
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-apply]'); if (!b || !s.value || !en.value) return;
+    const st = toM(s.value), e2 = toM(en.value);
+    if (st === e2) { toast('Start und Ende dürfen nicht gleich sein'); return; }
+    const idx = b.dataset.apply === 'all' ? [0, 1, 2, 3, 4, 5, 6] : b.dataset.apply === 'week' ? [0, 1, 2, 3, 4] : [5, 6];
+    for (const i of idx) state.plan[i] = { enabled: true, start: st, end: e2 };
+    closeSheet(); savePlanSoon(); renderView(false);
+    floSay(`Notiert: ${b.textContent} isst du jetzt ${fmtM(st)}–${fmtM(e2)} Uhr. Das sind ${hoursText(1440 - R.dur({ start: st, end: e2 }))} Fasten am Tag.`);
+  });
+}
+
+// ---------- Widgets für die Heute-Seite ----------
+const BADGE_PROG = {
+  first: c => [c.goals, 1, 'Phasen'], s3: c => [c.best, 3, 'Tagen'], s7: c => [c.best, 7, 'Tagen'], s14: c => [c.best, 14, 'Tagen'], s30: c => [c.best, 30, 'Tagen'],
+  h50: c => [c.hours, 50, 'Stunden'], h150: c => [c.hours, 150, 'Stunden'], h500: c => [c.hours, 500, 'Stunden'], deep: c => [c.longest, 20, 'Stunden'], scale: c => [c.weights, 5, 'Einträgen'],
+};
+const TIPS = [
+  'Wasser, ungesüßter Tee und schwarzer Kaffee passen in die Fastenzeit.',
+  'Hunger kommt meist in Wellen und lässt nach einer Weile wieder nach.',
+  'Seeotter haben das dichteste Fell aller Tiere.',
+  'Ebbe und Flut entstehen vor allem durch die Anziehungskraft des Mondes.',
+  'Zwischen Hochwasser und Niedrigwasser liegen gut sechs Stunden.',
+  'Zu wenig Schlaf kann den Appetit steigern. Ausgeschlafen fastet es sich leichter.',
+  'Seeotter knacken Muscheln mit Steinen – sie benutzen Werkzeug.',
+  'Eiweiß sättigt meist stärker als Kohlenhydrate oder Fett.',
+  'Bei Springflut stehen Sonne, Mond und Erde in einer Linie.',
+  'Seeotter halten sich beim Schlafen manchmal an den Pfoten, um nicht abzutreiben.',
+  'Ein Plan, den du gut halten kannst, bringt mehr als ein perfekter, der dich stresst.',
+  'Schlaf zählt zur Fastenzeit – die entspannteste Strecke überhaupt.',
+];
+const waterToday = () => state.days.water[dayKey(new Date())] || 0;
+let waterPop = false;
+const dropSvg = (on, fresh) => `<svg viewBox="0 0 24 30" class="drop${on ? ' on' : ''}${fresh ? ' new' : ''}" aria-hidden="true"><path d="M12 2C8 9 4 13 4 19a8 8 0 0 0 16 0c0-6-4-10-8-17z"/></svg>`;
+function moonSvg(p) {
+  const r = 34, off = (1 - Math.min(1, Math.max(0, p))) * r * 2.05;
+  return `<svg viewBox="0 0 80 80" class="moonsvg" aria-hidden="true"><defs><clipPath id="mclip"><circle cx="40" cy="40" r="${r}"/></clipPath></defs><circle cx="40" cy="40" r="${r}" fill="#1a2a3b"/><g clip-path="url(#mclip)"><circle cx="${40 - off}" cy="40" r="${r}" fill="#f6ecc8"/><circle cx="30" cy="32" r="6" fill="rgba(120,110,80,.18)"/><circle cx="50" cy="50" r="4" fill="rgba(120,110,80,.18)"/></g></svg>`;
+}
+function wQuick(c) {
+  const f = c.snap.mode === 'fasting';
+  return `<div class="tiles">
+    <div class="tile"><span>Serie</span><b data-count="${c.st.days}" data-suffix="${c.st.days === 1 ? ' Tag' : ' Tage'}">0</b></div>
+    <div class="tile"><span>Perlen</span><b><span class="pearl"></span><span data-count="${c.rw.pearls}">0</span></b></div>
+    <div class="tile"><span>${f ? 'Nächste Flut' : 'Nächste Ebbe'}</span><b class="mono" style="font-size:1.05rem">${DAYS[dayIdx(c.snap.end)]} ${hhmm(c.snap.end)}</b></div>
+  </div>`;
+}
+function wWeek() {
+  return `<div class="card">
+    <div class="row between"><h2>Deine Gezeiten-Woche</h2><span class="pill moon">jetzt</span></div>
+    <div class="week">${weekRows()}</div>
+    <div class="axis"><span></span><div><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></div>
+    <div class="legend"><span><i style="background:linear-gradient(90deg,#5fe3d0,#4fb4e8)"></i>Essen (Flut)</span><span><i style="background:linear-gradient(90deg,#f6ecc8,#ffb98f)"></i>angepasst</span><span><i style="background:rgba(127,182,255,.25)"></i>Fasten (Ebbe)</span></div>
+  </div>`;
+}
+function wBalance(c) {
+  const wk = c.wk, d = wk.delta, cls = d >= 5 ? 'plus' : d <= -5 ? 'minus' : 'even';
+  if (!wk.n) return `<div class="card wbalance even"><h2>Wochenbilanz</h2><p class="muted">Noch keine abgeschlossene Fastenphase in dieser Woche. Danach siehst du hier, ob du mehr oder weniger gefastet hast als geplant.</p></div>`;
+  const span = Math.max(120, wk.target * 60 * 0.12), pos = Math.min(96, Math.max(4, 50 + d / span * 46));
+  return `<div class="card wbalance ${cls}">
+    <div class="row between"><h2>Wochenbilanz</h2><span class="pill">${wk.n} ${wk.n === 1 ? 'Phase' : 'Phasen'}</span></div>
+    <p class="bigdelta">${signed(d)}</p>
+    <p class="muted">${d >= 5 ? 'mehr gefastet als geplant' : d <= -5 ? 'weniger gefastet als geplant' : 'genau im Plan'} · ${hoursText(Math.round(wk.fasted * 60))} von ${hoursText(Math.round(wk.target * 60))}</p>
+    <div class="balbar" aria-hidden="true"><i></i><span style="left:${pos}%"></span></div>
+    <div class="row between small muted"><span>weniger</span><span>Soll</span><span>mehr</span></div>
+    ${wk.adjusted ? `<p class="small">An ${wk.adjusted} ${wk.adjusted === 1 ? 'Tag' : 'Tagen'} hast du deinen Plan individuell angepasst.</p>` : ''}
+  </div>`;
+}
+function wRank(c) {
+  const rw = c.rw;
+  return `<div class="card">
+    <div class="row between"><div><p class="eyebrow">Dein Rang</p><h2>${rw.rankName}</h2></div><div class="pearlbig"><span class="pearl"></span><b data-count="${rw.pearls}">0</b></div></div>
+    <div class="xpbar"><i style="--w:${Math.round(rw.progress * 100)}%"></i></div>
+    <p class="small muted">${rw.next ? `Noch ${rw.toNext} Perlen bis <b>${rw.next.name}</b>.` : 'Höchster Rang erreicht. Respekt!'}</p>
+  </div>`;
+}
+function wBadge(c) {
+  const nb = c.rw.badges.find(b => !b.on && BADGE_PROG[b.id]) || c.rw.badges.find(b => !b.on);
+  if (!nb) return `<div class="card"><h2>Alle Abzeichen gesammelt</h2><p class="muted">Mehr geht nicht. Flo verneigt sich.</p></div>`;
+  const pr = BADGE_PROG[nb.id]?.(c.rw.c), pct = pr ? Math.min(100, Math.round(pr[0] / pr[1] * 100)) : 0;
+  return `<div class="card">
+    <div class="row" style="flex-wrap:nowrap"><span class="bicon">${badgeSvg(nb.icon)}</span><div style="flex:1;min-width:0"><p class="eyebrow">Nächstes Abzeichen</p><h3>${nb.name}</h3><p class="small muted">${nb.desc}</p></div></div>
+    ${pr ? `<div class="xpbar"><i style="--w:${pct}%"></i></div><p class="small muted">${Math.floor(pr[0])} von ${pr[1]} ${pr[2]}</p>` : ''}
+  </div>`;
+}
+function wWater() {
+  const n = waterToday(), pop = waterPop; waterPop = false;
+  return `<div class="card wwater">
+    <div class="row between"><h2>Wasser</h2><span class="pill glow">${n} von 8 Gläsern</span></div>
+    <div class="drops">${Array.from({ length: 8 }, (_, i) => dropSvg(i < n, pop && i === n - 1)).join('')}${n > 8 ? `<span class="pill moon">+${n - 8}</span>` : ''}</div>
+    <div class="row"><button type="button" class="primary" data-water="1">+ 1 Glas</button><button type="button" data-water="-1" ${n ? '' : 'disabled'} aria-label="Ein Glas weniger">− 1</button></div>
+    <p class="small muted">8 Gläser sind ein Richtwert. Wasser, ungesüßter Tee und schwarzer Kaffee passen in die Fastenzeit.</p>
+  </div>`;
+}
+function wWeight() {
+  const pts = emaTrend(state.weights);
+  if (pts.length < 2) return `<div class="card"><h2>Gewichtstrend</h2><p class="muted">Trag an zwei Tagen dein Gewicht ein, dann zeichne ich hier deine Trendlinie.</p><a class="btn" href="#gewicht">Gewicht eintragen</a></div>`;
+  const vals = pts.map(p => p.trend), lo = Math.min(...vals), hi = Math.max(...vals), W = 300, H = 60;
+  const x = i => 4 + (W - 8) * i / (pts.length - 1), y = v => 6 + (H - 12) * (1 - (hi === lo ? 0.5 : (v - lo) / (hi - lo)));
+  const last = pts[pts.length - 1], d = last.trend - pts[0].trend;
+  return `<div class="card">
+    <div class="row between"><h2>Gewichtstrend</h2><span class="pill ${d <= 0 ? 'glow' : ''}">${d <= 0 ? '−' : '+'}${Math.abs(d).toFixed(1)} kg</span></div>
+    <svg class="chart spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trendlinie Gewicht"><path class="trend" pathLength="1" d="${pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.trend).toFixed(1)}`).join(' ')}"/><circle cx="${x(pts.length - 1)}" cy="${y(last.trend)}" r="4" fill="#f6ecc8"/></svg>
+    <p class="small muted">Trend ${last.trend.toFixed(1)} kg · letzte Messung ${last.kg.toFixed(1)} kg am ${ddmm(last.date)}</p>
+  </div>`;
+}
+function wRecords(c) {
+  const k = c.rw.c;
+  return `<div class="card"><h2>Deine Rekorde</h2><div class="kpis">
+    <div class="tile"><span>Längste Ebbe</span><b>${hoursText(Math.round(k.longest * 60))}</b></div>
+    <div class="tile"><span>Beste Serie</span><b data-count="${k.best}" data-suffix="${k.best === 1 ? ' Tag' : ' Tage'}">0</b></div>
+    <div class="tile"><span>Gefastet gesamt</span><b data-count="${Math.round(k.hours)}" data-suffix=" h">0 h</b></div>
+    <div class="tile"><span>Geschaffte Phasen</span><b data-count="${k.goals}">0</b></div>
+  </div></div>`;
+}
+function wMoon(c) {
+  const f = c.snap.mode === 'fasting', p = f ? (now - c.snap.start) / (c.snap.end - c.snap.start) : 1;
+  return `<div class="card wmoon"><div class="row" style="flex-wrap:nowrap">${moonSvg(p)}<div style="flex:1;min-width:0"><p class="eyebrow">Dein Mond</p>
+    <h3>${f ? `Zu ${Math.round(p * 100)} % gefüllt` : 'Vollmond'}</h3>
+    <p class="small muted">${f ? `Er füllt sich mit deiner Fastenzeit. Vollmond ist ${dayWord(c.snap.end)} um ${hhmm(c.snap.end)} Uhr.` : 'Zeit zu essen. Mit der nächsten Ebbe nimmt er wieder zu.'}</p></div></div></div>`;
+}
+function wTip() {
+  const d = new Date(), i = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000) % TIPS.length;
+  return `<div class="card wtip"><p class="eyebrow">Aus Flos Notizbuch</p><p class="tiptext">${TIPS[i]}</p></div>`;
+}
+function wReminders() {
+  const rem = plannedReminders(new Date(), state.plan, profilLead, 3);
+  return `<div class="card"><h2>Nächste Erinnerungen</h2><ul class="sess">${rem.length ? rem.map(r => `<li><span class="mono muted">${DAYS[dayIdx(r.at)]} ${hhmm(r.at)}</span><b>${r.title}</b></li>`).join('') : '<li class="muted">Keine geplant.</li>'}</ul>
+    ${NATIVE ? '' : '<p class="small muted">Echte Mitteilungen gibt es in der iOS-App.</p>'}</div>`;
+}
+const WIDGETS = {
+  quick: { name: 'Schnellblick', desc: 'Serie, Perlen und die nächste Gezeit', icon: 'star', html: wQuick },
+  body: { name: 'Körper', desc: 'Animiert: was gerade im Körper passiert', icon: 'pearl', html: c => bodyCard(c.snap) },
+  balance: { name: 'Wochenbilanz', desc: 'Mehr oder weniger gefastet als geplant', icon: 'wave', html: wBalance },
+  week: { name: 'Gezeiten-Woche', desc: 'Essens- und Fastenzeiten von Montag bis Sonntag', icon: 'wave', html: wWeek },
+  water: { name: 'Wasser', desc: 'Gläser zählen mit einem Tipp', icon: 'pearl', html: wWater },
+  rank: { name: 'Rang & Perlen', desc: 'Fortschritt bis zum nächsten Rang', icon: 'pearl', html: wRank },
+  badge: { name: 'Nächstes Abzeichen', desc: 'Wie nah du am nächsten Abzeichen bist', icon: 'star', html: wBadge },
+  moon: { name: 'Dein Mond', desc: 'Füllt sich mit deiner Fastenzeit', icon: 'moon', html: wMoon },
+  weight: { name: 'Gewichtstrend', desc: 'Mini-Kurve deines Trends', icon: 'shell', html: wWeight },
+  records: { name: 'Rekorde', desc: 'Längste Ebbe, beste Serie, Stunden gesamt', icon: 'shell', html: wRecords },
+  tip: { name: 'Flos Notiz', desc: 'Jeden Tag ein kurzer Fakt', icon: 'moon', html: wTip },
+  reminders: { name: 'Erinnerungen', desc: 'Die nächsten drei Erinnerungen', icon: 'star', html: wReminders },
+};
+function openWidgetSheet() {
+  const el = openSheet('');
+  const draw = () => {
+    const on = state.prefs.widgets.filter(w => WIDGETS[w]), off = Object.keys(WIDGETS).filter(w => !on.includes(w));
+    const row = (w, i, active) => `<li class="wrowm"><span class="bicon">${badgeSvg(WIDGETS[w].icon)}</span><div class="grow"><b>${WIDGETS[w].name}</b><small>${WIDGETS[w].desc}</small></div>
+      ${active ? `<button type="button" class="mini" data-op="up" data-w="${w}" ${i === 0 ? 'disabled' : ''} aria-label="${WIDGETS[w].name} nach oben">▲</button><button type="button" class="mini" data-op="down" data-w="${w}" ${i === on.length - 1 ? 'disabled' : ''} aria-label="${WIDGETS[w].name} nach unten">▼</button><button type="button" class="mini danger" data-op="remove" data-w="${w}" aria-label="${WIDGETS[w].name} entfernen">✕</button>`
+        : `<button type="button" class="mini primary" data-op="add" data-w="${w}">Hinzufügen</button>`}</li>`;
+    el.innerHTML = `<p class="eyebrow">Deine Heute-Seite</p><h2>Widgets anpassen</h2>
+      <h3>Aktiv <span class="muted small">${on.length}</span></h3><ul class="wlist">${on.length ? on.map((w, i) => row(w, i, true)).join('') : '<li class="muted small">Noch keine Widgets. Füge unten welche hinzu.</li>'}</ul>
+      ${off.length ? `<h3>Weitere Widgets <span class="muted small">${off.length}</span></h3><ul class="wlist">${off.map(w => row(w, 0, false)).join('')}</ul>` : ''}
+      <button type="button" class="primary" data-close>Fertig</button>`;
+  };
+  draw();
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-op]'); if (!b) return;
+    const list = state.prefs.widgets.filter(w => WIDGETS[w]), w = b.dataset.w, i = list.indexOf(w);
+    if (b.dataset.op === 'add') list.push(w);
+    else if (b.dataset.op === 'remove') list.splice(i, 1);
+    else if (b.dataset.op === 'up' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+    else if (b.dataset.op === 'down' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+    state.prefs.widgets = list; store.savePrefs().catch(() => toast('Widgets konnten nicht gespeichert werden'));
+    draw(); renderView(false);
+  });
+}
+
+// ---------- Heute ----------
 let ringFromZero = true;
 function viewHeute() {
   const snap = resolve(now, state.plan), name = esc(state.profile?.name || '');
   const head = `<div class="top"><div><p class="eyebrow">FastFlow · Gezeiten</p><h1>${greet()}, ${name}</h1></div><div class="date">${FULL[dayIdx(now)]}<br>${ddmm(now)}${simulated ? '<br>Testzeit ' + hhmm(now) : ''}</div></div>`;
   if (!snap) return head + `<div class="card"><h2>Kein aktiver Tag</h2><p class="muted">Aktiviere im Plan mindestens einen Wochentag.</p><a class="btn" href="#plan">Zum Plan</a></div>`;
-  const st = streak(state.sessions, new Date(), state.jokers);
-  const wk = report('week', state.sessions, new Date(), state.jokers);
-  const iv = intervals(now, state.plan).filter(x => x.start > now)[0];
-  const fasting = snap.mode === 'fasting';
-  const nextLabel = fasting ? 'Nächste Flut' : 'Nächste Ebbe';
-  const nextAt = fasting ? snap.end : snap.end;
-  const early = fasting && state.sessions.find(s => s.start === snap.start.getTime() && s.actualEnd);
+  const real = new Date(), fasting = snap.mode === 'fasting';
+  const ovToday = simulated ? null : state.days.ov[dayKey(real)];
+  let anticip;
+  if (fasting) {
+    const pp = plannedPair(snap.next.day, state.plan);
+    const proj = { v: 2, start: snap.start.getTime(), actualEnd: snap.end.getTime(), plannedStart: pp?.plannedStart ?? snap.start.getTime(), plannedEnd: pp?.plannedEnd ?? snap.end.getTime(), target: pp?.target ?? Math.round((snap.end - snap.start) / 60000) };
+    const d = sDelta(proj);
+    anticip = `<p class="anticip"><span class="pearl"></span>Hältst du bis ${hhmm(snap.end)} Uhr durch: +${pearlsFor(proj)} Perlen</p>`
+      + (d >= 240 ? `<p class="deltaline" style="color:var(--moon)">${hoursText(d)} länger als dein Plan. Hör auf deinen Körper – essen ist jederzeit okay.</p>` : d >= 5 ? `<p class="deltaline ok">${hoursText(d)} länger als dein Plan. Die Extra-Zeit zählt mit.</p>` : d <= -5 ? `<p class="deltaline muted">${hoursText(-d)} kürzer als dein Plan</p>` : '');
+  } else {
+    anticip = `<p style="text-align:center"><b>Dein Essensfenster ist offen</b><br><span class="muted small">${esc(snap.sub)}</span></p>`;
+  }
+  const acts = quickActions(snap);
+  const c = { snap, real, rw: rewards(), wk: report('week', state.sessions, real, state.jokers), st: streak(state.sessions, real, state.jokers) };
+  const widgets = state.prefs.widgets.filter(w => WIDGETS[w]);
   return head + `
   <div class="card ${fasting ? 'fasting' : 'eating'}" id="ringCard">
     <div class="ringwrap">
@@ -1128,24 +1637,14 @@ function viewHeute() {
         <span class="until">${fasting ? 'bis zur Flut' : 'bis zur Ebbe'} · ${dayWord(snap.end)} ${hhmm(snap.end)} Uhr</span>
       </div>
     </div>
-    ${fasting ? `<p class="anticip"><span class="pearl"></span>Hältst du bis ${hhmm(snap.end)} Uhr durch: +${Math.floor((snap.end - snap.start) / 3600000) + 5} Perlen</p>` : `<p style="text-align:center"><b>Dein Essensfenster ist offen</b><br><span class="muted small">${esc(snap.sub)}</span></p>`}
-    ${fasting ? (early
-      ? `<p class="small" style="text-align:center">Heute vorzeitig beendet um ${hhmm(new Date(early.actualEnd))} Uhr. Ist notiert.</p>`
-      : `<div class="row" style="justify-content:center"><button type="button" id="endEarly">Ich habe schon gegessen</button></div>
-         <div class="row" id="endConfirm" style="justify-content:center" hidden><span class="small">Aktuelle Fastenphase jetzt beenden?</span><button type="button" class="primary" id="endYes">Ja, beenden</button><button type="button" class="ghost" id="endNo">Abbrechen</button></div>`) : ''}
+    ${anticip}
+    ${fasting ? `<p class="small muted" style="text-align:center">Schon ${hoursText(Math.max(0, Math.floor((now - snap.start) / 60000)))} gefastet</p>` : ''}
+    ${simulated ? `<p class="small muted" style="text-align:center">Testzeit aktiv. Anpassungen für heute sind solange ausgeschaltet.</p>` : `
+    <div class="qa">${acts.map((a, i) => `<button type="button" class="${i === 0 ? 'primary' : ''}" data-qa="${a.act}">${a.label}<small>${a.hint}</small></button>`).join('')}<button type="button" class="ghost" id="dayAdjust">Heute anpassen<small>Zeiten selbst wählen</small></button></div>`}
+    ${ovToday ? `<p class="ovline"><span class="pill moon">Heute angepasst</span> Essen ${fmtM(ovToday.start)}–${fmtM(ovToday.end)} Uhr <button type="button" class="link" id="ovClear">Zurück zum Plan</button></p>` : ''}
   </div>
-  <div class="tiles">
-    <div class="tile"><span>Serie</span><b data-count="${st.days}" data-suffix="${st.days === 1 ? ' Tag' : ' Tage'}">0</b></div>
-    <div class="tile"><span>Perlen</span><b><span class="pearl"></span><span data-count="${rewards().pearls}">0</span></b></div>
-    <div class="tile"><span>${nextLabel}</span><b class="mono" style="font-size:1.05rem">${DAYS[dayIdx(nextAt)]} ${hhmm(nextAt)}</b></div>
-  </div>
-  ${bodyCard(snap)}
-  <div class="card">
-    <div class="row between"><h2>Deine Gezeiten-Woche</h2><span class="pill moon">jetzt</span></div>
-    <div class="week">${weekRows()}</div>
-    <div class="axis"><span></span><div><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div></div>
-    <div class="legend"><span><i style="background:linear-gradient(90deg,#5fe3d0,#4fb4e8)"></i>Essen (Flut)</span><span><i style="background:rgba(127,182,255,.25)"></i>Fasten (Ebbe)</span></div>
-  </div>`;
+  ${widgets.map(w => `<div class="wslot" data-wid="${w}">${WIDGETS[w].html(c)}</div>`).join('')}
+  <button type="button" class="ghost wide" id="widgetsEdit">Widgets anpassen <span class="muted small">${widgets.length} von ${Object.keys(WIDGETS).length} aktiv</span></button>`;
 }
 function weekRows() {
   const rows = [];
@@ -1154,7 +1653,7 @@ function weekRows() {
     const segs = intervals(day, state.plan).map(iv => {
       const s = Math.max(iv.start, day), e = Math.min(iv.end, next);
       if (e <= s) return '';
-      return `<div class="seg${iv.start < day ? ' cont' : ''}" style="left:${(s - day) / span * 100}%;width:${(e - s) / span * 100}%;animation-delay:${i * 60}ms"></div>`;
+      return `<div class="seg${iv.start < day ? ' cont' : ''}${iv.ov ? ' ov' : ''}" style="left:${(s - day) / span * 100}%;width:${(e - s) / span * 100}%;animation-delay:${i * 60}ms"></div>`;
     }).join('');
     const today = day.toDateString() === now.toDateString();
     rows.push(`<div class="wrow${today ? ' today' : ''}"><span class="d">${DAYS[i]}</span><div class="track">${segs}${today ? `<div class="nowmark" style="left:${(now - day) / span * 100}%"></div>` : ''}</div></div>`);
@@ -1169,33 +1668,51 @@ function updateRing() {
   $('ringTime').textContent = clock(snap.end - now);
 }
 
+// ---------- Plan ----------
+const planHintsHtml = () => validate(state.plan).map(h => `<div class="hint ${h.sev}">${h.sev === 'warning' ? '<b>Achtung:</b> ' : ''}${esc(h.msg)}</div>`).join('');
+function dayMetaHtml(i) {
+  const r = state.plan[i], f = fastingAfter(state.plan, i);
+  return `<span class="pill glow">${badge(state.plan, i)} Fasten:Essen</span><span class="pill">Fenster ${hoursText(R.dur(r))}</span>
+    ${R.crosses(r) ? `<span class="pill moon">über Mitternacht bis ${DAYS[(i + 1) % 7]} ${fmtM(R.end(r))}</span>` : ''}
+    ${f !== null ? `<span class="pill">danach ${hoursText(f)} Ebbe</span>` : ''}`;
+}
 function viewPlan() {
-  const hints = validate(state.plan);
   return `<div class="top"><div><p class="eyebrow">Dein Rhythmus</p><h1>Plan</h1></div></div>
   <div class="stack">
     <div class="card">
       <h3>Vorlagen</h3>
       <div class="row">${Object.entries(PRESETS).map(([k, p]) => `<button type="button" class="chip" data-preset="${k}">${p.title}</button>`).join('')}</div>
-      <p class="muted small">Jeder Tag lässt sich danach einzeln anpassen. Liegt das Ende vor dem Start, läuft das Fenster über Mitternacht.</p>
+      <p class="muted small">Tipp eine Vorlage an und wähle die Uhrzeit selbst, zum Beispiel 16:8 ab 9 Uhr. Jeder Tag lässt sich danach einzeln ändern. Liegt das Ende vor dem Start, läuft das Fenster über Mitternacht.</p>
     </div>
-    ${hints.length ? `<div class="stack">${hints.map(h => `<div class="hint ${h.sev}">${h.sev === 'warning' ? '<b>Achtung:</b> ' : ''}${esc(h.msg)}</div>`).join('')}</div>` : ''}
-    ${state.plan.map((r, i) => {
-      const f = fastingAfter(state.plan, i);
-      return `<div class="day${r.enabled ? '' : ' off'}" style="animation:viewIn .4s ${i * 50}ms both">
+    <div class="stack" id="planHints">${planHintsHtml()}</div>
+    ${state.plan.map((r, i) => `<div class="day${r.enabled ? '' : ' off'}" style="animation:viewIn .4s ${i * 50}ms both">
         <div class="row between"><h3>${FULL[i]}</h3>
           <label class="switch" title="${FULL[i]} an/aus"><input type="checkbox" id="en${i}" data-i="${i}" data-k="enabled" ${r.enabled ? 'checked' : ''} aria-label="${FULL[i]} aktiv"><span></span></label></div>
-        ${r.enabled ? `<div class="times">
+        ${r.enabled ? `<div class="times2">
           <label class="field">Essen ab<input type="time" id="st${i}" data-i="${i}" data-k="start" value="${fmtM(R.start(r))}"></label>
           <label class="field">Essen bis<input type="time" id="et${i}" data-i="${i}" data-k="end" value="${fmtM(R.end(r))}"></label></div>
-        <div class="meta"><span class="pill glow">${badge(state.plan, i)} Fasten:Essen</span><span class="pill">Fenster ${hoursText(R.dur(r))}</span>
-          ${R.crosses(r) ? `<span class="pill moon">über Mitternacht bis ${DAYS[(i + 1) % 7]} ${fmtM(R.end(r))}</span>` : ''}
-          ${f !== null ? `<span class="pill">danach ${hoursText(f)} Ebbe</span>` : ''}</div>`
+        <div class="meta" id="meta${i}">${dayMetaHtml(i)}</div>`
         : `<p class="muted small">Kein Essensfenster – an diesem Tag ist durchgehend Ebbe.</p>`}
-      </div>`;
-    }).join('')}
+      </div>`).join('')}
   </div>`;
 }
+// Zeit-Eingaben im Plan: Werte live übernehmen, aber Eingabefeld und Auswahl nie schließen.
+let planDirty = false, planIdle = null;
+function planTimeInput(t) {
+  if (!t.value) return;
+  state.plan[+t.dataset.i][t.dataset.k] = toM(t.value); planDirty = true;
+  state.plan.forEach((r, i) => { const m = $('meta' + i); if (m && r.enabled) m.innerHTML = dayMetaHtml(i); });
+  const h = $('planHints'); if (h) h.innerHTML = planHintsHtml();
+  clearTimeout(planIdle); planIdle = setTimeout(commitPlanTimes, 4000);
+}
+function commitPlanTimes() {
+  clearTimeout(planIdle);
+  if (!planDirty) return;
+  planDirty = false; savePlanSoon();
+  const hints = validate(state.plan); if (hints.length) floSay(`Mir ist was aufgefallen: ${hints[0].msg}`);
+}
 
+// ---------- Analyse ----------
 function barChart(bs, byMonth) {
   const W = 400, H = 230, Lp = 34, Rp = 8, T = 12, B = 28;
   const max = Math.max(6, ...bs.map(b => Math.max(b.f, b.t)));
@@ -1205,46 +1722,59 @@ function barChart(bs, byMonth) {
   const every = Math.ceil(bs.length / 7);
   bs.forEach((b, i) => {
     const x = Lp + i * bw;
-    if (b.f > 0) bars += `<rect class="barr" style="animation-delay:${i * 25}ms" x="${x + bw * 0.16}" y="${y(b.f)}" width="${bw * 0.68}" height="${y(0) - y(b.f)}" rx="${Math.min(6, bw * 0.2)}"><title>${b.f.toFixed(1)} h von ${b.t.toFixed(1)} h</title></rect>`;
+    if (b.f > 0) bars += `<rect class="barr${b.f > b.t + 0.08 ? ' over' : ''}" style="animation-delay:${i * 25}ms" x="${x + bw * 0.16}" y="${y(b.f)}" width="${bw * 0.68}" height="${y(0) - y(b.f)}" rx="${Math.min(6, bw * 0.2)}"><title>${b.f.toFixed(1)} h von ${b.t.toFixed(1)} h</title></rect>`;
     path += `${i ? 'L' : 'M'}${x} ${y(b.t)} L${x + bw} ${y(b.t)} `;
-    if (i % every === 0) g += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${byMonth ? ['J','F','M','A','M','J','J','A','S','O','N','D'][b.start.getMonth()] : bs.length <= 7 ? DAYS[dayIdx(b.start)] : b.start.getDate()}</text>`;
+    if (i % every === 0) g += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${byMonth ? ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'][b.start.getMonth()] : bs.length <= 7 ? DAYS[dayIdx(b.start)] : b.start.getDate()}</text>`;
   });
-  return `<div class="chartbox"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gefastete Stunden mit Soll-Linie"><defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe3d0"/><stop offset="1" stop-color="#2a7f9e"/></linearGradient></defs>${g}${bars}<path class="target" d="${path}"/></svg></div>
-  <div class="legend"><span><i style="background:linear-gradient(#5fe3d0,#2a7f9e)"></i>Gefastet (Stunden)</span><span><i style="background:#f6ecc8"></i>Soll laut Plan</span></div>`;
+  return `<div class="chartbox"><svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gefastete Stunden mit Soll-Linie"><defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe3d0"/><stop offset="1" stop-color="#2a7f9e"/></linearGradient><linearGradient id="barOver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ecc8"/><stop offset="1" stop-color="#5fe3d0"/></linearGradient></defs>${g}${bars}<path class="target" d="${path}"/></svg></div>
+  <div class="legend"><span><i style="background:linear-gradient(#5fe3d0,#2a7f9e)"></i>Gefastet</span><span><i style="background:linear-gradient(#f6ecc8,#5fe3d0)"></i>mehr als Soll</span><span><i style="background:#f6ecc8;height:3px;vertical-align:4px"></i>Soll laut Plan</span></div>`;
 }
+const PERIOD_WORD = { week: 'Diese Woche', month: 'Diesen Monat', year: 'Dieses Jahr' };
 function viewAnalyse() {
   const real = new Date();
   const seg = `<div class="row">${[['week', 'Woche'], ['month', 'Monat'], ['year', 'Jahr']].map(([k, l]) => `<button type="button" class="chip" data-period="${k}" aria-pressed="${analysePeriod === k}">${l}</button>`).join('')}</div>`;
   let body;
   if (!state.sessions.length) body = `<div class="card"><h2>Noch keine Daten</h2><p class="muted">Sobald deine erste Fastenphase vorbei ist, erscheint sie hier. Zum Ausprobieren kannst du Beispieldaten laden.</p></div>`;
   else {
-    const r = report(analysePeriod, state.sessions, real, state.jokers), rate = r.n ? Math.round(r.ok / r.n * 100) : 0;
+    const r = report(analysePeriod, state.sessions, real, state.jokers), rate = r.n ? Math.round(r.ok / r.n * 100) : 0, rw = rewards();
+    const d = r.delta, cls = d >= 5 ? 'plus' : d <= -5 ? 'minus' : 'even';
     body = `<div class="kpis">
       <div class="tile"><span>Gefastet</span><b data-count="${Math.round(r.fasted)}" data-suffix=" h">0 h</b><small>Soll ${Math.round(r.target)} h</small></div>
-      <div class="tile"><span>Geschafft</span><b data-count="${rate}" data-suffix=" %">0 %</b><small>${r.ok} von ${r.n} Phasen</small></div>
-      <div class="tile"><span>Serie</span><b data-count="${r.streak.days}" data-suffix=" Tage">0 Tage</b><small>${r.streak.left} von ${state.jokers} Jokern übrig</small></div>
-      <div class="tile"><span>Perlen gesamt</span><b><span class="pearl"></span><span data-count="${rewards().pearls}">0</span></b><small>Rang: ${rewards().rankName}</small></div>
+      <div class="tile wbalance ${cls}"><span>Bilanz zum Plan</span><b class="bigdelta sm">${signed(d)}</b><small>${d >= 5 ? 'mehr als geplant' : d <= -5 ? 'weniger als geplant' : 'genau im Plan'}</small></div>
+      <div class="tile"><span>Serie</span><b data-count="${r.streak.days}" data-suffix="${r.streak.days === 1 ? ' Tag' : ' Tage'}">0</b><small>${r.streak.left} von ${state.jokers} Jokern übrig</small></div>
+      <div class="tile"><span>Perlen gesamt</span><b><span class="pearl"></span><span data-count="${rw.pearls}">0</span></b><small>Rang: ${rw.rankName}</small></div>
     </div>
+    <div class="card wbalance ${cls}"><h2>Individuell angepasst</h2>
+      <p>${PERIOD_WORD[analysePeriod]} hast du ${d >= 5 ? `<b class="ok">${hoursText(d)} mehr</b> gefastet als dein Plan vorsieht.` : d <= -5 ? `<b class="miss">${hoursText(-d)} weniger</b> gefastet als dein Plan vorsieht.` : '<b>genau nach Plan</b> gefastet.'}</p>
+      <ul class="indlist">
+        <li><span class="ok">Länger gefastet als geplant</span><b>${r.plusN ? `${r.plusN}× · +${hoursText(r.plusMin)}` : 'keinmal'}</b></li>
+        <li><span class="miss">Kürzer gefastet als geplant</span><b>${r.minusN ? `${r.minusN}× · −${hoursText(r.minusMin)}` : 'keinmal'}</b></li>
+        <li><span>Tage mit eigenen Zeiten</span><b>${r.adjusted} von ${r.n}</b></li>
+        <li><span>Ziel erreicht</span><b>${r.ok} von ${r.n} · ${rate} %</b></li>
+      </ul>
+      <p class="small muted">Länger heißt: später gegessen oder früher aufgehört zu essen. Kürzer heißt: früher gegessen oder länger gegessen. Bis 10 min Abweichung gilt das Ziel als erreicht.</p></div>
     <div class="card"><h2>Fastenstunden</h2>${barChart(buckets(analysePeriod, state.sessions, real), analysePeriod === 'year')}
-      <p class="muted small">Über 16 h hinaus gefastet: ${hoursText(Math.round(r.long * 60))}. Ein verfehlter Tag verbraucht einen Joker, die Serie läuft dann weiter.</p></div>`;
+      <p class="muted small">${r.long > 0 ? `Über 16 h hinaus gefastet: ${hoursText(Math.round(r.long * 60))}. ` : ''}Ein verfehlter Tag verbraucht einen Joker, die Serie läuft dann weiter.</p></div>
+    ${rewardsCard(rw)}`;
   }
-  body += rewardsCard(rewards());
   const recent = state.sessions.slice(-8).reverse();
   return `<div class="top"><div><p class="eyebrow">Deine Fasten-Analysen</p><h1>Analyse</h1></div></div>
   <div class="stack">${seg}${body}
     <div class="card"><h2>Letzte Fastenphasen</h2>
       <ul class="sess">${recent.length ? recent.map((s, k) => {
-        const st = new Date(s.start), pe = new Date(s.plannedEnd), ok = sGoal(s);
-        return `<li style="animation-delay:${k * 40}ms"><div class="row between"><span class="mono">${DAYS[dayIdx(st)]} ${hhmm(st)} → ${DAYS[dayIdx(pe)]} ${hhmm(pe)}</span><span class="${ok ? 'ok' : 'miss'}">${ok ? 'geschafft' : 'nach ' + hoursText(sFasted(s))}</span></div>
-          <details${s.actualEnd ? ' open' : ''}><summary>${s.actualEnd ? 'Ende ändern' : 'Früher gegessen?'}</summary>
-          <div class="row"><input type="datetime-local" id="ae_${s.id}" aria-label="Tatsächlich gegessen um" value="${toLocalInput(new Date(sEnd(s)))}" min="${toLocalInput(st)}" max="${toLocalInput(pe)}">
-          <button type="button" data-act="early" data-id="${s.id}">Speichern</button>${s.actualEnd ? `<button type="button" class="link" data-act="reset" data-id="${s.id}">Zurücksetzen</button>` : ''}</div></details></li>`;
+        const st = new Date(s.start), en = new Date(sEnd(s)), ok = sGoal(s), d = sDelta(s);
+        return `<li style="animation-delay:${k * 40}ms"><div class="row between"><span class="mono">${DAYS[dayIdx(st)]} ${hhmm(st)} → ${DAYS[dayIdx(en)]} ${hhmm(en)}</span><span class="pill ${d >= 5 ? 'glow' : d <= -5 && !ok ? 'coral' : ''}">${signed(d)}</span></div>
+          <span class="small muted">${hoursText(sFasted(s))} gefastet · Soll ${hoursText(sTarget(s))} · <span class="${ok ? 'ok' : 'miss'}">${ok ? 'geschafft' : 'kürzer'}</span> · +${pearlsFor(s)} Perlen${sAdjusted(s) ? ' · eigene Zeiten' : ''}</span>
+          <details><summary>Zeiten korrigieren</summary>
+          <div class="times2"><label class="field">Fasten ab<input type="datetime-local" id="as_${s.id}" value="${toLocalInput(st)}"></label><label class="field">Gegessen um<input type="datetime-local" id="ae_${s.id}" value="${toLocalInput(en)}"></label></div>
+          <div class="row"><button type="button" data-act="fix" data-id="${s.id}">Speichern</button></div></details></li>`;
       }).join('') : '<li class="muted">Noch keine Einträge.</li>'}</ul>
       <div class="row"><button type="button" id="demoBtn">Beispieldaten laden</button><button type="button" class="danger" id="clearBtn">Verlauf löschen</button></div>
       <div class="row" id="clearConfirm" hidden><span class="small">Alle Fastenphasen und Gewichte löschen?</span><button type="button" class="danger" id="clearYes">Ja, löschen</button><button type="button" class="ghost" id="clearNo">Abbrechen</button></div>
     </div></div>`;
 }
 
+// ---------- Gewicht ----------
 function lineChart(pts) {
   const W = 400, H = 220, Lp = 44, Rp = 10, T = 12, B = 28;
   const vals = pts.flatMap(p => [p.kg, p.trend]);
@@ -1274,38 +1804,14 @@ function viewGewicht() {
   <div class="stack"><div class="card">
     <form class="stack" id="weightForm">
       <div class="row"><label class="field" style="flex:1 1 140px">Datum<input type="date" id="wDate" value="${toDateInput(new Date())}" required></label>
-      <label class="field" style="flex:1 1 120px">Kilogramm<input type="number" id="wKg" min="30" max="350" step="0.1" placeholder="z. B. 78,4" required></label></div>
+      <label class="field" style="flex:1 1 120px">Kilogramm<input type="number" id="wKg" min="30" max="350" step="0.1" inputmode="decimal" placeholder="z. B. 78,4" required></label></div>
       <button type="submit" class="primary">Gewicht eintragen</button>
     </form>
     <p class="muted small">Die Trendlinie glättet Tagesschwankungen durch Wasser und Salz. Ein Eintrag pro Tag, ein neuer ersetzt den alten.</p>
   </div>${body}</div>`;
 }
 
-function viewProfil() {
-  const lead = profilLead;
-  const rem = plannedReminders(new Date(), state.plan, lead, 6);
-  return `<div class="top"><div><p class="eyebrow">Du & FastFlow</p><h1>Profil</h1></div></div>
-  <div class="stack">
-    <div class="card"><h2>Name</h2>
-      <div class="row"><input type="text" id="nameInput" maxlength="30" value="${esc(state.profile?.name || '')}" aria-label="Dein Name" style="flex:1 1 180px"><button type="button" id="saveName">Speichern</button></div></div>
-    <div class="card"><h2>Erinnerungen</h2>
-      ${NATIVE ? `<div class="row between"><span><b>Mitteilungen</b><br><span class="muted small">Erinnerung, wenn dein Fenster öffnet und kurz bevor es schließt</span></span><label class="switch"><input type="checkbox" id="notifyToggle" ${notify.on ? 'checked' : ''} aria-label="Mitteilungen aktiv"><span></span></label></div>`
-        : `<p class="muted small">So würde dich die iOS-App erinnern. Diese Webseite selbst kann keine Mitteilungen senden.</p>`}
-      <label class="field">Vorlauf vor Fensterende (Minuten)<input type="number" id="leadInput" min="5" max="120" step="5" value="${lead}" style="width:8em"></label>
-      <ul class="sess">${rem.length ? rem.map((r, k) => `<li style="animation-delay:${k * 40}ms"><span class="mono muted">${DAYS[dayIdx(r.at)]} ${ddmm(r.at)} · ${hhmm(r.at)}</span><b>${r.title}</b><span class="muted small">${r.body}</span></li>`).join('') : '<li class="muted">Keine Erinnerungen geplant.</li>'}</ul></div>
-    <div class="card"><h2>Serie & Joker</h2>
-      <label class="field">Joker (verfehlte Tage, die die Serie nicht abreißen lassen)<input type="number" id="jokerInput" min="0" max="10" step="1" value="${state.jokers}" style="width:8em"></label></div>
-    <div class="card"><h2>Testmodus</h2>
-      <p class="muted small">Springe in der Heute-Ansicht zu einer anderen Uhrzeit, um deinen Plan auszuprobieren.</p>
-      <div class="row"><input type="datetime-local" id="simInput" value="${toLocalInput(now)}" aria-label="Testzeit"><button type="button" data-step="-60">−1 h</button><button type="button" data-step="60">+1 h</button><button type="button" data-step="1440">+1 Tag</button><button type="button" id="simNow">Echte Zeit</button></div>
-      ${simulated ? `<p class="small">Testzeit aktiv: ${FULL[dayIdx(now)]} ${ddmm(now)} ${hhmm(now)} Uhr</p>` : ''}</div>
-    <div class="card"><h2>Gesundheit</h2>
-      <p class="small">FastFlow ist nur für Erwachsene und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten bitte vorher ärztlichen Rat einholen. Bei Schwindel, Unwohlsein oder starkem Hunger: Fasten beenden und etwas essen.</p></div>
-    <div class="card"><h2>Speicher</h2><p class="small muted">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : NATIVE ? 'Deine Daten liegen nur auf diesem iPhone.' : 'Deine Daten liegen nur in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p>
-      <button type="button" class="danger" id="resetAll">Alles zurücksetzen</button>
-      <div class="row" id="resetConfirm" hidden><span class="small">Profil, Plan, Verlauf und Gewichte löschen und neu einrichten?</span><button type="button" class="danger" id="resetYes">Ja, alles löschen</button><button type="button" class="ghost" id="resetNo">Abbrechen</button></div></div>
-  </div>`;
-}
+// ---------- Profil ----------
 let profilLead = Math.min(120, Math.max(5, +(lsGet('ff-notify-lead') || 30)));
 const notify = { on: lsGet('ff-notify-on') === '1' };
 /** Plant echte iOS-Mitteilungen für die nächsten Wochen (max. 60, iOS erlaubt 64). */
@@ -1315,9 +1821,36 @@ function scheduleNative() {
   const items = plannedReminders(new Date(), state.plan, profilLead, 60).map((r, i) => ({ id: 'ff.' + r.at.getTime() + '.' + i, at: r.at.getTime(), title: r.title, body: r.body }));
   nativeCall({ type: 'notifications.schedule', items });
 }
+function viewProfil() {
+  const rem = plannedReminders(new Date(), state.plan, profilLead, 6);
+  return `<div class="top"><div><p class="eyebrow">Du & FastFlow</p><h1>Profil</h1></div></div>
+  <div class="stack">
+    <div class="card"><h2>Name</h2>
+      <div class="row"><input type="text" id="nameInput" maxlength="30" value="${esc(state.profile?.name || '')}" aria-label="Dein Name" style="flex:1 1 180px"><button type="button" id="saveName">Speichern</button></div></div>
+    <div class="card"><div class="row between"><span><h2>Flo anzeigen</h2><span class="muted small">Der Seeotter mit Sprechblase unten links</span></span><label class="switch"><input type="checkbox" id="floToggle" ${state.prefs.flo ? 'checked' : ''} aria-label="Flo anzeigen"><span></span></label></div></div>
+    <div class="card"><h2>Erinnerungen</h2>
+      ${NATIVE ? `<div class="row between"><span><b>Mitteilungen</b><br><span class="muted small">Erinnerung, wenn dein Fenster öffnet und kurz bevor es schließt</span></span><label class="switch"><input type="checkbox" id="notifyToggle" ${notify.on ? 'checked' : ''} aria-label="Mitteilungen aktiv"><span></span></label></div>`
+        : `<p class="muted small">So würde dich die iOS-App erinnern. Diese Webseite selbst kann keine Mitteilungen senden.</p>`}
+      <label class="field">Vorlauf vor Fensterende (Minuten)<input type="number" id="leadInput" min="5" max="120" step="5" value="${profilLead}" style="width:8em"></label>
+      <ul class="sess">${rem.length ? rem.map((r, k) => `<li style="animation-delay:${k * 40}ms"><span class="mono muted">${DAYS[dayIdx(r.at)]} ${ddmm(r.at)} · ${hhmm(r.at)}</span><b>${r.title}</b><span class="muted small">${r.body}</span></li>`).join('') : '<li class="muted">Keine Erinnerungen geplant.</li>'}</ul></div>
+    <div class="card"><h2>Serie & Joker</h2>
+      <label class="field">Joker (verfehlte Tage, die die Serie nicht abreißen lassen)<input type="number" id="jokerInput" min="0" max="10" step="1" value="${state.jokers}" style="width:8em"></label></div>
+    <div class="card"><h2>Testmodus</h2>
+      <p class="muted small">Springe in der Heute-Ansicht zu einer anderen Uhrzeit, um deinen Plan auszuprobieren.</p>
+      <div class="row"><input type="datetime-local" id="simInput" value="${toLocalInput(now)}" aria-label="Testzeit"><button type="button" id="simSet">Testzeit setzen</button></div>
+      <div class="row"><button type="button" data-step="-60">−1 h</button><button type="button" data-step="60">+1 h</button><button type="button" data-step="1440">+1 Tag</button><button type="button" id="simNow">Echte Zeit</button></div>
+      ${simulated ? `<p class="small">Testzeit aktiv: ${FULL[dayIdx(now)]} ${ddmm(now)} ${hhmm(now)} Uhr</p>` : ''}</div>
+    <div class="card"><h2>Gesundheit</h2>
+      <p class="small">FastFlow ist nur für Erwachsene und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten bitte vorher ärztlichen Rat einholen. Bei Schwindel, Unwohlsein oder starkem Hunger: Fasten beenden und etwas essen.</p></div>
+    <div class="card"><h2>Speicher</h2><p class="small muted">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : NATIVE ? 'Deine Daten liegen nur auf diesem iPhone.' : 'Deine Daten liegen nur in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p>
+      <button type="button" class="danger" id="resetAll">Alles zurücksetzen</button>
+      <div class="row" id="resetConfirm" hidden><span class="small">Profil, Plan, Verlauf und Gewichte löschen und neu einrichten?</span><button type="button" class="danger" id="resetYes">Ja, alles löschen</button><button type="button" class="ghost" id="resetNo">Abbrechen</button></div></div>
+  </div>`;
+}
 
 // ================= Onboarding =================
-const ob = { step: 0, name: '', adult: false, health: false, preset: 'p16', blocked: false };
+const ob = { step: 0, name: '', adult: false, health: false, preset: 'p16', start: PRESETS.p16.start, blocked: false };
+const obTimeRow = () => PRESETS[ob.preset].fixed ? '' : `<div class="obtime"><label class="field">Essen ab<input type="time" id="obStart" value="${fmtM(ob.start)}"></label><p class="small" id="obEnd">bis <b>${fmtM((ob.start + PRESETS[ob.preset].len) % 1440)} Uhr</b> · ${PRESETS[ob.preset].sub}</p></div>`;
 function renderOnboarding() {
   const p = $('obPanel');
   const dots = `<div class="dots" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="${i === ob.step ? 'on' : ''}"></i>`).join('')}</div>`;
@@ -1341,18 +1874,23 @@ function renderOnboarding() {
       ${dots}<div class="row between"><button type="button" class="ghost" id="obPrev">Zurück</button><button type="button" class="primary" id="obNext" ${ob.adult && ob.health ? '' : 'disabled'}>Weiter</button></div>
       <button type="button" class="link" id="obMinor">Ich bin jünger als 18</button>`;
   } else if (ob.step === 3) {
-    html = `<div class="hero"><h1>Welcher Rhythmus passt zu dir?</h1><p class="muted">Du kannst später jeden Tag einzeln ändern, auch Fenster über Mitternacht.</p></div>
+    html = `<div class="hero"><h1>Welcher Rhythmus passt zu dir?</h1><p class="muted">Wähle eine Vorlage und deine Uhrzeit. Später kannst du jeden Tag einzeln ändern.</p></div>
       <div class="choices">${Object.entries(PRESETS).map(([k, pr]) => `<button type="button" class="choice" data-choice="${k}" aria-pressed="${ob.preset === k}"><b>${pr.title}</b><span>${pr.sub}</span></button>`).join('')}</div>
+      <div id="obTimeSlot">${obTimeRow()}</div>
       ${dots}<div class="row between"><button type="button" class="ghost" id="obPrev">Zurück</button><button type="button" class="primary" id="obNext">Weiter</button></div>`;
   } else {
+    const rules = presetRules(ob.preset, ob.start);
     html = `<div class="hero"><div class="otterbtn" data-otter></div><h1>Perfekt, ${esc(ob.name.trim())}!</h1></div>
-      <p style="text-align:center">Dein Rhythmus <b>${PRESETS[ob.preset].title}</b> steht. Ich hab ihn in mein Notizbuch geschrieben und zeige dir jetzt deine erste Gezeit.</p>
+      <p style="text-align:center">Dein Rhythmus <b>${PRESETS[ob.preset].title}</b>${PRESETS[ob.preset].fixed ? '' : ` mit Essen von <b>${fmtM(rules[0].start)} bis ${fmtM(rules[0].end)} Uhr</b>`} steht. Ich hab ihn in mein Notizbuch geschrieben und zeige dir jetzt deine erste Gezeit.</p>
       ${dots}<button type="button" class="primary" id="obFinish">FastFlow starten</button>`;
   }
   p.innerHTML = html; p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
   mountOtters();
   const nameEl = $('obName'); if (nameEl) { nameEl.focus(); nameEl.addEventListener('input', () => { ob.name = nameEl.value; $('obNext').disabled = !ob.name.trim(); }); nameEl.addEventListener('keydown', e => { if (e.key === 'Enter' && ob.name.trim()) { ob.step++; renderOnboarding(); } }); }
 }
+$('obPanel').addEventListener('input', e => {
+  if (e.target.id === 'obStart' && e.target.value) { ob.start = toM(e.target.value); $('obEnd').innerHTML = `bis <b>${fmtM((ob.start + PRESETS[ob.preset].len) % 1440)} Uhr</b> · ${PRESETS[ob.preset].sub}`; }
+});
 $('obPanel').addEventListener('change', e => {
   if (e.target.id === 'obAdult') ob.adult = e.target.checked;
   if (e.target.id === 'obHealth') ob.health = e.target.checked;
@@ -1364,11 +1902,15 @@ $('obPanel').addEventListener('click', async e => {
   else if (b.id === 'obPrev') { ob.step--; renderOnboarding(); }
   else if (b.id === 'obMinor') { ob.blocked = true; ob.adult = false; renderOnboarding(); }
   else if (b.id === 'obBack') { ob.blocked = false; renderOnboarding(); }
-  else if (b.dataset.choice) { ob.preset = b.dataset.choice; document.querySelectorAll('.choice').forEach(c => c.setAttribute('aria-pressed', String(c === b))); }
+  else if (b.dataset.choice) {
+    ob.preset = b.dataset.choice; if (!PRESETS[ob.preset].fixed) ob.start = PRESETS[ob.preset].start;
+    document.querySelectorAll('.choice').forEach(c => c.setAttribute('aria-pressed', String(c === b)));
+    $('obTimeSlot').innerHTML = obTimeRow();
+  }
   else if (b.id === 'obFinish') {
     b.disabled = true;
     state.profile = { name: ob.name.trim().slice(0, 30), onboarded: true, since: Date.now() };
-    state.plan = PRESETS[ob.preset].rules(); state.planSaved = true;
+    state.plan = presetRules(ob.preset, ob.start); state.planSaved = true;
     try { await store.saveProfile(); await store.savePlan(); } catch (err) { toast('Speichern fehlgeschlagen, FastFlow läuft trotzdem'); }
     $('onboard').hidden = true; showApp(); celebrate();
     setTimeout(() => floSay(`Willkommen an Bord, ${state.profile.name}! Tipp mich an, wenn du mehr von mir hören willst. Ich hab immer was in meinem Notizbuch.`, { happy: true }), 500);
@@ -1376,6 +1918,10 @@ $('obPanel').addEventListener('click', async e => {
 });
 
 // ================= Steuerung =================
+function applyFlo() {
+  $('buddy').hidden = !state.prefs.flo || $('app').hidden;
+  document.body.classList.toggle('noflo', !state.prefs.flo);
+}
 function renderView(animate = true) {
   if (!simulated) { now = new Date(); now.setSeconds(0, 0); }
   const v = currentView();
@@ -1384,9 +1930,11 @@ function renderView(animate = true) {
   ringFromZero = animate;
   host.innerHTML = { heute: viewHeute, plan: viewPlan, analyse: viewAnalyse, gewicht: viewGewicht, profil: viewProfil }[v]();
   if (animate) { host.classList.remove('view'); void host.offsetWidth; host.classList.add('view'); }
+  host.classList.toggle('quiet', !animate);
   document.querySelectorAll('.tabbar a').forEach(a => { if (a.dataset.tab === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  countUp(host);
+  countUp(host, !animate);
   if (v === 'heute') requestAnimationFrame(() => requestAnimationFrame(updateRing));
+  applyFlo();
   checkUnlocks();
   updateSea();
 }
@@ -1395,26 +1943,28 @@ function refresh() {
   if (!state.profile) { if (!$('app').hidden) showOnboarding(); return; }
   if ($('app').hidden) { showApp(); return; }
   const active = document.activeElement;
-  if (active && active.matches('input') && currentView() !== 'heute') return;
+  if (active && active.matches('input') && $('app').contains(active)) return; // Eingabe nicht unterbrechen
   renderView(false);
 }
 function showOnboarding() {
+  closeSheet(true);
   $('app').hidden = true; $('tabbar').hidden = true; $('buddy').hidden = true;
-  Object.assign(ob, { step: 0, name: '', adult: false, health: false, preset: 'p16', blocked: false });
+  Object.assign(ob, { step: 0, name: '', adult: false, health: false, preset: 'p16', start: PRESETS.p16.start, blocked: false });
   $('onboard').hidden = false; renderOnboarding();
 }
 function showApp() {
-  $('onboard').hidden = true; $('app').hidden = false; $('tabbar').hidden = false; $('buddy').hidden = false;
+  $('onboard').hidden = true; $('app').hidden = false; $('tabbar').hidden = false;
   mountOtters(); renderView(); recordCompleted(); watchStage(); scheduleNative();
   setTimeout(() => floNext(currentView(), true), 700);
 }
 function boot() {
   state.ready = true;
-  const sp = $('splash'); sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500);
+  const sp = $('splash'); if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500); }
   if (state.profile) showApp(); else showOnboarding();
 }
 
-window.addEventListener('hashchange', () => { if (!state.profile) return; renderView(); floNext(currentView(), true); window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }); });
+window.addEventListener('hashchange', () => { if (!state.profile) return; commitPlanTimes(); closeSheet(true); renderView(); floNext(currentView(), true); window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) commitPlanTimes(); });
 $('otterBtn').addEventListener('click', () => {
   const o = $('otterBtn').querySelector('.otter');
   if (o && !REDUCE) { o.classList.remove('happy'); void o.getBoundingClientRect(); o.classList.add('happy'); setTimeout(() => o.classList.remove('happy'), 2200); }
@@ -1422,15 +1972,22 @@ $('otterBtn').addEventListener('click', () => {
 });
 $('bubble').addEventListener('click', () => floNext(currentView()));
 
+// Zeitfelder im Plan: live rechnen, nie das Feld schließen. Gespeichert wird beim Verlassen des Feldes.
+$('app').addEventListener('input', e => { const t = e.target; if (t.type === 'time' && t.dataset.k) planTimeInput(t); });
+$('app').addEventListener('focusout', e => { const t = e.target; if (t.type === 'time' && t.dataset.k) commitPlanTimes(); });
 $('app').addEventListener('change', async e => {
   const t = e.target;
-  if (t.dataset.k !== undefined) {
-    const i = +t.dataset.i, k = t.dataset.k;
-    if (k === 'enabled') state.plan[i].enabled = t.checked; else if (t.value) state.plan[i][k] = toM(t.value);
-    t.blur(); savePlanSoon(); renderView(false);
+  if (t.type === 'time' && t.dataset.k) { planTimeInput(t); return; }
+  if (t.dataset.k === 'enabled') {
+    state.plan[+t.dataset.i].enabled = t.checked; savePlanSoon(); renderView(false);
     const hints = validate(state.plan); if (hints.length) floSay(`Mir ist was aufgefallen: ${hints[0].msg}`);
-  } else if (t.id === 'simInput' && t.value) { now = new Date(t.value); simulated = true; renderView(false); toast('Testzeit gesetzt'); }
-  else if (t.id === 'leadInput') { profilLead = Math.min(120, Math.max(5, Math.round(+t.value || 30))); lsSet('ff-notify-lead', String(profilLead)); t.blur(); renderView(false); scheduleNative(); }
+  }
+  else if (t.id === 'leadInput') { profilLead = Math.min(120, Math.max(5, Math.round(+t.value || 30))); lsSet('ff-notify-lead', String(profilLead)); renderView(false); scheduleNative(); }
+  else if (t.id === 'jokerInput') { state.jokers = Math.min(10, Math.max(0, Math.round(+t.value || 0))); savePlanSoon(true); toast('Joker gespeichert'); }
+  else if (t.id === 'floToggle') {
+    state.prefs.flo = t.checked; applyFlo(); store.savePrefs().catch(() => {});
+    if (t.checked) floSay(`Da bin ich wieder, ${state.profile.name}! Hab ich was verpasst?`, { happy: true }); else { $('bubble').hidden = true; toast('Flo macht Pause. Du findest ihn hier im Profil.'); }
+  }
   else if (t.id === 'notifyToggle') {
     if (t.checked) {
       const granted = await nativeCall({ type: 'notifications.request' });
@@ -1439,7 +1996,6 @@ $('app').addEventListener('change', async e => {
       floSay(`Ab jetzt stupse ich dich an, wenn die Flut kommt und kurz bevor die Ebbe beginnt.`, { happy: true });
     } else { notify.on = false; lsSet('ff-notify-on', '0'); scheduleNative(); toast('Erinnerungen aus'); }
   }
-  else if (t.id === 'jokerInput') { state.jokers = Math.min(10, Math.max(0, Math.round(+t.value || 0))); t.blur(); savePlanSoon(); }
 });
 $('app').addEventListener('submit', async e => {
   if (e.target.id !== 'weightForm') return;
@@ -1452,33 +2008,41 @@ $('app').addEventListener('submit', async e => {
 });
 $('app').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.preset) { state.plan = PRESETS[b.dataset.preset].rules(); savePlanSoon(); renderView(false); floSay(`Neuer Rhythmus: ${PRESETS[b.dataset.preset].title}. Ich hab mitgeschrieben!`); }
+  if (b.dataset.preset) openPresetSheet(b.dataset.preset);
+  else if (b.dataset.qa) { b.disabled = true; await runQuickAction(b.dataset.qa); }
+  else if (b.id === 'dayAdjust') openDaySheet();
+  else if (b.id === 'ovClear') await clearOverride(startOfDay(new Date()).getTime());
+  else if (b.id === 'widgetsEdit') openWidgetSheet();
+  else if (b.dataset.water) {
+    const k = dayKey(new Date()), n = Math.max(0, Math.min(30, waterToday() + (+b.dataset.water)));
+    if (n) state.days.water[k] = n; else delete state.days.water[k];
+    waterPop = +b.dataset.water > 0; saveDaysSoon();
+    const slot = b.closest('.wslot'); if (slot) slot.innerHTML = wWater(); else renderView(false);
+    if (+b.dataset.water > 0 && n === 8) { celebrate(); floSay(`Acht Gläser! Dein Körper sagt Danke – und ich notier's mit Ausrufezeichen.`, { happy: true }); }
+  }
   else if (b.dataset.stage) { bodyPick = +b.dataset.stage; renderView(false); const st = BODY[bodyPick]; floSay(`${st.title}: ${st.what.split('. ')[0]}.`); }
   else if (b.dataset.period) { analysePeriod = b.dataset.period; renderView(false); floNext('analyse', true); }
+  else if (b.id === 'simSet') { const v = $('simInput').value; if (v) { now = new Date(v); simulated = true; renderView(false); toast('Testzeit: ' + DAYS[dayIdx(now)] + ' ' + hhmm(now)); } }
   else if (b.dataset.step) { now = new Date(now.getTime() + (+b.dataset.step) * 60000); simulated = true; renderView(false); toast('Testzeit: ' + DAYS[dayIdx(now)] + ' ' + hhmm(now)); }
   else if (b.id === 'simNow') { simulated = false; renderView(false); toast('Echte Zeit'); }
-  else if (b.id === 'endEarly') { b.hidden = true; $('endConfirm').hidden = false; }
-  else if (b.id === 'endNo') { $('endConfirm').hidden = true; $('endEarly').hidden = false; }
-  else if (b.id === 'endYes') {
-    const snap = resolve(new Date(), state.plan);
-    if (snap && snap.mode === 'fasting') {
-      const real = Date.now();
-      await store.putSession({ id: 's_' + snap.start.getTime(), start: snap.start.getTime(), plannedEnd: snap.end.getTime(), actualEnd: real });
-      renderView(false);
-      floSay(`Notiert: nach ${hoursText(Math.floor((real - snap.start) / 60000))} beendet. Jede Ebbe zählt – die nächste kommt bestimmt.`);
-    }
-  }
-  else if (b.dataset.act === 'early' || b.dataset.act === 'reset') {
+  else if (b.dataset.act === 'fix') {
     const s = state.sessions.find(x => x.id === b.dataset.id); if (!s) return;
-    let actualEnd = null;
-    if (b.dataset.act === 'early') { const v = $('ae_' + s.id).value; if (!v) return; actualEnd = Math.min(Math.max(new Date(v).getTime(), s.start), s.plannedEnd); if (actualEnd >= s.plannedEnd) actualEnd = null; }
-    await store.putSession({ ...s, actualEnd }); toast('Gespeichert'); renderView(false);
+    const ns = new Date($('as_' + s.id).value).getTime(), ne = new Date($('ae_' + s.id).value).getTime();
+    if (!(ne > ns)) { toast('„Gegessen um“ muss nach „Fasten ab“ liegen'); return; }
+    if (ne > Date.now() + 60000) { toast('Die Uhrzeit liegt in der Zukunft'); return; }
+    if (ne - ns > 72 * 3600000) { toast('Mehr als 72 Stunden sind nicht möglich'); return; }
+    await store.putSession({ ...s, v: 2, start: ns, actualEnd: ne, plannedStart: s.plannedStart ?? s.start, target: sTarget(s), manual: true });
+    toast('Zeiten gespeichert'); renderView(false);
   }
   else if (b.dataset.act === 'delw') { await store.remove(b.dataset.id); toast('Eintrag gelöscht'); renderView(false); }
   else if (b.id === 'demoBtn') {
     const real = new Date(); let n = 0;
-    for (const w of fastingWindows(addDays(real, -14), real, state.plan)) {
-      n++; await store.putSession({ id: 's_' + w.start.getTime(), start: w.start.getTime(), plannedEnd: w.end.getTime(), actualEnd: n % 5 === 0 ? w.end.getTime() - 3 * 3600000 : null });
+    for (const p of fastPairs(addDays(real, -14), real, state.plan)) {
+      n++; let start = p.start, end = p.end;
+      if (n % 5 === 0) end -= 3 * 3600000; else if (n % 3 === 0) end += 75 * 60000;
+      if (n % 4 === 0) start -= 45 * 60000;
+      end = Math.min(end, real.getTime());
+      await store.putSession({ id: 's_' + dayKey(new Date(p.day)), v: 2, start, actualEnd: end, plannedStart: p.plannedStart, plannedEnd: p.plannedEnd, target: p.target, manual: true });
     }
     for (let k = 14; k >= 0; k--) { const d = addDays(real, -k); await store.putWeight({ id: 'w_' + toDateInput(d), date: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8).getTime(), kg: Math.round((84 - (14 - k) * 0.15 + Math.sin(k * 1.7) * 0.6) * 10) / 10 }); }
     toast('Beispieldaten geladen'); renderView(false); celebrate(); floNext('analyse', true);
@@ -1487,6 +2051,7 @@ $('app').addEventListener('click', async e => {
   else if (b.id === 'clearNo') { $('clearConfirm').hidden = true; }
   else if (b.id === 'clearYes') {
     for (const id of [...state.sessions.map(s => s.id), ...state.weights.map(w => w.id)]) { try { await store.remove(id); } catch (err) {} }
+    state.profile.since = Date.now(); try { await store.saveProfile(); } catch (err) {}
     toast('Verlauf gelöscht'); renderView(false);
   }
   else if (b.id === 'saveName') {
@@ -1496,16 +2061,17 @@ $('app').addEventListener('click', async e => {
   else if (b.id === 'resetAll') { $('resetConfirm').hidden = false; }
   else if (b.id === 'resetNo') { $('resetConfirm').hidden = true; }
   else if (b.id === 'resetYes') {
-    for (const id of [...state.sessions.map(s => s.id), ...state.weights.map(w => w.id), 'plan', 'profile']) { try { await store.remove(id); } catch (err) {} }
-    Object.assign(state, { profile: null, planSaved: false, sessions: [], weights: [], plan: PRESETS.p16.rules() });
+    for (const id of [...state.sessions.map(s => s.id), ...state.weights.map(w => w.id), 'plan', 'profile', 'days', 'prefs']) { try { await store.remove(id); } catch (err) {} }
+    Object.assign(state, { profile: null, planSaved: false, sessions: [], weights: [], plan: presetRules('p16') }); setDays(null); setPrefs(null);
     notify.on = false; lsSet('ff-notify-on', '0'); scheduleNative(); store.saveLocal();
     location.hash = '#heute'; showOnboarding();
   }
 });
 
 setInterval(() => { if (!state.profile || $('app').hidden) return; if (!simulated) now = new Date(); if (currentView() === 'heute') updateRing(); }, 1000);
-setInterval(() => { if (state.profile && !simulated) { now = new Date(); now.setSeconds(0, 0); updateSea(); recordCompleted(); watchStage(); if (currentView() === 'heute') renderView(false); } }, 60000);
+setInterval(() => { if (state.profile && !simulated) { now = new Date(); now.setSeconds(0, 0); updateSea(); recordCompleted(); watchStage(); if (currentView() === 'heute' && !sheetEl) renderView(false); } }, 60000);
 
+document.documentElement.lang = 'de';
 mountOtters();
 initSea();
 store.init();
