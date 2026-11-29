@@ -35,6 +35,13 @@ struct WebAppView: UIViewRepresentable {
         ) { [weak webView] _ in
             webView?.evaluateJavaScript("window.ffResume && window.ffResume()", completionHandler: nil)
         }
+        // Ein anderes Gerät hat den Stand in iCloud geändert: abgleichen
+        context.coordinator.cloudObserver = NotificationCenter.default.addObserver(
+            forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: nil, queue: .main
+        ) { [weak webView] _ in
+            webView?.evaluateJavaScript("window.ffCloudChanged && window.ffCloudChanged()", completionHandler: nil)
+        }
+        NSUbiquitousKeyValueStore.default.synchronize()
         #if DEBUG
         if #available(iOS 16.4, *) { webView.isInspectable = true } // Safari > Entwickler zum Debuggen
         #endif
@@ -55,9 +62,11 @@ struct WebAppView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate {
         let bridge = NativeBridge()
         var resumeObserver: NSObjectProtocol?
+        var cloudObserver: NSObjectProtocol?
 
         deinit {
             if let resumeObserver { NotificationCenter.default.removeObserver(resumeObserver) }
+            if let cloudObserver { NotificationCenter.default.removeObserver(cloudObserver) }
         }
 
         /// Externe Links (https) im Safari öffnen statt in der App.

@@ -39,6 +39,7 @@
 		FF0000000000000000000010 /* FastFlowWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FastFlowWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FF000000000000000000001E /* Widget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widget-Info.plist"; sourceTree = "<group>"; };
 		FF000000000000000000001F /* FastFlow.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FastFlow.entitlements; sourceTree = "<group>"; };
+		FF0000000000000000000021 /* FastFlow-iCloud.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "FastFlow-iCloud.entitlements"; sourceTree = "<group>"; };
 		FF0000000000000000000020 /* FastFlowWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FastFlowWidget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -96,6 +97,7 @@
 			isa = PBXGroup;
 			children = (
 				FF000000000000000000001F /* FastFlow.entitlements */,
+				FF0000000000000000000021 /* FastFlow-iCloud.entitlements */,
 				FF0000000000000000000020 /* FastFlowWidget.entitlements */,
 				FF000000000000000000001E /* Widget-Info.plist */,
 			);
