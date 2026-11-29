@@ -187,8 +187,14 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 .sess { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .sess li { padding: 12px; border-radius: 14px; background: rgba(5,18,28,.45); display: grid; gap: 6px; font-size: 14px; animation: viewIn .4s both; }
 .sess .ok { color: var(--ok); }
+ul.bk { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+ul.bk li { display: flex; gap: 12px; align-items: flex-start; }
+ul.bk b { display: block; font-size: 14.5px; }
+ul.bk small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.bkdot { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: rgba(147,180,185,.2); color: var(--muted); }
+.bkdot.ok { background: rgba(139,227,165,.2); color: var(--ok); }
 .tile b, .tile small, .badge b, .badge small { overflow-wrap: anywhere; hyphens: auto; }
-.badge b { font-size: 11.5px; } .sess .miss { color: var(--coral); }
+.badge b { font-size: 11.5px; } .sess .miss { color: var(--glow-2); }
 .sess summary { cursor: pointer; color: var(--glow); font-size: 13px; font-weight: 600; }
 .sess details .row { margin-top: 8px; }
 
@@ -380,7 +386,7 @@ button.wide { width: 100%; display: flex; justify-content: center; align-items: 
 .qa button small { font-weight: 600; font-size: 11px; opacity: .78; }
 .ovline { text-align: center; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; align-items: center; }
 .deltaline { text-align: center; font-size: 13px; font-weight: 700; }
-.pill.coral { background: rgba(255,143,110,.16); color: #ffc9b8; }
+.pill.coral { background: rgba(127,182,255,.16); color: #cfe2ff; }
 .seg.ov { background: linear-gradient(90deg, #f6ecc8, #ffb98f); }
 svg.chart .barr.over { fill: url(#barOver); }
 svg.chart.spark { height: 60px; }
@@ -401,7 +407,7 @@ svg.chart.spark { height: 60px; }
 .bigdelta { font-family: var(--f-display); font-weight: 800; font-size: 2.4rem; line-height: 1.05; font-variant-numeric: tabular-nums; animation: pop .5s both; }
 .bigdelta.sm { font-size: 1.35rem; display: block; }
 .wbalance.plus .bigdelta { color: var(--ok); text-shadow: 0 0 22px rgba(139,227,165,.45); }
-.wbalance.minus .bigdelta { color: var(--coral); }
+.wbalance.minus .bigdelta { color: var(--glow-2); }
 .balbar { position: relative; height: 10px; border-radius: 99px; margin: 4px 8px; background: linear-gradient(90deg, rgba(255,143,110,.5), rgba(147,180,185,.2) 50%, rgba(139,227,165,.55)); }
 .balbar i { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: var(--ink); opacity: .6; }
 .balbar span { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--moon); box-shadow: 0 0 14px var(--moon); transition: left .9s cubic-bezier(.2,.8,.2,1); animation: pop .6s both; }
@@ -472,7 +478,7 @@ button.mini { padding: 0 11px; min-height: 36px; min-width: 36px; border-radius:
 <div class="splash" id="splash">
   <div class="otterbtn" data-otter></div>
   <p class="eyebrow">FastFlow</p>
-  <p class="muted">Flo taucht auf …</p>
+  <p class="muted" id="splashText">Flo taucht auf …</p>
 </div>
 
 <!-- Onboarding -->
@@ -606,16 +612,16 @@ function resolve(date, plan) {
 }
 function validate(plan) {
   const on = plan.map((r, i) => i).filter(i => plan[i].enabled);
-  if (!on.length) return [{ sev: 'warning', day: -1, msg: 'Kein Tag aktiv. Aktiviere mindestens einen Wochentag.' }];
+  if (!on.length) return [{ sev: 'warning', day: -1, msg: 'Kein Tag aktiv. Aktiviere mindestens einen Wochentag.', tip: 'Aktiviere einen Wochentag, dann kann ich dir deine Gezeiten zeigen.' }];
   const nextOn = i => { for (let k = 1; k <= 7; k++) { const j = (i + k) % 7; if (plan[j].enabled) return j; } return -1; };
   const out = [];
   for (const i of on) {
     const r = plan[i];
-    if (R.start(r) === R.end(r)) { out.push({ sev: 'warning', day: i, msg: `${FULL[i]}: Start und Ende sind gleich. Das ergibt 24 Stunden Essen.` }); continue; }
-    if (R.dur(r) > 720) out.push({ sev: 'info', day: i, msg: `${FULL[i]}: Essensfenster länger als 12 Stunden.` });
+    if (R.start(r) === R.end(r)) { out.push({ sev: 'warning', day: i, msg: `${FULL[i]}: Start und Ende sind gleich. Das ergibt 24 Stunden Essen.`, tip: `Bei ${FULL[i]} sind Start und Ende gleich, das ergibt 24 Stunden Essen. Magst du eine Endzeit wählen?` }); continue; }
+    if (R.dur(r) > 720) out.push({ sev: 'info', day: i, msg: `${FULL[i]}: Essensfenster länger als 12 Stunden.`, tip: `Dein Essensfenster am ${FULL[i]} ist ${hoursText(R.dur(r))} lang. Wenn du magst, kannst du es später etwas kürzen.` });
     const p = fastingAfter(plan, i), n = nextOn(i);
-    if (p === 0) out.push({ sev: 'warning', day: i, msg: `${FULL[i]}: Fenster reicht bis in das Fenster von ${FULL[n]}. Beide werden zu einem Fenster zusammengelegt.` });
-    else if (p !== null && p < 720) out.push({ sev: 'info', day: i, msg: `${FULL[i]}: Nur ${hoursText(p)} Pause bis ${FULL[n]}.` });
+    if (p === 0) out.push({ sev: 'warning', day: i, msg: `${FULL[i]}: Fenster reicht bis in das Fenster von ${FULL[n]}. Beide werden zu einem Fenster zusammengelegt.`, tip: `Die Fenster von ${FULL[i]} und ${FULL[n]} gehen ineinander über. Ich hab sie zu einem verbunden.` });
+    else if (p !== null && p < 720) out.push({ sev: 'info', day: i, msg: `${FULL[i]}: Nur ${hoursText(p)} Pause bis ${FULL[n]}.`, tip: `Zwischen ${FULL[i]} und ${FULL[n]} liegen ${hoursText(p)} Ebbe. Mit etwas späterem Essen wird die Pause länger, wenn du magst.` });
   }
   return out.sort((a, b) => (a.sev === b.sev ? a.day - b.day : a.sev === 'warning' ? -1 : 1));
 }
@@ -698,6 +704,136 @@ function emaTrend(weights, alpha = 0.1) {
     return { date: new Date(k), kg: mean, trend };
   });
 }
+
+// ================= Sicherung & Abgleich (reine Funktionen, ohne Oberfläche) =================
+// Ein „Snapshot“ ist der komplette App-Zustand als JSON. Er liegt (1) als Datei auf dem iPhone, die vom
+// iCloud-Backup des iPhones mitgesichert wird, und (2) als Kopie in iCloud (Schlüssel-Wert-Speicher), die sich mit
+// anderen Geräten derselben Apple-ID abgleicht. Beide Stände werden bei Bedarf zusammengeführt, nichts wird einfach überschrieben.
+//
+// Datenformat-Versionen (SNAP_V): 1/2 = alte Dateien ohne „meta“ (werden beim Laden übernommen), 3 = aktuell.
+// Neuere Versionen dürfen zusätzliche Felder haben: Unbekanntes wird in „extra“ aufbewahrt und beim Speichern zurückgeschrieben.
+const SNAP_V = 3;
+const SNAP_PARTS = ['plan', 'profile', 'days', 'prefs'];
+const SNAP_KNOWN = new Set(['v', 'meta', 'plan', 'planSaved', 'profile', 'days', 'prefs', 'sessions', 'weights', 'tomb', 'device', 'extra']);
+const TOMB_KEEP_MS = 90 * 86400000;
+
+const num = x => (Number.isFinite(+x) ? +x : 0);
+const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+
+function cleanRules(p) {
+  if (!Array.isArray(p) || p.length !== 7) return null;
+  const out = p.map(r => isObj(r) ? { enabled: !!r.enabled, start: Math.min(1439, Math.max(0, Math.round(num(r.start)))), end: Math.min(1439, Math.max(0, Math.round(num(r.end)))) } : null);
+  return out.every(Boolean) ? out : null;
+}
+function cleanSession(x) {
+  if (!isObj(x) || typeof x.id !== 'string' || !Number.isFinite(+x.start) || !Number.isFinite(+x.plannedEnd)) return null;
+  return { id: x.id, v: x.v === 2 ? 2 : 1, start: +x.start, plannedEnd: +x.plannedEnd, actualEnd: x.actualEnd == null ? null : num(x.actualEnd),
+    plannedStart: x.plannedStart == null ? null : num(x.plannedStart), target: x.target == null ? null : num(x.target), manual: !!x.manual, u: num(x.u) };
+}
+function cleanWeight(x) {
+  if (!isObj(x) || typeof x.id !== 'string' || !Number.isFinite(+x.date) || !(+x.kg > 0)) return null;
+  return { id: x.id, date: +x.date, kg: +x.kg, u: num(x.u) };
+}
+function cleanPrefs(p) {
+  const q = isObj(p) ? p : {};
+  const seen = isObj(q.seen) && Array.isArray(q.seen.badges) ? { badges: q.seen.badges.filter(b => typeof b === 'string').slice(0, 100), rank: Math.max(0, Math.round(num(q.seen.rank))) } : null;
+  return {
+    floMode: ['quiet', 'chatty', 'off'].includes(q.floMode) ? q.floMode : (q.flo === false ? 'off' : 'quiet'),
+    widgets: Array.isArray(q.widgets) ? q.widgets.filter(w => typeof w === 'string').slice(0, 40) : null,
+    lead: q.lead == null ? null : Math.min(120, Math.max(5, Math.round(num(q.lead) || 30))),
+    seen,
+  };
+}
+function cleanDays(d) {
+  const q = isObj(d) ? d : {}, ov = {}, water = {};
+  if (isObj(q.ov)) for (const [k, v] of Object.entries(q.ov)) if (/^\d{4}-\d\d-\d\d$/.test(k) && isObj(v)) ov[k] = { start: Math.min(1439, Math.max(0, Math.round(num(v.start)))), end: Math.min(1439, Math.max(0, Math.round(num(v.end)))) };
+  if (isObj(q.water)) for (const [k, v] of Object.entries(q.water)) if (/^\d{4}-\d\d-\d\d$/.test(k) && num(v) > 0) water[k] = Math.min(30, Math.round(num(v)));
+  return { ov, water };
+}
+function cleanProfile(p) {
+  return isObj(p) && p.onboarded ? { name: String(p.name || '').slice(0, 30), onboarded: true, since: num(p.since) } : null;
+}
+
+/** Macht aus beliebigem Text/Objekt einen sauberen Snapshot (oder null, wenn es keiner ist). */
+function snapNormalize(raw) {
+  let s = raw;
+  if (typeof raw === 'string') { try { s = JSON.parse(raw); } catch (e) { return null; } }
+  if (!isObj(s)) return null;
+  const hasAny = Array.isArray(s.plan) || Array.isArray(s.sessions) || isObj(s.profile) || isObj(s.days);
+  if (!hasAny) return null;
+  const meta = isObj(s.meta) ? s.meta : {}, t = isObj(meta.t) ? meta.t : {};
+  const tomb = {}; if (isObj(s.tomb)) for (const [k, v] of Object.entries(s.tomb)) if (num(v) > 0) tomb[k] = num(v);
+  const extra = isObj(s.extra) ? { ...s.extra } : {};
+  for (const [k, v] of Object.entries(s)) if (!SNAP_KNOWN.has(k)) extra[k] = v;
+  const rules = cleanRules(s.plan);
+  return {
+    v: Math.max(SNAP_V, Math.round(num(s.v))),
+    meta: { t: { plan: num(t.plan), profile: num(t.profile), days: num(t.days), prefs: num(t.prefs) }, resetAt: num(meta.resetAt), savedAt: num(meta.savedAt) },
+    plan: rules, planSaved: !!s.planSaved && !!rules,
+    profile: cleanProfile(s.profile), days: cleanDays(s.days), prefs: cleanPrefs(s.prefs),
+    sessions: (Array.isArray(s.sessions) ? s.sessions : []).map(cleanSession).filter(Boolean),
+    weights: (Array.isArray(s.weights) ? s.weights : []).map(cleanWeight).filter(Boolean),
+    tomb, device: isObj(s.device) ? { notifyOn: !!s.device.notifyOn } : null, extra,
+  };
+}
+
+/** Welche Seite hat bei diesem Teil das Sagen? Die mit dem neueren Zeitstempel. Bei Gleichstand entscheidet ein fester Vergleich der Inhalte,
+ *  damit beide Geräte immer zum selben Ergebnis kommen (sonst würden sie sich endlos gegenseitig überschreiben). Ein gespeicherter Plan schlägt den Standardplan. */
+function pickPart(a, b, part) {
+  const ta = a.meta.t[part], tb = b.meta.t[part];
+  if (tb !== ta) return tb > ta ? b : a;
+  if (part === 'plan' && a.planSaved !== b.planSaved) return b.planSaved ? b : a;
+  return canon(b[part]) > canon(a[part]) ? b : a;
+}
+
+/** Führt zwei Stände zusammen (a = dieses Gerät, hat bei Gleichstand Vorrang). Das Ergebnis enthält alles aus beiden Ständen, außer bewusst Gelöschtem. */
+function snapMerge(a, b) {
+  const eff = Math.max(a.meta.resetAt, b.meta.resetAt);
+  const out = { v: Math.max(a.v, b.v), meta: { t: {}, resetAt: eff, savedAt: Math.max(a.meta.savedAt, b.meta.savedAt) }, extra: { ...b.extra, ...a.extra }, device: a.device || b.device };
+  for (const p of SNAP_PARTS) out.meta.t[p] = Math.max(a.meta.t[p], b.meta.t[p]);
+  const stale = p => eff > 0 && out.meta.t[p] <= eff; // seit dem letzten „Alles zurücksetzen“ nie wieder geändert
+  // Plan
+  const pp = pickPart(a, b, 'plan'), po = pp === a ? b : a;
+  out.plan = stale('plan') ? null : (pp.plan || po.plan); out.planSaved = stale('plan') ? false : (pp.plan ? pp.planSaved : po.planSaved);
+  // Profil
+  const pf = pickPart(a, b, 'profile'), pfo = pf === a ? b : a;
+  out.profile = stale('profile') ? null : (pf.profile || pfo.profile);
+  // Tage (Anpassungen und Wasser): je Tag der neuere Stand, sonst Vereinigung
+  const dn = pickPart(a, b, 'days'), dold = dn === a ? b : a;
+  out.days = stale('days') ? { ov: {}, water: {} } : { ov: { ...dold.days.ov, ...dn.days.ov }, water: { ...dold.days.water, ...dn.days.water } };
+  // Einstellungen: neuere Seite, die „gesehenen Belohnungen“ werden vereint (damit nichts erneut gefeiert wird)
+  const pr = pickPart(a, b, 'prefs'), pro = pr === a ? b : a;
+  const seenB = new Set([...(a.prefs.seen?.badges || []), ...(b.prefs.seen?.badges || [])]);
+  const seen = (a.prefs.seen || b.prefs.seen) ? { badges: [...seenB], rank: Math.max(a.prefs.seen?.rank || 0, b.prefs.seen?.rank || 0) } : null;
+  out.prefs = stale('prefs') ? { ...cleanPrefs({}), seen } : { floMode: pr.prefs.floMode, widgets: pr.prefs.widgets || pro.prefs.widgets, lead: pr.prefs.lead ?? pro.prefs.lead, seen };
+  // Gelöschtes
+  const tomb = { ...b.tomb }; for (const [k, v] of Object.entries(a.tomb)) tomb[k] = Math.max(tomb[k] || 0, v);
+  const cutoff = Date.now() - TOMB_KEEP_MS; for (const k of Object.keys(tomb)) if (tomb[k] < cutoff) delete tomb[k];
+  out.tomb = tomb;
+  const keep = x => !(eff > 0 && x.u <= eff) && !(tomb[x.id] && tomb[x.id] >= x.u);
+  const mergeList = (la, lb, better) => {
+    const m = new Map();
+    for (const x of [...lb, ...la]) { const y = m.get(x.id); if (!y || better(x, y)) m.set(x.id, x); }
+    return [...m.values()].filter(keep);
+  };
+  out.sessions = mergeList(a.sessions, b.sessions, (x, y) => x.u > y.u || (x.u === y.u && x.manual && !y.manual)).sort((p, q) => p.plannedEnd - q.plannedEnd);
+  out.weights = mergeList(a.weights, b.weights, (x, y) => x.u > y.u).sort((p, q) => p.date - q.date);
+  return out;
+}
+
+/** JSON mit festgelegter Schlüssel-Reihenfolge, damit gleiche Daten immer gleich aussehen. */
+function canon(x) {
+  if (Array.isArray(x)) return '[' + x.map(canon).join(',') + ']';
+  if (x && typeof x === 'object') return '{' + Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}';
+  return JSON.stringify(x === undefined ? null : x);
+}
+/** Vergleichswert: gleich, wenn beide Stände dieselben Daten enthalten (Zeitpunkt des Speicherns und Gerätedaten zählen nicht). */
+function snapSig(s) {
+  const sorted = l => [...l].sort((x, y) => (x.id < y.id ? -1 : 1));
+  return canon({ p: s.plan, ps: s.planSaved, pf: s.profile, d: s.days, pr: s.prefs, s: sorted(s.sessions), w: sorted(s.weights), r: s.meta.resetAt, t: s.tomb, mt: s.meta.t });
+}
+const snapIsEmpty = s => !s || (!s.profile && !s.sessions.length && !s.weights.length);
+const snapSummary = s => ({ name: s?.profile?.name || '', sessions: s?.sessions.length || 0, weights: s?.weights.length || 0 });
 //--UI--
 // ================= Hilfen =================
 const $ = id => document.getElementById(id);
@@ -739,77 +875,118 @@ const OTTER = `<svg class="otter" viewBox="0 0 120 120" aria-hidden="true">
 </svg>`;
 function mountOtters() { document.querySelectorAll('[data-otter]').forEach(el => { if (!el.firstChild) el.innerHTML = OTTER; }); }
 
-const flo = { idx: {}, timer: null, typing: null, pending: null };
+const flo = { idx: {}, timer: null, typing: null, pending: null, recent: [] };
+/**
+ * Flos Sätze. Grundregel: Flo ermutigt immer und ist nie negativ. Wer etwas nicht geschafft hat, hört, was trotzdem gelungen ist
+ * und dass es weitergeht. Keine Wörter wie „leider“, „nur“, „verfehlt“, „Fehler“ (wird beim Testen automatisch geprüft).
+ * Rückgabe: { pri: Sätze, die jetzt besonders gut passen, pool: viele weitere }.
+ */
 function floLines(view) {
   const name = state.profile?.name || 'du';
-  const real = new Date();
-  const L = [];
-  const st = streak(state.sessions, real);
-  const lastS = state.sessions[state.sessions.length - 1];
+  const real = new Date(), h = real.getHours();
+  const st = streak(state.sessions, real), lastS = state.sessions[state.sessions.length - 1];
+  const wk = report('week', state.sessions, real);
+  const pri = [], L = [];
+  const MILESTONES = [3, 7, 14, 30, 60, 100];
   if (view === 'heute') {
     const snap = resolve(now, state.plan);
-    if (!snap) return [`Im Plan ist gerade kein Tag aktiv. Zeigst du mir im Tab Plan, wann du essen möchtest?`];
-    const rem = Math.floor((snap.end - now) / 60000), p = (now - snap.start) / (snap.end - snap.start);
-    const endT = hhmm(snap.end);
+    if (!snap) return { pri: [`Im Plan ist gerade kein Tag aktiv. Zeigst du mir im Tab Plan, wann du essen möchtest? Dann bin ich gleich für dich da.`], pool: [] };
+    const rem = Math.floor((snap.end - now) / 60000), p = (now - snap.start) / (snap.end - snap.start), endT = hhmm(snap.end);
+    const done = Math.max(0, Math.floor((now - snap.start) / 60000));
     if (snap.mode === 'fasting') {
-      if (p < 0.15) L.push(`Die Ebbe hat begonnen, ${name}. Ich hab's notiert: Die Flut kommt ${dayWord(snap.end)} um ${endT} Uhr.`);
-      else if (p < 0.5) L.push(`Ich hab nachgelesen: Hunger kommt oft in Wellen und ebbt nach einer Weile wieder ab. Ein Glas Wasser hilft vielen.`);
-      else if (p < 0.85) L.push(`Mehr als die Hälfte geschafft! Noch ${hoursText(rem)}. Du bleibst ruhig wie das Meer bei Nacht.`);
-      else L.push(`Fast geschafft, ${name}! Noch ${hoursText(rem)} bis zur Flut. Ich bin richtig stolz auf dich.`);
-      const h = now.getHours();
-      if (h >= 23 || h < 5) L.push(`Es ist spät. Schlaf zählt auch zur Fastenzeit – die entspannteste Strecke überhaupt.`);
-      L.push(`Wasser, ungesüßter Tee und schwarzer Kaffee passen in die Fastenzeit. Hab ich mir dick unterstrichen.`);
+      if (p < 0.15) pri.push(
+        `Die Ebbe hat begonnen, ${name}. Ich bin an deiner Seite: Die Flut kommt ${dayWord(snap.end)} um ${endT} Uhr.`,
+        `Neue Ebbe, neue Chance zu glänzen! Du packst das, ${name}.`,
+        `Schön, dass du dabei bist. Der Anfang ist oft der größte Schritt, und den hast du schon gemacht.`);
+      else if (p < 0.5) pri.push(
+        `Du bist schon ${hoursText(done)} unterwegs. Das ist richtig stark!`,
+        `Hunger kommt in Wellen und ebbt wieder ab. Ein Glas Wasser hilft vielen, und du hast das im Griff.`,
+        `Dein Körper arbeitet gerade ruhig im Hintergrund. Du darfst einfach du sein.`);
+      else if (p < 0.85) pri.push(
+        `Mehr als die Hälfte liegt hinter dir, ${name}. Du machst das großartig!`,
+        `Noch ${hoursText(rem)} bis zur Flut. Du bist längst im Flow.`,
+        `Hunger ist eine Welle, keine Mauer. Du reitest sie wie ein Profi.`);
+      else pri.push(
+        `Fast geschafft, ${name}! Noch ${hoursText(rem)}. Ich jubel schon mal leise.`,
+        `Die Flut ist in Sicht. Du hast heute echtes Durchhaltevermögen gezeigt.`,
+        `Gleich ist es so weit, und ich bin richtig stolz auf dich.`);
+      if (h >= 23 || h < 5) L.push(`Es ist spät. Schlaf zählt auch zur Fastenzeit, die entspannteste Strecke überhaupt. Gute Nacht und träum was Schönes!`);
+      L.push(`Wasser, ungesüßter Tee und schwarzer Kaffee passen in die Fastenzeit. Ich hab's mir dick unterstrichen.`,
+        `Ein tiefer Atemzug, ein Schluck Wasser, ein kurzer Spaziergang: Kleine Dinge machen die Ebbe leicht.`,
+        `Jede Stunde, die du dir Zeit für dich nimmst, zählt. Ich schreib sie alle in mein Notizbuch.`);
     } else {
-      if (rem <= 45) L.push(`Gleich schließt dein Fenster um ${endT} Uhr. Noch ${hoursText(rem)} für eine letzte Mahlzeit.`);
-      else if (snap.end.toDateString() !== now.toDateString()) L.push(`Heute läuft dein Fenster über Mitternacht bis ${endT} Uhr. Ich bleib wach und schreib mit!`);
-      else if (p < 0.2) L.push(`Flut! Dein Essensfenster ist offen bis ${endT} Uhr. Guten Appetit, ${name}!`);
-      else L.push(`Dein Fenster ist noch ${hoursText(rem)} offen. Was gibt's heute Gutes?`);
-      L.push(`Ich hab gelesen: Eiweiß und Gemüse halten viele Menschen lange satt. Vielleicht hilft dir das für die nächste Ebbe.`);
+      if (rem <= 45) pri.push(`Dein Fenster schließt um ${endT} Uhr. Gönn dir in Ruhe, was dir guttut.`);
+      else if (snap.end.toDateString() !== now.toDateString()) pri.push(`Heute läuft dein Fenster über Mitternacht bis ${endT} Uhr. Ich bleib wach und schreib mit!`);
+      else if (p < 0.2) pri.push(`Flut! Dein Essensfenster ist offen bis ${endT} Uhr. Guten Appetit, ${name}, genieß jeden Bissen!`);
+      else pri.push(`Dein Fenster ist noch ${hoursText(rem)} offen. Was gibt's Leckeres? Ich freu mich mit dir!`);
+      L.push(`Essen gehört zu deinem Rhythmus dazu. Lass es dir schmecken, du hast es dir verdient.`,
+        `Eiweiß und Gemüse halten viele Menschen lange satt. Vielleicht hilft dir das bei der nächsten Ebbe, wenn es dir schmeckt!`,
+        `Iss in Ruhe und mit Genuss. Dein Körper dankt es dir.`);
     }
-    if (st.days >= 2) L.push(`Du hast es bisher super durchgehalten: ${st.days} Tage in Folge!`);
-    const wkB = report('week', state.sessions, real);
-    if (wkB.delta >= 30) L.push(`Ich hab nachgerechnet: Diese Woche hast du schon ${hoursText(wkB.delta)} mehr gefastet als geplant. Stark!`);
-    else if (wkB.delta <= -60) L.push(`Diese Woche fehlen ${hoursText(-wkB.delta)} zum Soll. Halb so wild – jede Ebbe zählt, und heute ist eine neue.`);
-    if (state.days.ov[dayKey(real)]) L.push(`Heute läuft es anders als im Plan. Genau dafür bin ich da: Ich rechne einfach mit deinen echten Zeiten.`);
-    if (lastS && !sGoal(lastS)) L.push(`Die letzte Fastenphase lief anders als geplant? Kein Problem. Ich lerne gerade: Dranbleiben zählt mehr als Perfektsein.`);
-    L.push(`Seeotter halten beim Schlafen Händchen, damit sie nicht abtreiben. Ich halt mich an dir fest – du dich an deinem Plan?`);
+    if (!state.sessions.length) pri.push(`Dein erstes Kapitel beginnt gerade! Ich bin gespannt und freue mich auf alles, was kommt.`);
+    if (MILESTONES.includes(st.days)) pri.unshift(`${st.days} Tage in Folge, ${name}! Das ist ein echter Meilenstein, und du hast ihn dir verdient.`);
+    else if (st.days >= 2) L.push(`Du hast es bisher super durchgehalten: ${st.days} Tage in Folge!`);
+    if (st.days === 0 && state.sessions.length) pri.push(`Heute ist ein guter Tag für einen frischen Start. Ich glaube an dich, ${name}!`);
+    if (lastS) L.push(sGoal(lastS)
+      ? `Deine letzte Ebbe hast du geschafft. Ich erinnere mich gern daran!`
+      : `Deine letzte Ebbe dauerte ${hoursText(sFasted(lastS))}. Das ist richtig was wert, und heute geht's mit frischer Energie weiter.`);
+    if (wk.fasted > 0) L.push(`Diese Woche hast du schon ${hoursText(Math.round(wk.fasted * 60))} gefastet. Das kann sich sehen lassen!`);
+    if (wk.delta >= 30) L.push(`Ich hab nachgerechnet: Diese Woche hast du schon ${hoursText(wk.delta)} mehr gefastet als geplant. Stark!`);
+    else if (wk.delta <= -60 && wk.n) L.push(`Diese Woche hatte ihren eigenen Rhythmus, und du bist drangeblieben. Das ist es, was zählt.`);
+    if (state.days.ov[dayKey(real)]) L.push(`Du hast heute flexibel entschieden. Auf sich zu hören macht stark. Ich rechne mit deinen echten Zeiten.`);
+    const w = waterToday();
+    L.push(w >= 8 ? `Acht Gläser Wasser heute! Dein Körper sagt Danke.` : `Ein Glas Wasser zwischendurch fühlt sich gut an. Tipp im Widget einfach auf +1 Glas.`);
+    if (h < 11) L.push(`Guten Morgen, ${name}! Ein neuer Tag, eine neue Welle.`); else if (h >= 18) L.push(`Schönen Abend, ${name}! Du hast heute schon viel für dich getan.`);
+    if (dayIdx(real) >= 5) L.push(`Wochenende! Du darfst deinen Rhythmus ganz nach deinem Leben ausrichten.`);
   } else if (view === 'plan') {
-    const hints = validate(state.plan);
-    if (hints.length) L.push(`Mir ist was aufgefallen: ${hints[0].msg}`);
-    L.push(`Tipp eine Vorlage an, dann kannst du die Uhrzeit selbst wählen – zum Beispiel 16:8 ab 9 Uhr statt ab 12 Uhr.`);
-    L.push(`Endet ein Fenster nach Mitternacht? Stell einfach eine Endzeit vor der Startzeit ein. Ich rechne das richtig um.`);
-    L.push(`Tipp aus meinem Notizbuch: Ein Plan, den du gut halten kannst, schlägt einen perfekten Plan, der dich stresst.`);
-    L.push(`Am Wochenende anders essen ist völlig okay. Jeder Tag darf seine eigenen Gezeiten haben.`);
+    const hints = validate(state.plan); if (hints.length) pri.push(`Kleiner Tipp von mir: ${hints[0].tip}`);
+    L.push(`Tipp eine Vorlage an, dann wählst du die Uhrzeit selbst, zum Beispiel 16:8 ab 9 Uhr statt ab 12 Uhr.`,
+      `Endet ein Fenster nach Mitternacht? Stell einfach eine Endzeit vor der Startzeit ein. Ich rechne das richtig um.`,
+      `Ein Plan, den du gut halten kannst, ist der beste Plan. Du bestimmst den Takt.`,
+      `Jeder Tag darf seine eigenen Gezeiten haben. Am Wochenende anders zu essen ist völlig in Ordnung.`,
+      `Dein Plan darf sich ändern, wann immer du magst. Ich passe mich gern an.`);
   } else if (view === 'analyse') {
-    if (!state.sessions.length) L.push(`Hier sammle ich deine Fastenphasen. Sobald die erste vorbei ist, rechne ich los – ich liebe Statistik!`);
+    if (!state.sessions.length) pri.push(`Hier sammle ich deine Fastenphasen. Sobald die erste vorbei ist, rechne ich los. Ich liebe Statistik!`);
     else {
-      const r = report(analysePeriod, state.sessions, real);
-      if (r.n) L.push(`Ich hab nachgerechnet: ${Math.round(r.ok / r.n * 100)} % deiner Fastenphasen in diesem Zeitraum geschafft.`);
-      if (r.delta >= 5) L.push(`Unterm Strich hast du ${hoursText(r.delta)} mehr gefastet als dein Plan vorsieht. Das zählt alles als Perlen!`);
-      else if (r.delta <= -5) L.push(`Unterm Strich fehlen ${hoursText(-r.delta)} zum Soll. Ich schreib's ohne Wertung auf – Pläne dürfen sich dem Leben anpassen.`);
-      const rw = rewards();
-      L.push(rw.next ? `Du hast ${rw.pearls} Perlen gesammelt. Noch ${rw.toNext} bis zum Rang „${rw.next.name}“ – das schaffst du!` : `Gezeitenmeister! ${rw.pearls} Perlen. Ich bin sprachlos – und das passiert einem Otter selten.`);
-      const nextBadge = rw.badges.find(b => !b.on); if (nextBadge) L.push(`Nächstes Abzeichen in Sicht: „${nextBadge.name}“ – ${nextBadge.desc}.`);
-      L.push(r.streak.left > 0
-        ? `Du hast ${r.streak.left} Joker in der Tasche. Ein verpatzter Tag reißt deine Serie also nicht gleich ab.`
-        : `Gerade hast du keinen Joker. Den nächsten verdienst du dir mit ${r.streak.nextIn} geschafften ${r.streak.nextIn === 1 ? 'Tag' : 'Tagen'} in Folge.`);
+      const r = report(analysePeriod, state.sessions, real), rw = rewards(), rate = r.n ? Math.round(r.ok / r.n * 100) : 0;
+      if (r.n) pri.push(rate >= 80 ? `Starke ${rate} % deiner Phasen im Ziel, ${name}! Das ist richtig gut.`
+        : rate >= 50 ? `${r.ok} von ${r.n} Phasen im Ziel. Das ist eine solide Basis, auf der du aufbaust.`
+        : `Du hast ${hoursText(Math.round(r.fasted * 60))} gefastet. Jeder Schritt zählt, und es werden mehr.`);
+      if (r.delta >= 5) L.push(`Unterm Strich hast du ${hoursText(r.delta)} mehr gefastet, als dein Plan vorsieht. Das zählt alles als Perlen!`);
+      else if (r.delta <= -5 && r.fasted > 0) L.push(`Ich schreib's ohne Wertung auf: Du hast ${hoursText(Math.round(r.fasted * 60))} für dich gefastet. Pläne dürfen sich dem Leben anpassen.`);
+      L.push(rw.next ? `Du hast ${rw.pearls} Perlen gesammelt. Bis zum Rang „${rw.next.name}“ sind es noch ${rw.toNext}. Das schaffst du!` : `Gezeitenmeister! ${rw.pearls} Perlen. Ich bin sprachlos, und das passiert einem Otter selten.`);
+      const nb = rw.badges.find(b => !b.on); if (nb) L.push(`Nächstes Abzeichen in Sicht: „${nb.name}“, ${nb.desc}.`);
+      L.push(r.streak.left > 0 ? `Du hast ${r.streak.left} ${r.streak.left === 1 ? 'Joker' : 'Joker'} als Rückenwind in der Tasche.`
+        : `Den nächsten Joker verdienst du dir mit ${r.streak.nextIn} geschafften ${r.streak.nextIn === 1 ? 'Tag' : 'Tagen'} in Folge. Ich drück dir die Daumen!`);
     }
+    L.push(`Zahlen erzählen eine Geschichte, und deine handelt vom Dranbleiben.`);
   } else if (view === 'gewicht') {
     const pts = emaTrend(state.weights);
-    if (pts.length < 2) L.push(`Trag dein Gewicht ein, wann du magst. Ich zeichne daraus eine ruhige Trendlinie statt Tageszacken.`);
+    if (pts.length < 2) pri.push(`Trag dein Gewicht ein, wann du magst. Ich zeichne daraus eine ruhige Trendlinie statt Tageszacken.`);
     else {
       const d = pts[pts.length - 1].trend - pts[0].trend;
-      L.push(d <= 0
-        ? `Dein Trend zeigt ${Math.abs(d).toFixed(1)} kg weniger seit dem ${ddmm(pts[0].date)} – schön gleichmäßig, wie Ebbe und Flut.`
-        : `Der Trend liegt ${d.toFixed(1)} kg über dem Anfang. Tageswerte schwanken stark – ich schau lieber auf Wochen.`);
+      pri.push(d <= 0 ? `Dein Trend zeigt ${Math.abs(d).toFixed(1)} kg weniger seit dem ${ddmm(pts[0].date)}, schön gleichmäßig wie Ebbe und Flut.`
+        : `Das Gewicht schwankt von Tag zu Tag durch Wasser, Salz und Schlaf. Dein Trend ist ein Wegweiser, und du bist unterwegs.`);
     }
-    L.push(`Am besten vergleichbar sind Messungen morgens nach dem Aufstehen. Hab ich gelesen!`);
+    L.push(`Am besten vergleichbar sind Messungen morgens nach dem Aufstehen. Hab ich gelesen!`,
+      `Eine Zahl sagt nicht, wie viel du schon erreicht hast. Wie du dich fühlst, zählt genauso.`,
+      `Wiegen darf ruhig entspannt bleiben. Ich schau lieber auf Wochen als auf einzelne Tage.`);
   } else if (view === 'profil') {
-    L.push(`Hier kannst du deinen Namen ändern und sehen, wann ich dich erinnern würde.`);
-    L.push(`Wichtig, auch für einen Lernotter wie mich: Bei Beschwerden lieber ärztlichen Rat holen. Fasten soll sich gut anfühlen.`);
+    L.push(`Hier kannst du deinen Namen ändern und sehen, wie deine Daten gesichert sind.`,
+      `Gut zu wissen: Bei Beschwerden hol dir bitte ärztlichen Rat. Fasten soll sich gut für dich anfühlen.`,
+      `Deine Daten sind bei mir in guten Pfoten. Auch wenn du das Handy wechselst, bleibt dein Fortschritt erhalten.`);
   }
-  L.push(`Wusstest du? Ebbe und Flut wechseln etwa alle sechs Stunden. Dein Rhythmus darf aber ganz deiner sein.`);
-  return L;
+  L.push(`Wusstest du? Ebbe und Flut wechseln etwa alle sechs Stunden. Dein Rhythmus darf ganz deiner sein.`,
+    `Ich bin stolz auf dich, ${name}. Fürs Dranbleiben, fürs Ausprobieren und fürs Dasein.`,
+    `Kleine Schritte tragen weit. Du bist schon unterwegs.`,
+    `Bei mir gibt's keine Rückschritte, sondern Umwege mit schöner Aussicht.`,
+    `Dass du heute hier bist, zeigt, wie viel dir dein Wohlbefinden bedeutet.`,
+    `Perfekt muss nichts sein. Du darfst dein eigenes Tempo gehen.`,
+    `Wenn ein Tag mal anders läuft: Morgen kommt die nächste Flut, und ich bin wieder da.`,
+    `Du bist mehr als jeder Plan, und ich mag dich genau so.`,
+    `Seeotter halten beim Schlafen Pfoten, damit sie nicht abtreiben. Ich halt mich an dir fest!`,
+    `Jede Welle bringt etwas Neues. Ich bin gespannt, was deine heute bringt.`);
+  return { pri, pool: L };
 }
 /**
  * Flo spricht je nach Einstellung (Profil › Flo):
@@ -858,13 +1035,23 @@ function floHide() {
   if (b.hidden) return;
   b.classList.add('out'); setTimeout(() => { b.hidden = true; floSpace(0); }, 350);
 }
+/** Sucht einen Satz, den Flo in letzter Zeit noch nicht gesagt hat. */
+function floPick(view, reset) {
+  const { pri, pool } = floLines(view);
+  const fresh = list => list.filter(t => !flo.recent.includes(t));
+  let t;
+  if (reset && fresh(pri).length) t = fresh(pri)[0];
+  else {
+    const all = fresh([...pri, ...pool]);
+    t = all.length ? all[Math.floor(Math.random() * Math.min(all.length, 6))] : [...pri, ...pool][Math.floor(Math.random() * (pri.length + pool.length))];
+  }
+  if (t) { flo.recent.push(t); if (flo.recent.length > 14) flo.recent.shift(); }
+  return t;
+}
 function floNext(view, reset = false, user = false) {
   if (user && flo.pending) { const t = flo.pending; floSay(t, { user: true }); return; }
-  const lines = floLines(view);
-  if (reset) flo.idx[view] = 0;
-  const i = (flo.idx[view] ?? 0) % lines.length;
-  flo.idx[view] = i + 1;
-  floSay(lines[i], { user });
+  const t = floPick(view, reset);
+  if (t) floSay(t, { user });
 }
 
 // ================= Animiertes Meer =================
@@ -1008,26 +1195,54 @@ const DEFAULT_WIDGETS = ['quick', 'body', 'balance', 'week', 'water'];
 const state = {
   profile: null, plan: presetRules('p16'), planSaved: false, sessions: [], weights: [],
   days: { ov: {}, water: {} },                     // Tages-Anpassungen und Wasser je Tag
-  prefs: { floMode: 'quiet', widgets: [...DEFAULT_WIDGETS] },
+  prefs: { floMode: 'quiet', widgets: [...DEFAULT_WIDGETS], lead: 30, seen: null },
+  meta: { t: { plan: 0, profile: 0, days: 0, prefs: 0 }, resetAt: 0, savedAt: 0 }, tomb: {}, extra: {}, device: { notifyOn: false },
   ready: false,
 };
 OV = state.days.ov;
 function setDays(d) { state.days = { ov: { ...(d?.ov || {}) }, water: { ...(d?.water || {}) } }; OV = state.days.ov; }
 const FLO_MODES = ['quiet', 'chatty', 'off'];
-function setPrefs(p) { state.prefs = { floMode: FLO_MODES.includes(p?.floMode) ? p.floMode : (p?.flo === false ? 'off' : 'quiet'), widgets: Array.isArray(p?.widgets) ? p.widgets.filter(w => typeof w === 'string') : [...DEFAULT_WIDGETS] }; }
+function setPrefs(p) {
+  const c = cleanPrefs(p);
+  state.prefs = { floMode: c.floMode, widgets: c.widgets || [...DEFAULT_WIDGETS], lead: c.lead ?? 30, seen: c.seen };
+}
+const leadMin = () => Math.min(120, Math.max(5, Math.round(state.prefs.lead || 30)));
 const LS_KEY = 'fastflow-gezeiten-v1';
 let pendingPlanSave = null;
 let daysBusy = 0, prefsBusy = 0;
 
 const sessDoc = s => ({ kind: 'session', v: s.v === 2 ? 2 : 1, start: s.start, plannedEnd: s.plannedEnd, actualEnd: s.actualEnd ?? null,
-  plannedStart: s.plannedStart ?? null, target: s.target ?? null, manual: !!s.manual });
+  plannedStart: s.plannedStart ?? null, target: s.target ?? null, manual: !!s.manual, u: s.u || 0 });
 const sessFrom = (id, v) => ({ id, v: v.v === 2 ? 2 : 1, start: v.start, plannedEnd: v.plannedEnd, actualEnd: v.actualEnd ?? null,
-  plannedStart: v.plannedStart ?? null, target: v.target ?? null, manual: !!v.manual });
+  plannedStart: v.plannedStart ?? null, target: v.target ?? null, manual: !!v.manual, u: Number(v.u) || 0 });
+
+// ---------- Snapshot: Zustand <-> Sicherungsdatei ----------
+/** Der komplette App-Zustand als Snapshot. `forCloud`: ohne gerätespezifische Angaben (z. B. ob Mitteilungen an sind). */
+function buildSnapshot(forCloud = false) {
+  const s = { v: SNAP_V, meta: { t: { ...state.meta.t }, resetAt: state.meta.resetAt, savedAt: Date.now() },
+    plan: state.plan, planSaved: state.planSaved, profile: state.profile, days: state.days, prefs: state.prefs,
+    sessions: state.sessions, weights: state.weights, tomb: state.tomb, extra: state.extra };
+  if (!forCloud) s.device = state.device;
+  return { ...s.extra, ...s };
+}
+function applySnapshot(s) {
+  state.plan = s.plan || presetRules('p16'); state.planSaved = !!s.planSaved && !!s.plan;
+  state.profile = s.profile; state.sessions = s.sessions.map(x => ({ ...x })); state.weights = s.weights.map(x => ({ ...x }));
+  setDays(s.days); setPrefs(s.prefs);
+  state.meta = { t: { ...s.meta.t }, resetAt: s.meta.resetAt, savedAt: s.meta.savedAt }; state.tomb = { ...s.tomb }; state.extra = { ...s.extra };
+  // Ältere Versionen haben Hinweise im Browser-Speicher abgelegt: einmalig übernehmen
+  if (!state.prefs.seen) { try { const old = JSON.parse(lsGet('fastflow-seen-rewards')); if (old && Array.isArray(old.badges)) state.prefs.seen = { badges: old.badges, rank: old.rank || 0 }; } catch (e) {} }
+  if (s.prefs.lead == null) { const l = +lsGet('ff-notify-lead'); if (l) state.prefs.lead = Math.min(120, Math.max(5, l)); }
+  state.device = s.device || { notifyOn: lsGet('ff-notify-on') === '1' };
+  if (typeof notify !== 'undefined') notify.on = !!state.device.notifyOn;
+  seenRewards = null;
+}
+const touch = part => { state.meta.t[part] = Date.now(); };
 
 const store = {
   mode: 'local', col: null, unsub: null,
   async init() {
-    if (NATIVE) { this.nativeRaw = await nativeCall({ type: 'storage.get' }); return this.fallback(null); }
+    if (NATIVE) return this.initNative();
     let db = null, uid = null;
     try {
       if (window.claude?.use) {
@@ -1064,23 +1279,39 @@ const store = {
   fallback(msg) {
     if (this.unsub) { try { this.unsub(); } catch (e) {} this.unsub = null; }
     this.mode = 'local'; this.col = null; this.notice = msg;
-    try {
-      const s = JSON.parse(this.nativeRaw || lsGet(LS_KEY));
-      if (s && Array.isArray(s.plan) && s.plan.length === 7) {
-        Object.assign(state, { plan: s.plan, planSaved: !!s.planSaved, weights: s.weights || [], profile: s.profile || null,
-          sessions: (s.sessions || []).map(x => sessFrom(x.id, x)) });
-        setDays(s.days); setPrefs(s.prefs);
-      }
-    } catch (e) {}
+    const s = snapNormalize(this.nativeRaw) || snapNormalize(lsGet(LS_KEY));
+    if (s) applySnapshot(s);
     if (!state.ready) boot(); else refresh();
   },
-  saveLocal() {
-    const json = JSON.stringify({ plan: state.plan, planSaved: state.planSaved, sessions: state.sessions, weights: state.weights,
-      profile: state.profile, days: state.days, prefs: state.prefs });
-    lsSet(LS_KEY, json);
-    if (NATIVE) { this.nativeRaw = json; nativeCall({ type: 'storage.set', value: json }); }
+  /** iOS-App: Zustand aus der Datei auf dem iPhone laden, mit der iCloud-Kopie abgleichen, erst dann starten. */
+  async initNative() {
+    this.mode = 'local'; this.col = null;
+    this.nativeRaw = await nativeCall({ type: 'storage.get' });
+    let local = snapNormalize(this.nativeRaw) || snapNormalize(lsGet(LS_KEY)); // zweiter Weg: Stand aus älteren App-Versionen
+    await cloud.refresh();
+    let remote = null;
+    if (cloud.status?.available) {
+      remote = await cloud.pull();
+      if (snapIsEmpty(local) && !remote) { // Neues Handy: iCloud braucht manchmal ein paar Sekunden
+        const t = $('splashText'); if (t) t.textContent = 'Suche deine Sicherung in iCloud …';
+        for (let i = 0; i < 7 && !remote; i++) { await new Promise(r => setTimeout(r, 700)); remote = await cloud.pull(); }
+      }
+    }
+    let merged = local && remote ? snapMerge(local, remote) : (local || remote);
+    if (merged) applySnapshot(merged);
+    const needSave = merged && (!local || snapSig(merged) !== snapSig(local));
+    if (needSave) silenceUnlocks(); // Stand aus iCloud: schon Erreichtes nicht noch einmal feiern
+    boot();
+    if (needSave) this.saveLocal();
+    if (cloud.status?.available && merged && (!remote || snapSig(merged) !== cloud.remoteSig)) cloud.pushSoon();
   },
-  async putDoc(id, data) { if (this.mode === 'db') await this.col.doc(id).set(data); else this.saveLocal(); },
+  saveLocal() {
+    const snap = buildSnapshot(), json = JSON.stringify(snap);
+    state.meta.savedAt = snap.meta.savedAt;
+    lsSet(LS_KEY, json);
+    if (NATIVE) { this.nativeRaw = json; nativeCall({ type: 'storage.set', value: json }); cloud.pushSoon(); }
+  },
+  async putDoc(id, data) { if (this.mode === 'db') await this.col.doc(id).set(data); else { if (SNAP_PARTS.includes(id)) touch(id); this.saveLocal(); } },
   savePlan() { return this.putDoc('plan', { rules: state.plan }); },
   saveProfile() { return this.putDoc('profile', { name: state.profile.name, onboarded: true, since: state.profile.since || Date.now() }); },
   async saveDays() {
@@ -1092,26 +1323,81 @@ const store = {
   },
   async savePrefs() {
     prefsBusy++;
-    try { await this.putDoc('prefs', { floMode: state.prefs.floMode, flo: state.prefs.floMode !== 'off', widgets: state.prefs.widgets }); } finally { prefsBusy--; }
+    try { await this.putDoc('prefs', { floMode: state.prefs.floMode, flo: state.prefs.floMode !== 'off', widgets: state.prefs.widgets, lead: state.prefs.lead, seen: state.prefs.seen }); } finally { prefsBusy--; }
   },
   async putSession(s) {
     if (this.mode === 'db') return this.col.doc(s.id).set(sessDoc(s));
+    s = { ...s, u: Date.now() }; delete state.tomb[s.id];
     const i = state.sessions.findIndex(x => x.id === s.id); if (i >= 0) state.sessions[i] = s; else state.sessions.push(s);
     state.sessions.sort((a, b) => a.plannedEnd - b.plannedEnd); this.saveLocal();
   },
   async putWeight(w) {
     if (this.mode === 'db') return this.col.doc(w.id).set({ kind: 'weight', date: w.date, kg: w.kg });
+    w = { ...w, u: Date.now() }; delete state.tomb[w.id];
     const i = state.weights.findIndex(x => x.id === w.id); if (i >= 0) state.weights[i] = w; else state.weights.push(w);
     state.weights.sort((a, b) => a.date - b.date); this.saveLocal();
   },
   async remove(id) {
     if (this.mode === 'db') return this.col.doc(id).delete();
+    const had = state.sessions.some(x => x.id === id) || state.weights.some(x => x.id === id);
     state.sessions = state.sessions.filter(x => x.id !== id); state.weights = state.weights.filter(x => x.id !== id);
-    if (id === 'profile') state.profile = null; if (id === 'plan') state.planSaved = false;
-    if (id === 'days') setDays(null); if (id === 'prefs') setPrefs(null);
+    if (had) state.tomb[id] = Date.now(); // Merkzettel „bewusst gelöscht“, damit der Eintrag nicht aus iCloud zurückkommt
     this.saveLocal();
   },
 };
+/** iCloud-Abgleich (nur iOS-App). Die Kopie in iCloud ist der komplette Stand; beide Seiten werden zusammengeführt, nie blind überschrieben. */
+const cloud = {
+  status: null, remoteSig: null, lastPush: 0, lastSync: 0, timer: null, busy: false, prompted: false,
+  async refresh() { this.status = (await nativeCall({ type: 'cloud.status' })) || { available: false, signedIn: false, entitled: false }; return this.status; },
+  async pull() {
+    try { const t = await nativeCall({ type: 'cloud.pull' }); const r = t ? snapNormalize(t) : null; this.remoteSig = r ? snapSig(r) : null; return r; } catch (e) { return null; }
+  },
+  pushSoon() { if (!NATIVE || !this.status?.available) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 2500); },
+  async push() {
+    if (!NATIVE || !this.status?.available) return false;
+    const snap = buildSnapshot(true), sig = snapSig(snapNormalize(snap));
+    if (sig === this.remoteSig) { this.lastSync = Date.now(); return true; }
+    const r = await nativeCall({ type: 'cloud.push', value: JSON.stringify(snap) });
+    if (r && r.ok) { this.remoteSig = sig; this.lastPush = this.lastSync = Date.now(); return true; }
+    return false;
+  },
+  /** Holt den iCloud-Stand, führt ihn mit dem lokalen zusammen und schickt bei Bedarf den neuen Stand zurück. */
+  async sync(manual = false) {
+    if (!NATIVE || this.busy) return 'busy';
+    this.busy = true;
+    try {
+      await this.refresh(); if (!this.status.available) return 'off';
+      const remote = await this.pull(), local = snapNormalize(buildSnapshot());
+      if (!remote) { await this.push(); return 'pushed'; }
+      // Frisch eingerichtetes Gerät (z. B. neues iPhone), aber in iCloud liegt schon eine ältere Sicherung: erst fragen
+      if (!this.prompted && freshLocal(local) && remote.profile && !snapIsEmpty(remote) && !manual) { this.prompted = true; askRestore(remote); return 'asked'; }
+      const merged = snapMerge(local, remote), changed = snapSig(merged) !== snapSig(local);
+      if (changed) { applySnapshot(merged); silenceUnlocks(); store.saveLocal(); afterRemoteChange(); }
+      if (snapSig(merged) !== this.remoteSig) await this.push(); else this.lastSync = Date.now();
+      return changed ? 'changed' : 'same';
+    } finally { this.busy = false; }
+  },
+};
+const freshLocal = s => !s.sessions.length && s.profile && Date.now() - (s.profile.since || 0) < 2 * 86400000;
+function afterRemoteChange() {
+  if (!state.ready) return;
+  closeSheet?.(true); refresh(); scheduleNative(); pushWidget();
+}
+/** Neues Handy eingerichtet, in iCloud liegt eine Sicherung: dem Menschen die Wahl lassen. */
+function askRestore(remote) {
+  const sm = snapSummary(remote);
+  const el = openSheet(`<p class="eyebrow">Sicherung gefunden</p><h2>Willkommen zurück${sm.name ? ', ' + esc(sm.name) : ''}!</h2>
+    <p class="muted">In deiner iCloud liegt eine Sicherung von FastFlow mit ${sm.sessions} Fastenphasen und ${sm.weights} Gewichtseinträgen. Möchtest du alles wiederherstellen?</p>
+    <div class="row"><button type="button" class="primary" id="rsYes">Wiederherstellen</button><button type="button" class="ghost" data-close>Später entscheiden</button></div>
+    <p class="small muted">„Später“ lässt beide Stände zusammenfließen: Du behältst deine neuen Einstellungen, und der alte Verlauf kommt dazu.</p>`);
+  el.querySelector('#rsYes').addEventListener('click', () => {
+    closeSheet(); applySnapshot(remote); state.device = { notifyOn: false }; silenceUnlocks(); store.saveLocal(); afterRemoteChange();
+    toast('Sicherung wiederhergestellt');
+  });
+  el.parentElement.addEventListener('click', e => { if (e.target === el.parentElement || e.target.closest('[data-close]')) { cloud.prompted = true; setTimeout(() => cloud.sync(true), 300); } });
+}
+window.ffCloudChanged = () => { if (state.ready && state.profile !== undefined) cloud.sync(); };
+
 function savePlanSoon(quiet = false) {
   state.planSaved = true; clearTimeout(pendingPlanSave);
   pendingPlanSave = setTimeout(async () => {
@@ -1181,7 +1467,7 @@ function celebrateFast(s) {
     setTimeout(checkUnlocks, 2000);
   } else {
     pearlBurst(n);
-    floSay(`Notiert: ${hoursText(sFasted(s))} gefastet, ${hoursText(-d)} kürzer als geplant. ${n} Perlen gibt's trotzdem – jede Ebbe zählt.`, { level: 'event' });
+    floSay(`${hoursText(sFasted(s))} hast du gefastet, ${name}. Das ist richtig was wert, und dafür gibt's ${n} Perlen! Die nächste Ebbe kommt bestimmt, und ich bin wieder dabei.`, { level: 'event' });
   }
 }
 
@@ -1331,10 +1617,19 @@ function rewardsCard(rw) {
 }
 
 // Neu freigeschaltete Abzeichen und Rangaufstiege einmalig feiern
-const SEEN_KEY = 'fastflow-seen-rewards';
 let seenRewards = null;
-function loadSeen() { if (seenRewards) return seenRewards; try { seenRewards = JSON.parse(localStorage.getItem(SEEN_KEY)) || null; } catch (e) { seenRewards = null; } return seenRewards; }
-function saveSeen() { try { localStorage.setItem(SEEN_KEY, JSON.stringify(seenRewards)); } catch (e) {} }
+function loadSeen() { if (seenRewards) return seenRewards; seenRewards = state.prefs.seen ? { badges: [...state.prefs.seen.badges], rank: state.prefs.seen.rank } : null; return seenRewards; }
+function saveSeen() {
+  const cur = state.prefs.seen;
+  if (cur && cur.rank === seenRewards.rank && cur.badges.length === seenRewards.badges.length && seenRewards.badges.every(b => cur.badges.includes(b))) return; // nichts Neues
+  state.prefs.seen = { badges: [...seenRewards.badges], rank: seenRewards.rank }; store.savePrefs().catch(() => {});
+}
+/** Nach dem Übernehmen eines Stands aus iCloud: alles bereits Erreichte gilt als gesehen, damit keine alten Erfolge erneut gefeiert werden. */
+function silenceUnlocks() {
+  if (!state.profile) return;
+  const rw = rewards(); seenRewards = { badges: rw.badges.filter(b => b.on).map(b => b.id), rank: rw.rank };
+  state.prefs.seen = { badges: [...seenRewards.badges], rank: seenRewards.rank };
+}
 function checkUnlocks() {
   if (!state.profile) return;
   const rw = rewards(), on = rw.badges.filter(b => b.on).map(b => b.id);
@@ -1460,11 +1755,11 @@ async function runQuickAction(act) {
     if (ns > 1439 || (!R.crosses(r) && ns >= R.end(r) - 15)) { toast('Dann wäre dein Fenster vorbei. Nutze „Heute anpassen“.'); return; }
     // Schutz: über die Schnelltaste höchstens 6 h länger als geplant fasten.
     if (pp && prevEnd && (at(new Date(snap.cur.day), ns) - prevEnd) / 60000 > pp.target + 360) {
-      toast('Schon über 6 h länger als geplant'); floSay(`${name}, du fastest schon viel länger als geplant. Bitte iss jetzt etwas – dein Körper geht vor.`, { level: 'event' }); return;
+      toast('Schon über 6 h länger als geplant'); floSay(`${name}, du hast schon richtig lange durchgehalten, das ist stark! Dein Körper hat sich jetzt etwas Gutes verdient. Iss in Ruhe etwas, auf dich zu hören ist ein starker Schritt.`, { level: 'event' }); return;
     }
     const over = pp && prevEnd ? Math.round((at(new Date(snap.cur.day), ns) - prevEnd) / 60000) - pp.target : 0;
     await setOverride(snap.cur.day, { start: ns }, over >= 180
-      ? { level: 'event', short: `Fasten bis ${fmtM(ns)} Uhr`, text: `Notiert bis ${fmtM(ns)} Uhr. Das sind dann ${hoursText(over)} mehr als geplant – hör gut auf deinen Körper, essen ist jederzeit okay.` }
+      ? { level: 'event', short: `Fasten bis ${fmtM(ns)} Uhr`, text: `Notiert bis ${fmtM(ns)} Uhr. Das sind dann ${hoursText(over)} mehr als geplant, richtig stark! Hör dabei gut auf deinen Körper. Essen ist jederzeit okay, und du darfst stolz auf dich sein.` }
       : { short: `Du fastest weiter bis ${fmtM(ns)} Uhr`, text: `Du fastest weiter bis ${fmtM(ns)} Uhr. Die Extra-Zeit zählt als Perlen. Tipp auf „Ich esse jetzt schon“, sobald du isst.` });
   }
 }
@@ -1647,7 +1942,7 @@ function wTip() {
   return `<div class="card wtip"><p class="eyebrow">Aus Flos Notizbuch</p><p class="tiptext">${TIPS[i]}</p></div>`;
 }
 function wReminders() {
-  const rem = plannedReminders(new Date(), state.plan, profilLead, 3);
+  const rem = plannedReminders(new Date(), state.plan, leadMin(), 3);
   return `<div class="card"><h2>Nächste Erinnerungen</h2><ul class="sess">${rem.length ? rem.map(r => `<li><span class="mono muted">${DAYS[dayIdx(r.at)]} ${hhmm(r.at)}</span><b>${r.title}</b></li>`).join('') : '<li class="muted">Keine geplant.</li>'}</ul>
     ${NATIVE ? '' : '<p class="small muted">Echte Mitteilungen gibt es in der iOS-App.</p>'}</div>`;
 }
@@ -1801,7 +2096,7 @@ function commitPlanTimes() {
   clearTimeout(planIdle);
   if (!planDirty) return;
   planDirty = false; savePlanSoon();
-  const hints = validate(state.plan); if (hints.length) floSay(`Mir ist was aufgefallen: ${hints[0].msg}`);
+  const hints = validate(state.plan); if (hints.length) floSay(`Kleiner Tipp von mir: ${hints[0].tip}`);
 }
 
 // ---------- Analyse ----------
@@ -1904,13 +2199,12 @@ function viewGewicht() {
 }
 
 // ---------- Profil ----------
-let profilLead = Math.min(120, Math.max(5, +(lsGet('ff-notify-lead') || 30)));
-const notify = { on: lsGet('ff-notify-on') === '1' };
+const notify = { on: false };
 /** Plant echte iOS-Mitteilungen für die nächsten Wochen (max. 60, iOS erlaubt 64). */
 function scheduleNative() {
   if (!NATIVE) return;
   if (!notify.on || !state.profile) { nativeCall({ type: 'notifications.clear' }); return; }
-  const items = plannedReminders(new Date(), state.plan, profilLead, 60).map((r, i) => ({ id: 'ff.' + r.at.getTime() + '.' + i, at: r.at.getTime(), title: r.title, body: r.body }));
+  const items = plannedReminders(new Date(), state.plan, leadMin(), 60).map((r, i) => ({ id: 'ff.' + r.at.getTime() + '.' + i, at: r.at.getTime(), title: r.title, body: r.body }));
   nativeCall({ type: 'notifications.schedule', items });
 }
 // ---------- Homescreen-Widgets (nur iOS-App) ----------
@@ -1943,6 +2237,7 @@ function pushWidget() {
 }
 /** Wird beim Start und bei jeder Rückkehr in die App aufgerufen: Wasserzähler aus dem Widget übernehmen, dann Widgets auffrischen. */
 window.ffResume = async () => {
+  if (NATIVE && state.ready) cloud.sync();
   if (!NATIVE || !state.profile || resumeBusy) return;
   resumeBusy = true;
   try {
@@ -1978,8 +2273,27 @@ function homeWidgetPreview() {
     ${up.map(w => { const a = new Date(w.s), e = new Date(w.e), sf = (a - startOfDay(a)) / 86400000, len = Math.min(1 - sf, (w.e - w.s) / 86400000); const dw0 = dayWord(a), dw = dw0 === 'heute' ? 'Heute' : dw0 === 'morgen' ? 'Morgen' : DAYS[dayIdx(a)]; return `<div class="hsplan"><span>${dw}</span><span class="trk"><i style="left:${sf * 100}%;width:${len * 100}%"></i></span><span class="sm mono">${hhmm(a)}–${hhmm(e)}</span></div>`; }).join('')}</div>`;
   return `<div class="hsrow">${cell('Gezeiten', ring)}${cell('Körper', body)}${cell('Dein Mond', moon)}${cell('Wochenbilanz', bal)}${cell('Perlen & Rang', pearls)}${cell('Wasser', water)}${cell('Fahrplan', plan)}</div>`;
 }
+const timeOf = ms => ms ? hhmm(new Date(ms)) + ' Uhr' : 'gerade eben';
+function backupCard() {
+  if (!NATIVE) {
+    return `<p class="small">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : 'Deine Daten liegen nur in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p>
+      <p class="small muted">In der iPhone-App werden deine Daten zusätzlich in iCloud gesichert. Dort bleiben sie bei App-Updates und beim Wechsel auf ein neues iPhone erhalten.</p>`;
+  }
+  const c = cloud.status || {};
+  const cloudState = c.available
+    ? { ok: true, text: `Aktiv. Dein Stand liegt in iCloud und gleicht sich mit deinen anderen Geräten ab${cloud.lastSync ? '. Zuletzt abgeglichen ' + timeOf(cloud.lastSync) : ''}.` }
+    : !c.signedIn
+      ? { ok: false, text: 'Du bist auf diesem iPhone nicht bei iCloud angemeldet. Melde dich unter Einstellungen › [dein Name] an.' }
+      : { ok: false, text: 'Dieser Abgleich ist in dieser Version der App nicht freigeschaltet. Deine Daten sind trotzdem auf dem iPhone gesichert (siehe oben).' };
+  return `<ul class="bk">
+      <li><span class="bkdot ok">✓</span><div><b>Auf diesem iPhone gespeichert</b><small>Bleibt bei jedem App-Update erhalten. Dazu legt die App automatisch ältere Sicherungskopien an.</small></div></li>
+      <li><span class="bkdot ${cloudState.ok ? 'ok' : ''}">${cloudState.ok ? '✓' : '–'}</span><div><b>iCloud-Abgleich</b><small>${cloudState.text}</small></div></li>
+    </ul>
+    <p class="small muted">Zusätzlich sichert dein iPhone die App-Daten im iCloud-Backup mit, wenn es eingeschaltet ist (Einstellungen › [dein Name] › iCloud › iCloud-Backup). Bei einem neuen iPhone kommt dann alles bei der Einrichtung zurück.</p>
+    ${c.available ? '<button type="button" id="cloudSync">Jetzt abgleichen</button>' : ''}`;
+}
 function viewProfil() {
-  const rem = plannedReminders(new Date(), state.plan, profilLead, 6), st = streak(state.sessions, new Date());
+  const rem = plannedReminders(new Date(), state.plan, leadMin(), 6), st = streak(state.sessions, new Date());
   return `<div class="top"><div><p class="eyebrow">Du & FastFlow</p><h1>Profil</h1></div>${floHead()}</div>
   <div class="stack">
     <div class="card"><h2>Name</h2>
@@ -1991,7 +2305,7 @@ function viewProfil() {
     <div class="card"><h2>Erinnerungen</h2>
       ${NATIVE ? `<div class="row between"><span><b>Mitteilungen</b><br><span class="muted small">Erinnerung, wenn dein Fenster öffnet und kurz bevor es schließt</span></span><label class="switch"><input type="checkbox" id="notifyToggle" ${notify.on ? 'checked' : ''} aria-label="Mitteilungen aktiv"><span></span></label></div>`
         : `<p class="muted small">So würde dich die iOS-App erinnern. Diese Webseite selbst kann keine Mitteilungen senden.</p>`}
-      <label class="field">Vorlauf vor Fensterende (Minuten)<input type="number" id="leadInput" min="5" max="120" step="5" value="${profilLead}" style="width:8em"></label>
+      <label class="field">Vorlauf vor Fensterende (Minuten)<input type="number" id="leadInput" min="5" max="120" step="5" value="${leadMin()}" style="width:8em"></label>
       <ul class="sess">${rem.length ? rem.map((r, k) => `<li style="animation-delay:${k * 40}ms"><span class="mono muted">${DAYS[dayIdx(r.at)]} ${ddmm(r.at)} · ${hhmm(r.at)}</span><b>${r.title}</b><span class="muted small">${r.body}</span></li>`).join('') : '<li class="muted">Keine Erinnerungen geplant.</li>'}</ul></div>
     <div class="card"><h2>Homescreen-Widgets</h2>
       ${NATIVE ? `<p class="small">Halte auf dem Homescreen eine freie Stelle gedrückt, tippe oben links auf „Bearbeiten“ und dann auf „Widget hinzufügen“. Suche nach „FastFlow“.</p>`
@@ -2006,9 +2320,11 @@ function viewProfil() {
       <p class="small muted">Joker kann man nicht einstellen, nur verdienen. Du startest mit einem. Für je ${JOKER_EVERY} geschaffte Tage in Folge kommt einer dazu, höchstens ${JOKER_MAX} gleichzeitig. Verfehlst du einen Tag, verbraucht das einen Joker und deine Serie läuft weiter. Ohne Joker beginnt die Serie neu.</p></div>
     <div class="card"><h2>Gesundheit</h2>
       <p class="small">FastFlow ist nur für Erwachsene und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten bitte vorher ärztlichen Rat einholen. Bei Schwindel, Unwohlsein oder starkem Hunger: Fasten beenden und etwas essen.</p></div>
-    <div class="card"><h2>Speicher</h2><p class="small muted">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : NATIVE ? 'Deine Daten liegen nur auf diesem iPhone.' : 'Deine Daten liegen nur in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p>
+    <div class="card"><h2>Sicherung</h2>${backupCard()}</div>
+    <div class="card"><h2>Zurücksetzen</h2>
+      <p class="small muted">Löscht Profil, Plan, Verlauf und Gewichte auf diesem Gerät und in iCloud.</p>
       <button type="button" class="danger" id="resetAll">Alles zurücksetzen</button>
-      <div class="row" id="resetConfirm" hidden><span class="small">Profil, Plan, Verlauf und Gewichte löschen und neu einrichten?</span><button type="button" class="danger" id="resetYes">Ja, alles löschen</button><button type="button" class="ghost" id="resetNo">Abbrechen</button></div></div>
+      <div class="row" id="resetConfirm" hidden><span class="small">Wirklich alles löschen und neu einrichten? Das lässt sich nicht rückgängig machen.</span><button type="button" class="danger" id="resetYes">Ja, alles löschen</button><button type="button" class="ghost" id="resetNo">Abbrechen</button></div></div>
   </div>`;
 }
 
@@ -2147,16 +2463,16 @@ $('app').addEventListener('change', async e => {
   if (t.type === 'time' && t.dataset.k) { planTimeInput(t); return; }
   if (t.dataset.k === 'enabled') {
     state.plan[+t.dataset.i].enabled = t.checked; savePlanSoon(); renderView(false);
-    const hints = validate(state.plan); if (hints.length) floSay(`Mir ist was aufgefallen: ${hints[0].msg}`);
+    const hints = validate(state.plan); if (hints.length) floSay(`Kleiner Tipp von mir: ${hints[0].tip}`);
   }
-  else if (t.id === 'leadInput') { profilLead = Math.min(120, Math.max(5, Math.round(+t.value || 30))); lsSet('ff-notify-lead', String(profilLead)); renderView(false); scheduleNative(); }
+  else if (t.id === 'leadInput') { state.prefs.lead = Math.min(120, Math.max(5, Math.round(+t.value || 30))); store.savePrefs().catch(() => {}); renderView(false); scheduleNative(); }
   else if (t.id === 'notifyToggle') {
     if (t.checked) {
       const granted = await nativeCall({ type: 'notifications.request' });
       if (!granted) { t.checked = false; toast('Mitteilungen sind in den iOS-Einstellungen aus'); return; }
-      notify.on = true; lsSet('ff-notify-on', '1'); scheduleNative(); toast('Erinnerungen aktiv');
+      notify.on = true; state.device.notifyOn = true; store.saveLocal(); scheduleNative(); toast('Erinnerungen aktiv');
       floSay(`Ab jetzt stupse ich dich an, wenn die Flut kommt und kurz bevor die Ebbe beginnt.`, { happy: true });
-    } else { notify.on = false; lsSet('ff-notify-on', '0'); scheduleNative(); toast('Erinnerungen aus'); }
+    } else { notify.on = false; state.device.notifyOn = false; store.saveLocal(); scheduleNative(); toast('Erinnerungen aus'); }
   }
 });
 $('app').addEventListener('submit', async e => {
@@ -2229,12 +2545,19 @@ $('app').addEventListener('click', async e => {
     const v = $('nameInput').value.trim().slice(0, 30); if (!v) { toast('Bitte einen Namen eingeben'); return; }
     state.profile.name = v; await store.saveProfile(); toast('Name gespeichert'); floSay(`Freut mich, ${v}! Hab's sofort in mein Notizbuch geschrieben.`, { happy: true });
   }
+  else if (b.id === 'cloudSync') {
+    b.disabled = true; const r = await cloud.sync(true); b.disabled = false;
+    toast(r === 'changed' ? 'Neuer Stand aus iCloud übernommen' : r === 'off' ? 'iCloud ist gerade nicht erreichbar' : 'Alles ist auf dem neuesten Stand'); renderView(false);
+  }
   else if (b.id === 'resetAll') { $('resetConfirm').hidden = false; }
   else if (b.id === 'resetNo') { $('resetConfirm').hidden = true; }
   else if (b.id === 'resetYes') {
-    for (const id of [...state.sessions.map(s => s.id), ...state.weights.map(w => w.id), 'plan', 'profile', 'days', 'prefs']) { try { await store.remove(id); } catch (err) {} }
-    Object.assign(state, { profile: null, planSaved: false, sessions: [], weights: [], plan: presetRules('p16') }); setDays(null); setPrefs(null);
+    const stamp = Date.now();
+    Object.assign(state, { profile: null, planSaved: false, sessions: [], weights: [], plan: presetRules('p16'), tomb: {}, extra: {}, device: { notifyOn: false } });
+    setDays(null); setPrefs(null); seenRewards = null;
+    state.meta = { t: { plan: 0, profile: 0, days: 0, prefs: 0 }, resetAt: stamp, savedAt: stamp }; // „Alles zurückgesetzt“ gilt auch für iCloud und andere Geräte
     notify.on = false; lsSet('ff-notify-on', '0'); scheduleNative(); store.saveLocal();
+    nativeCall({ type: 'storage.wipeBackups' }); if (NATIVE && cloud.status?.available) cloud.push();
     location.hash = '#heute'; showOnboarding();
   }
 });
