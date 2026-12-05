@@ -64,7 +64,10 @@ const AUDIT = () => {
       await p.click('[data-preset="p16"]'); await p.waitForTimeout(450); await check('Sheet Vorlage'); await p.click('.sheet [data-close]'); await p.waitForTimeout(400);
       await p.click('[data-preset="pweek"]'); await p.waitForTimeout(350); await p.click('#psFixed'); await p.waitForTimeout(900); await check('Plan Woche & Wochenende');
       await p.click('a[data-tab="analyse"]'); await p.waitForTimeout(700); await check('Analyse leer');
-      await p.click('#demoBtn'); await p.waitForTimeout(2000); await dismiss(); await p.waitForTimeout(600);
+      // Testdaten direkt einfügen (die App selbst hat keine Beispieldaten-Funktion mehr)
+      await p.evaluate(async () => { const real = new Date(); let n = 0; for (const q of fastPairs(addDays(real, -14), real, state.plan)) { n++; await store.putSession({ id: 's_' + dayKey(new Date(q.day)), v: 2, start: q.start, actualEnd: n % 5 === 0 ? q.end - 3 * 3600000 : q.end, plannedStart: q.plannedStart, plannedEnd: q.plannedEnd, target: q.target, manual: true }); }
+        for (let k = 14; k >= 0; k--) { const d = addDays(real, -k); await store.putWeight({ id: 'w_' + toDateInput(d), date: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8).getTime(), kg: Math.round((84 - (14 - k) * 0.15 + Math.sin(k * 1.7) * 0.6) * 10) / 10 }); } renderView(false); });
+      await p.waitForTimeout(1500); await dismiss(); await p.waitForTimeout(600);
       await check('Analyse mit Daten'); await p.evaluate(() => document.querySelectorAll('.sess details').forEach(d => d.open = true)); await check('Analyse Zeiten korrigieren');
       if ([320, 430].includes(w)) await p.screenshot({ path: `m_${w}_analyse.png`, fullPage: true });
       await p.click('[data-period="year"]'); await p.waitForTimeout(500); await check('Analyse Jahr');

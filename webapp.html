@@ -187,12 +187,6 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 .sess { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .sess li { padding: 12px; border-radius: 14px; background: rgba(5,18,28,.45); display: grid; gap: 6px; font-size: 14px; animation: viewIn .4s both; }
 .sess .ok { color: var(--ok); }
-ul.bk { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-ul.bk li { display: flex; gap: 12px; align-items: flex-start; }
-ul.bk b { display: block; font-size: 14.5px; }
-ul.bk small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-.bkdot { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: rgba(147,180,185,.2); color: var(--muted); }
-.bkdot.ok { background: rgba(139,227,165,.2); color: var(--ok); }
 .tile b, .tile small, .badge b, .badge small { overflow-wrap: anywhere; hyphens: auto; }
 .badge b { font-size: 11.5px; } .sess .miss { color: var(--glow-2); }
 .sess summary { cursor: pointer; color: var(--glow); font-size: 13px; font-weight: 600; }
@@ -705,17 +699,14 @@ function emaTrend(weights, alpha = 0.1) {
   });
 }
 
-// ================= Sicherung & Abgleich (reine Funktionen, ohne Oberfläche) =================
-// Ein „Snapshot“ ist der komplette App-Zustand als JSON. Er liegt (1) als Datei auf dem iPhone, die vom
-// iCloud-Backup des iPhones mitgesichert wird, und (2) als Kopie in iCloud (Schlüssel-Wert-Speicher), die sich mit
-// anderen Geräten derselben Apple-ID abgleicht. Beide Stände werden bei Bedarf zusammengeführt, nichts wird einfach überschrieben.
+// ================= Gespeicherter Zustand: Einlesen und Bereinigen (reine Funktionen) =================
+// Ein „Snapshot“ ist der komplette App-Zustand als JSON. In der iPhone-App liegt er als Datei außerhalb der App und bleibt bei
+// App-Updates erhalten. Beim Laden wird er geprüft und bereinigt; Unbekanntes aus neueren Versionen bleibt erhalten.
 //
 // Datenformat-Versionen (SNAP_V): 1/2 = alte Dateien ohne „meta“ (werden beim Laden übernommen), 3 = aktuell.
-// Neuere Versionen dürfen zusätzliche Felder haben: Unbekanntes wird in „extra“ aufbewahrt und beim Speichern zurückgeschrieben.
 const SNAP_V = 3;
 const SNAP_PARTS = ['plan', 'profile', 'days', 'prefs'];
 const SNAP_KNOWN = new Set(['v', 'meta', 'plan', 'planSaved', 'profile', 'days', 'prefs', 'sessions', 'weights', 'tomb', 'device', 'extra']);
-const TOMB_KEEP_MS = 90 * 86400000;
 
 const num = x => (Number.isFinite(+x) ? +x : 0);
 const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
@@ -777,63 +768,6 @@ function snapNormalize(raw) {
   };
 }
 
-/** Welche Seite hat bei diesem Teil das Sagen? Die mit dem neueren Zeitstempel. Bei Gleichstand entscheidet ein fester Vergleich der Inhalte,
- *  damit beide Geräte immer zum selben Ergebnis kommen (sonst würden sie sich endlos gegenseitig überschreiben). Ein gespeicherter Plan schlägt den Standardplan. */
-function pickPart(a, b, part) {
-  const ta = a.meta.t[part], tb = b.meta.t[part];
-  if (tb !== ta) return tb > ta ? b : a;
-  if (part === 'plan' && a.planSaved !== b.planSaved) return b.planSaved ? b : a;
-  return canon(b[part]) > canon(a[part]) ? b : a;
-}
-
-/** Führt zwei Stände zusammen (a = dieses Gerät, hat bei Gleichstand Vorrang). Das Ergebnis enthält alles aus beiden Ständen, außer bewusst Gelöschtem. */
-function snapMerge(a, b) {
-  const eff = Math.max(a.meta.resetAt, b.meta.resetAt);
-  const out = { v: Math.max(a.v, b.v), meta: { t: {}, resetAt: eff, savedAt: Math.max(a.meta.savedAt, b.meta.savedAt) }, extra: { ...b.extra, ...a.extra }, device: a.device || b.device };
-  for (const p of SNAP_PARTS) out.meta.t[p] = Math.max(a.meta.t[p], b.meta.t[p]);
-  const stale = p => eff > 0 && out.meta.t[p] <= eff; // seit dem letzten „Alles zurücksetzen“ nie wieder geändert
-  // Plan
-  const pp = pickPart(a, b, 'plan'), po = pp === a ? b : a;
-  out.plan = stale('plan') ? null : (pp.plan || po.plan); out.planSaved = stale('plan') ? false : (pp.plan ? pp.planSaved : po.planSaved);
-  // Profil
-  const pf = pickPart(a, b, 'profile'), pfo = pf === a ? b : a;
-  out.profile = stale('profile') ? null : (pf.profile || pfo.profile);
-  // Tage (Anpassungen und Wasser): je Tag der neuere Stand, sonst Vereinigung
-  const dn = pickPart(a, b, 'days'), dold = dn === a ? b : a;
-  out.days = stale('days') ? { ov: {}, water: {} } : { ov: { ...dold.days.ov, ...dn.days.ov }, water: { ...dold.days.water, ...dn.days.water } };
-  // Einstellungen: neuere Seite, die „gesehenen Belohnungen“ werden vereint (damit nichts erneut gefeiert wird)
-  const pr = pickPart(a, b, 'prefs'), pro = pr === a ? b : a;
-  const seenB = new Set([...(a.prefs.seen?.badges || []), ...(b.prefs.seen?.badges || [])]);
-  const seen = (a.prefs.seen || b.prefs.seen) ? { badges: [...seenB], rank: Math.max(a.prefs.seen?.rank || 0, b.prefs.seen?.rank || 0) } : null;
-  out.prefs = stale('prefs') ? { ...cleanPrefs({}), seen } : { floMode: pr.prefs.floMode, widgets: pr.prefs.widgets || pro.prefs.widgets, lead: pr.prefs.lead ?? pro.prefs.lead, seen };
-  // Gelöschtes
-  const tomb = { ...b.tomb }; for (const [k, v] of Object.entries(a.tomb)) tomb[k] = Math.max(tomb[k] || 0, v);
-  const cutoff = Date.now() - TOMB_KEEP_MS; for (const k of Object.keys(tomb)) if (tomb[k] < cutoff) delete tomb[k];
-  out.tomb = tomb;
-  const keep = x => !(eff > 0 && x.u <= eff) && !(tomb[x.id] && tomb[x.id] >= x.u);
-  const mergeList = (la, lb, better) => {
-    const m = new Map();
-    for (const x of [...lb, ...la]) { const y = m.get(x.id); if (!y || better(x, y)) m.set(x.id, x); }
-    return [...m.values()].filter(keep);
-  };
-  out.sessions = mergeList(a.sessions, b.sessions, (x, y) => x.u > y.u || (x.u === y.u && x.manual && !y.manual)).sort((p, q) => p.plannedEnd - q.plannedEnd);
-  out.weights = mergeList(a.weights, b.weights, (x, y) => x.u > y.u).sort((p, q) => p.date - q.date);
-  return out;
-}
-
-/** JSON mit festgelegter Schlüssel-Reihenfolge, damit gleiche Daten immer gleich aussehen. */
-function canon(x) {
-  if (Array.isArray(x)) return '[' + x.map(canon).join(',') + ']';
-  if (x && typeof x === 'object') return '{' + Object.keys(x).sort().filter(k => x[k] !== undefined).map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}';
-  return JSON.stringify(x === undefined ? null : x);
-}
-/** Vergleichswert: gleich, wenn beide Stände dieselben Daten enthalten (Zeitpunkt des Speicherns und Gerätedaten zählen nicht). */
-function snapSig(s) {
-  const sorted = l => [...l].sort((x, y) => (x.id < y.id ? -1 : 1));
-  return canon({ p: s.plan, ps: s.planSaved, pf: s.profile, d: s.days, pr: s.prefs, s: sorted(s.sessions), w: sorted(s.weights), r: s.meta.resetAt, t: s.tomb, mt: s.meta.t });
-}
-const snapIsEmpty = s => !s || (!s.profile && !s.sessions.length && !s.weights.length);
-const snapSummary = s => ({ name: s?.profile?.name || '', sessions: s?.sessions.length || 0, weights: s?.weights.length || 0 });
 //--UI--
 // ================= Hilfen =================
 const $ = id => document.getElementById(id);
@@ -972,9 +906,9 @@ function floLines(view) {
       `Eine Zahl sagt nicht, wie viel du schon erreicht hast. Wie du dich fühlst, zählt genauso.`,
       `Wiegen darf ruhig entspannt bleiben. Ich schau lieber auf Wochen als auf einzelne Tage.`);
   } else if (view === 'profil') {
-    L.push(`Hier kannst du deinen Namen ändern und sehen, wie deine Daten gesichert sind.`,
+    L.push(`Hier kannst du deinen Namen ändern und Flo, Erinnerungen und Widgets nach deinem Geschmack einstellen.`,
       `Gut zu wissen: Bei Beschwerden hol dir bitte ärztlichen Rat. Fasten soll sich gut für dich anfühlen.`,
-      `Deine Daten sind bei mir in guten Pfoten. Auch wenn du das Handy wechselst, bleibt dein Fortschritt erhalten.`);
+      `Dein Fortschritt bleibt bei jedem App-Update erhalten. Ich pass gut darauf auf!`);
   }
   L.push(`Wusstest du? Ebbe und Flut wechseln etwa alle sechs Stunden. Dein Rhythmus darf ganz deiner sein.`,
     `Ich bin stolz auf dich, ${name}. Fürs Dranbleiben, fürs Ausprobieren und fürs Dasein.`,
@@ -1216,13 +1150,13 @@ const sessDoc = s => ({ kind: 'session', v: s.v === 2 ? 2 : 1, start: s.start, p
 const sessFrom = (id, v) => ({ id, v: v.v === 2 ? 2 : 1, start: v.start, plannedEnd: v.plannedEnd, actualEnd: v.actualEnd ?? null,
   plannedStart: v.plannedStart ?? null, target: v.target ?? null, manual: !!v.manual, u: Number(v.u) || 0 });
 
-// ---------- Snapshot: Zustand <-> Sicherungsdatei ----------
-/** Der komplette App-Zustand als Snapshot. `forCloud`: ohne gerätespezifische Angaben (z. B. ob Mitteilungen an sind). */
-function buildSnapshot(forCloud = false) {
-  const s = { v: SNAP_V, meta: { t: { ...state.meta.t }, resetAt: state.meta.resetAt, savedAt: Date.now() },
+// ---------- Snapshot: Zustand <-> gespeicherte Datei ----------
+/** Der komplette App-Zustand als Snapshot. */
+function buildSnapshot() {
+  const s = { v: Math.max(SNAP_V, state.fileV || 0), meta: { t: { ...state.meta.t }, resetAt: state.meta.resetAt, savedAt: Date.now() },
     plan: state.plan, planSaved: state.planSaved, profile: state.profile, days: state.days, prefs: state.prefs,
     sessions: state.sessions, weights: state.weights, tomb: state.tomb, extra: state.extra };
-  if (!forCloud) s.device = state.device;
+  s.device = state.device;
   return { ...s.extra, ...s };
 }
 function applySnapshot(s) {
@@ -1230,6 +1164,7 @@ function applySnapshot(s) {
   state.profile = s.profile; state.sessions = s.sessions.map(x => ({ ...x })); state.weights = s.weights.map(x => ({ ...x }));
   setDays(s.days); setPrefs(s.prefs);
   state.meta = { t: { ...s.meta.t }, resetAt: s.meta.resetAt, savedAt: s.meta.savedAt }; state.tomb = { ...s.tomb }; state.extra = { ...s.extra };
+  state.fileV = s.v; // Datei einer neueren App-Version: Versionsnummer nicht herabsetzen
   // Ältere Versionen haben Hinweise im Browser-Speicher abgelegt: einmalig übernehmen
   if (!state.prefs.seen) { try { const old = JSON.parse(lsGet('fastflow-seen-rewards')); if (old && Array.isArray(old.badges)) state.prefs.seen = { badges: old.badges, rank: old.rank || 0 }; } catch (e) {} }
   if (s.prefs.lead == null) { const l = +lsGet('ff-notify-lead'); if (l) state.prefs.lead = Math.min(120, Math.max(5, l)); }
@@ -1283,33 +1218,19 @@ const store = {
     if (s) applySnapshot(s);
     if (!state.ready) boot(); else refresh();
   },
-  /** iOS-App: Zustand aus der Datei auf dem iPhone laden, mit der iCloud-Kopie abgleichen, erst dann starten. */
+  /** iOS-App: Zustand aus der Datei auf dem iPhone laden, dann starten. */
   async initNative() {
     this.mode = 'local'; this.col = null;
     this.nativeRaw = await nativeCall({ type: 'storage.get' });
-    let local = snapNormalize(this.nativeRaw) || snapNormalize(lsGet(LS_KEY)); // zweiter Weg: Stand aus älteren App-Versionen
-    await cloud.refresh();
-    let remote = null;
-    if (cloud.status?.available) {
-      remote = await cloud.pull();
-      if (snapIsEmpty(local) && !remote) { // Neues Handy: iCloud braucht manchmal ein paar Sekunden
-        const t = $('splashText'); if (t) t.textContent = 'Suche deine Sicherung in iCloud …';
-        for (let i = 0; i < 7 && !remote; i++) { await new Promise(r => setTimeout(r, 700)); remote = await cloud.pull(); }
-      }
-    }
-    let merged = local && remote ? snapMerge(local, remote) : (local || remote);
-    if (merged) applySnapshot(merged);
-    const needSave = merged && (!local || snapSig(merged) !== snapSig(local));
-    if (needSave) silenceUnlocks(); // Stand aus iCloud: schon Erreichtes nicht noch einmal feiern
+    const local = snapNormalize(this.nativeRaw) || snapNormalize(lsGet(LS_KEY)); // zweiter Weg: Stand aus älteren App-Versionen
+    if (local) applySnapshot(local);
     boot();
-    if (needSave) this.saveLocal();
-    if (cloud.status?.available && merged && (!remote || snapSig(merged) !== cloud.remoteSig)) cloud.pushSoon();
   },
   saveLocal() {
     const snap = buildSnapshot(), json = JSON.stringify(snap);
     state.meta.savedAt = snap.meta.savedAt;
     lsSet(LS_KEY, json);
-    if (NATIVE) { this.nativeRaw = json; nativeCall({ type: 'storage.set', value: json }); cloud.pushSoon(); }
+    if (NATIVE) { this.nativeRaw = json; nativeCall({ type: 'storage.set', value: json }); }
   },
   async putDoc(id, data) { if (this.mode === 'db') await this.col.doc(id).set(data); else { if (SNAP_PARTS.includes(id)) touch(id); this.saveLocal(); } },
   savePlan() { return this.putDoc('plan', { rules: state.plan }); },
@@ -1341,62 +1262,10 @@ const store = {
     if (this.mode === 'db') return this.col.doc(id).delete();
     const had = state.sessions.some(x => x.id === id) || state.weights.some(x => x.id === id);
     state.sessions = state.sessions.filter(x => x.id !== id); state.weights = state.weights.filter(x => x.id !== id);
-    if (had) state.tomb[id] = Date.now(); // Merkzettel „bewusst gelöscht“, damit der Eintrag nicht aus iCloud zurückkommt
+    if (had) state.tomb[id] = Date.now();
     this.saveLocal();
   },
 };
-/** iCloud-Abgleich (nur iOS-App). Die Kopie in iCloud ist der komplette Stand; beide Seiten werden zusammengeführt, nie blind überschrieben. */
-const cloud = {
-  status: null, remoteSig: null, lastPush: 0, lastSync: 0, timer: null, busy: false, prompted: false,
-  async refresh() { this.status = (await nativeCall({ type: 'cloud.status' })) || { available: false, signedIn: false, entitled: false }; return this.status; },
-  async pull() {
-    try { const t = await nativeCall({ type: 'cloud.pull' }); const r = t ? snapNormalize(t) : null; this.remoteSig = r ? snapSig(r) : null; return r; } catch (e) { return null; }
-  },
-  pushSoon() { if (!NATIVE || !this.status?.available) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 2500); },
-  async push() {
-    if (!NATIVE || !this.status?.available) return false;
-    const snap = buildSnapshot(true), sig = snapSig(snapNormalize(snap));
-    if (sig === this.remoteSig) { this.lastSync = Date.now(); return true; }
-    const r = await nativeCall({ type: 'cloud.push', value: JSON.stringify(snap) });
-    if (r && r.ok) { this.remoteSig = sig; this.lastPush = this.lastSync = Date.now(); return true; }
-    return false;
-  },
-  /** Holt den iCloud-Stand, führt ihn mit dem lokalen zusammen und schickt bei Bedarf den neuen Stand zurück. */
-  async sync(manual = false) {
-    if (!NATIVE || this.busy) return 'busy';
-    this.busy = true;
-    try {
-      await this.refresh(); if (!this.status.available) return 'off';
-      const remote = await this.pull(), local = snapNormalize(buildSnapshot());
-      if (!remote) { await this.push(); return 'pushed'; }
-      // Frisch eingerichtetes Gerät (z. B. neues iPhone), aber in iCloud liegt schon eine ältere Sicherung: erst fragen
-      if (!this.prompted && freshLocal(local) && remote.profile && !snapIsEmpty(remote) && !manual) { this.prompted = true; askRestore(remote); return 'asked'; }
-      const merged = snapMerge(local, remote), changed = snapSig(merged) !== snapSig(local);
-      if (changed) { applySnapshot(merged); silenceUnlocks(); store.saveLocal(); afterRemoteChange(); }
-      if (snapSig(merged) !== this.remoteSig) await this.push(); else this.lastSync = Date.now();
-      return changed ? 'changed' : 'same';
-    } finally { this.busy = false; }
-  },
-};
-const freshLocal = s => !s.sessions.length && s.profile && Date.now() - (s.profile.since || 0) < 2 * 86400000;
-function afterRemoteChange() {
-  if (!state.ready) return;
-  closeSheet?.(true); refresh(); scheduleNative(); pushWidget();
-}
-/** Neues Handy eingerichtet, in iCloud liegt eine Sicherung: dem Menschen die Wahl lassen. */
-function askRestore(remote) {
-  const sm = snapSummary(remote);
-  const el = openSheet(`<p class="eyebrow">Sicherung gefunden</p><h2>Willkommen zurück${sm.name ? ', ' + esc(sm.name) : ''}!</h2>
-    <p class="muted">In deiner iCloud liegt eine Sicherung von FastFlow mit ${sm.sessions} Fastenphasen und ${sm.weights} Gewichtseinträgen. Möchtest du alles wiederherstellen?</p>
-    <div class="row"><button type="button" class="primary" id="rsYes">Wiederherstellen</button><button type="button" class="ghost" data-close>Später entscheiden</button></div>
-    <p class="small muted">„Später“ lässt beide Stände zusammenfließen: Du behältst deine neuen Einstellungen, und der alte Verlauf kommt dazu.</p>`);
-  el.querySelector('#rsYes').addEventListener('click', () => {
-    closeSheet(); applySnapshot(remote); state.device = { notifyOn: false }; silenceUnlocks(); store.saveLocal(); afterRemoteChange();
-    toast('Sicherung wiederhergestellt');
-  });
-  el.parentElement.addEventListener('click', e => { if (e.target === el.parentElement || e.target.closest('[data-close]')) { cloud.prompted = true; setTimeout(() => cloud.sync(true), 300); } });
-}
-window.ffCloudChanged = () => { if (state.ready && state.profile !== undefined) cloud.sync(); };
 
 function savePlanSoon(quiet = false) {
   state.planSaved = true; clearTimeout(pendingPlanSave);
@@ -1623,12 +1492,6 @@ function saveSeen() {
   const cur = state.prefs.seen;
   if (cur && cur.rank === seenRewards.rank && cur.badges.length === seenRewards.badges.length && seenRewards.badges.every(b => cur.badges.includes(b))) return; // nichts Neues
   state.prefs.seen = { badges: [...seenRewards.badges], rank: seenRewards.rank }; store.savePrefs().catch(() => {});
-}
-/** Nach dem Übernehmen eines Stands aus iCloud: alles bereits Erreichte gilt als gesehen, damit keine alten Erfolge erneut gefeiert werden. */
-function silenceUnlocks() {
-  if (!state.profile) return;
-  const rw = rewards(); seenRewards = { badges: rw.badges.filter(b => b.on).map(b => b.id), rank: rw.rank };
-  state.prefs.seen = { badges: [...seenRewards.badges], rank: seenRewards.rank };
 }
 function checkUnlocks() {
   if (!state.profile) return;
@@ -2121,7 +1984,7 @@ function viewAnalyse() {
   const real = new Date();
   const seg = `<div class="row">${[['week', 'Woche'], ['month', 'Monat'], ['year', 'Jahr']].map(([k, l]) => `<button type="button" class="chip" data-period="${k}" aria-pressed="${analysePeriod === k}">${l}</button>`).join('')}</div>`;
   let body;
-  if (!state.sessions.length) body = `<div class="card"><h2>Noch keine Daten</h2><p class="muted">Sobald deine erste Fastenphase vorbei ist, erscheint sie hier. Zum Ausprobieren kannst du Beispieldaten laden.</p></div>`;
+  if (!state.sessions.length) body = `<div class="card"><h2>Noch keine Daten</h2><p class="muted">Sobald deine erste Fastenphase vorbei ist, erscheint sie hier.</p></div>`;
   else {
     const r = report(analysePeriod, state.sessions, real), rate = r.n ? Math.round(r.ok / r.n * 100) : 0, rw = rewards();
     const d = r.delta, cls = d >= 5 ? 'plus' : d <= -5 ? 'minus' : 'even';
@@ -2156,8 +2019,6 @@ function viewAnalyse() {
           <div class="times1"><label class="field">Fasten ab<span class="tf"><input type="datetime-local" id="as_${s.id}" value="${toLocalInput(st)}"></span></label><label class="field">Gegessen um<span class="tf"><input type="datetime-local" id="ae_${s.id}" value="${toLocalInput(en)}"></span></label></div>
           <div class="row"><button type="button" data-act="fix" data-id="${s.id}">Speichern</button></div></details></li>`;
       }).join('') : '<li class="muted">Noch keine Einträge.</li>'}</ul>
-      <div class="row"><button type="button" id="demoBtn">Beispieldaten laden</button><button type="button" class="danger" id="clearBtn">Verlauf löschen</button></div>
-      <div class="row" id="clearConfirm" hidden><span class="small">Alle Fastenphasen und Gewichte löschen?</span><button type="button" class="danger" id="clearYes">Ja, löschen</button><button type="button" class="ghost" id="clearNo">Abbrechen</button></div>
     </div></div>`;
 }
 
@@ -2237,7 +2098,6 @@ function pushWidget() {
 }
 /** Wird beim Start und bei jeder Rückkehr in die App aufgerufen: Wasserzähler aus dem Widget übernehmen, dann Widgets auffrischen. */
 window.ffResume = async () => {
-  if (NATIVE && state.ready) cloud.sync();
   if (!NATIVE || !state.profile || resumeBusy) return;
   resumeBusy = true;
   try {
@@ -2273,25 +2133,6 @@ function homeWidgetPreview() {
     ${up.map(w => { const a = new Date(w.s), e = new Date(w.e), sf = (a - startOfDay(a)) / 86400000, len = Math.min(1 - sf, (w.e - w.s) / 86400000); const dw0 = dayWord(a), dw = dw0 === 'heute' ? 'Heute' : dw0 === 'morgen' ? 'Morgen' : DAYS[dayIdx(a)]; return `<div class="hsplan"><span>${dw}</span><span class="trk"><i style="left:${sf * 100}%;width:${len * 100}%"></i></span><span class="sm mono">${hhmm(a)}–${hhmm(e)}</span></div>`; }).join('')}</div>`;
   return `<div class="hsrow">${cell('Gezeiten', ring)}${cell('Körper', body)}${cell('Dein Mond', moon)}${cell('Wochenbilanz', bal)}${cell('Perlen & Rang', pearls)}${cell('Wasser', water)}${cell('Fahrplan', plan)}</div>`;
 }
-const timeOf = ms => ms ? hhmm(new Date(ms)) + ' Uhr' : 'gerade eben';
-function backupCard() {
-  if (!NATIVE) {
-    return `<p class="small">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : 'Deine Daten liegen nur in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p>
-      <p class="small muted">In der iPhone-App werden deine Daten zusätzlich in iCloud gesichert. Dort bleiben sie bei App-Updates und beim Wechsel auf ein neues iPhone erhalten.</p>`;
-  }
-  const c = cloud.status || {};
-  const cloudState = c.available
-    ? { ok: true, text: `Aktiv. Dein Stand liegt in iCloud und gleicht sich mit deinen anderen Geräten ab${cloud.lastSync ? '. Zuletzt abgeglichen ' + timeOf(cloud.lastSync) : ''}.` }
-    : !c.signedIn
-      ? { ok: false, text: 'Du bist auf diesem iPhone nicht bei iCloud angemeldet. Melde dich unter Einstellungen › [dein Name] an.' }
-      : { ok: false, text: 'Dieser Abgleich ist in dieser Version der App nicht freigeschaltet. Deine Daten sind trotzdem auf dem iPhone gesichert (siehe oben).' };
-  return `<ul class="bk">
-      <li><span class="bkdot ok">✓</span><div><b>Auf diesem iPhone gespeichert</b><small>Bleibt bei jedem App-Update erhalten. Dazu legt die App automatisch ältere Sicherungskopien an.</small></div></li>
-      <li><span class="bkdot ${cloudState.ok ? 'ok' : ''}">${cloudState.ok ? '✓' : '–'}</span><div><b>iCloud-Abgleich</b><small>${cloudState.text}</small></div></li>
-    </ul>
-    <p class="small muted">Zusätzlich sichert dein iPhone die App-Daten im iCloud-Backup mit, wenn es eingeschaltet ist (Einstellungen › [dein Name] › iCloud › iCloud-Backup). Bei einem neuen iPhone kommt dann alles bei der Einrichtung zurück.</p>
-    ${c.available ? '<button type="button" id="cloudSync">Jetzt abgleichen</button>' : ''}`;
-}
 function viewProfil() {
   const rem = plannedReminders(new Date(), state.plan, leadMin(), 6), st = streak(state.sessions, new Date());
   return `<div class="top"><div><p class="eyebrow">Du & FastFlow</p><h1>Profil</h1></div>${floHead()}</div>
@@ -2320,11 +2161,7 @@ function viewProfil() {
       <p class="small muted">Joker kann man nicht einstellen, nur verdienen. Du startest mit einem. Für je ${JOKER_EVERY} geschaffte Tage in Folge kommt einer dazu, höchstens ${JOKER_MAX} gleichzeitig. Verfehlst du einen Tag, verbraucht das einen Joker und deine Serie läuft weiter. Ohne Joker beginnt die Serie neu.</p></div>
     <div class="card"><h2>Gesundheit</h2>
       <p class="small">FastFlow ist nur für Erwachsene und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten bitte vorher ärztlichen Rat einholen. Bei Schwindel, Unwohlsein oder starkem Hunger: Fasten beenden und etwas essen.</p></div>
-    <div class="card"><h2>Sicherung</h2>${backupCard()}</div>
-    <div class="card"><h2>Zurücksetzen</h2>
-      <p class="small muted">Löscht Profil, Plan, Verlauf und Gewichte auf diesem Gerät und in iCloud.</p>
-      <button type="button" class="danger" id="resetAll">Alles zurücksetzen</button>
-      <div class="row" id="resetConfirm" hidden><span class="small">Wirklich alles löschen und neu einrichten? Das lässt sich nicht rückgängig machen.</span><button type="button" class="danger" id="resetYes">Ja, alles löschen</button><button type="button" class="ghost" id="resetNo">Abbrechen</button></div></div>
+    <div class="card"><h2>Speicher</h2><p class="small muted">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : NATIVE ? 'Deine Daten liegen auf diesem iPhone und bleiben bei App-Updates erhalten.' : 'Deine Daten liegen in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p></div>
   </div>`;
 }
 
@@ -2522,43 +2359,9 @@ $('app').addEventListener('click', async e => {
     toast('Zeiten gespeichert'); renderView(false);
   }
   else if (b.dataset.act === 'delw') { await store.remove(b.dataset.id); toast('Eintrag gelöscht'); renderView(false); }
-  else if (b.id === 'demoBtn') {
-    const real = new Date(); let n = 0;
-    for (const p of fastPairs(addDays(real, -14), real, state.plan)) {
-      n++; let start = p.start, end = p.end;
-      if (n % 5 === 0) end -= 3 * 3600000; else if (n % 3 === 0) end += 75 * 60000;
-      if (n % 4 === 0) start -= 45 * 60000;
-      end = Math.min(end, real.getTime());
-      await store.putSession({ id: 's_' + dayKey(new Date(p.day)), v: 2, start, actualEnd: end, plannedStart: p.plannedStart, plannedEnd: p.plannedEnd, target: p.target, manual: true });
-    }
-    for (let k = 14; k >= 0; k--) { const d = addDays(real, -k); await store.putWeight({ id: 'w_' + toDateInput(d), date: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8).getTime(), kg: Math.round((84 - (14 - k) * 0.15 + Math.sin(k * 1.7) * 0.6) * 10) / 10 }); }
-    toast('Beispieldaten geladen'); renderView(false); celebrate(); floNext('analyse', true);
-  }
-  else if (b.id === 'clearBtn') { $('clearConfirm').hidden = false; }
-  else if (b.id === 'clearNo') { $('clearConfirm').hidden = true; }
-  else if (b.id === 'clearYes') {
-    for (const id of [...state.sessions.map(s => s.id), ...state.weights.map(w => w.id)]) { try { await store.remove(id); } catch (err) {} }
-    state.profile.since = Date.now(); try { await store.saveProfile(); } catch (err) {}
-    toast('Verlauf gelöscht'); renderView(false);
-  }
   else if (b.id === 'saveName') {
     const v = $('nameInput').value.trim().slice(0, 30); if (!v) { toast('Bitte einen Namen eingeben'); return; }
     state.profile.name = v; await store.saveProfile(); toast('Name gespeichert'); floSay(`Freut mich, ${v}! Hab's sofort in mein Notizbuch geschrieben.`, { happy: true });
-  }
-  else if (b.id === 'cloudSync') {
-    b.disabled = true; const r = await cloud.sync(true); b.disabled = false;
-    toast(r === 'changed' ? 'Neuer Stand aus iCloud übernommen' : r === 'off' ? 'iCloud ist gerade nicht erreichbar' : 'Alles ist auf dem neuesten Stand'); renderView(false);
-  }
-  else if (b.id === 'resetAll') { $('resetConfirm').hidden = false; }
-  else if (b.id === 'resetNo') { $('resetConfirm').hidden = true; }
-  else if (b.id === 'resetYes') {
-    const stamp = Date.now();
-    Object.assign(state, { profile: null, planSaved: false, sessions: [], weights: [], plan: presetRules('p16'), tomb: {}, extra: {}, device: { notifyOn: false } });
-    setDays(null); setPrefs(null); seenRewards = null;
-    state.meta = { t: { plan: 0, profile: 0, days: 0, prefs: 0 }, resetAt: stamp, savedAt: stamp }; // „Alles zurückgesetzt“ gilt auch für iCloud und andere Geräte
-    notify.on = false; lsSet('ff-notify-on', '0'); scheduleNative(); store.saveLocal();
-    nativeCall({ type: 'storage.wipeBackups' }); if (NATIVE && cloud.status?.available) cloud.push();
-    location.hash = '#heute'; showOnboarding();
   }
 });
 

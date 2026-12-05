@@ -49,42 +49,20 @@ Dann fehlt der gemeinsame Speicher (App Group):
 2. Dasselbe beim Target `FastFlowWidgetExtension`.
 3. App vom iPhone löschen, neu starten (▶), App öffnen.
 
-## Deine Daten: Sicherung, iCloud und App-Updates
+## Deine Daten und App-Updates
 
-Alles, was du in FastFlow einträgst (Profil, Plan, Fastenphasen, Gewicht, Einstellungen), liegt auf drei Ebenen geschützt:
+Alles, was du in FastFlow einträgst (Profil, Plan, Fastenphasen, Gewicht, Einstellungen), liegt in einer Datei auf dem iPhone, außerhalb der App.
 
-| Ebene | Was sie tut | Braucht |
-|---|---|---|
-| **1. Datei auf dem iPhone** | Der Stand liegt in einer Datei außerhalb der App. **Bei App-Updates bleibt sie unverändert.** Vor jedem Überschreiben bewahrt die App den letzten guten Stand als Kopie auf (höchstens stündlich eine, dazu eine ältere pro Tag). Ist die Hauptdatei beschädigt, nimmt die App die Kopie. | nichts |
-| **2. iCloud-Backup des iPhones** | Die Datei gehört zum automatischen iPhone-Backup. Auf einem **neuen iPhone** kommt alles bei der Einrichtung mit zurück. | In den iPhone-Einstellungen: *[dein Name] › iCloud › iCloud-Backup* **an** |
-| **3. iCloud-Abgleich** | Eine zweite, komprimierte Kopie in iCloud. Sie gleicht sich mit allen Geräten derselben Apple-ID ab und stellt auf einem neuen iPhone den Stand nach dem ersten Start wieder her, **auch ohne Geräte-Backup**. | **Bezahltes Apple-Entwicklerkonto** (siehe unten) |
+- **Bei App-Updates bleibt sie unverändert erhalten.** Ein Update tauscht nur die Oberfläche aus.
+- Die Datei wird atomar geschrieben (erst temporär, dann ersetzt) und nur, wenn der Inhalt gültig ist. Ein kaputter Stand ersetzt nie einen guten.
+- Das Datenformat hat eine Versionsnummer (aktuell 3). Ältere Dateien liest die App weiter, Zusatzfelder einer neueren Version bleiben erhalten.
+- Es gibt keinen Knopf zum Zurücksetzen. Wer von vorn beginnen will, löscht die App vom iPhone.
 
-Ebene 1 und 2 funktionieren mit jeder Apple-ID, auch der kostenlosen. Ebene 3 ist zusätzlich.
+**Zwei Regeln, damit nichts verloren geht:**
+- **Bundle-ID nie ändern**, sobald jemand die App benutzt: `APP_BUNDLE_ID` (Build Settings). Für iOS wäre es sonst eine andere App.
+- **Neue Version einfach über die alte installieren** (in Xcode ▶, später TestFlight oder App Store). Die App **nicht vorher löschen**: Mit dem Löschen verschwindet die Datei.
 
-### iCloud-Abgleich einschalten (nur mit bezahltem Entwicklerkonto, 99 € im Jahr)
-
-Apple erlaubt die iCloud-Berechtigung nur mit bezahltem Konto. Mit der kostenlosen Apple-ID würde das Projekt sonst gar nicht bauen. Darum ist sie standardmäßig **aus**.
-
-1. In Xcode das Projekt **FastFlow** anklicken, Target **FastFlow**, Reiter **Build Settings**.
-2. Im Suchfeld `CODE_SIGN_ENTITLEMENTS` eingeben.
-3. Den Wert von `Config/FastFlow.entitlements` auf `Config/FastFlow-iCloud.entitlements` ändern.
-4. Team wählen (bezahltes Konto), bauen. Xcode legt die iCloud-Berechtigung beim Signieren selbst an.
-5. In der App unter **Profil › Sicherung** steht dann „iCloud-Abgleich: Aktiv“.
-
-### So geht kein Stand beim Aktualisieren verloren
-
-- **Bundle-ID nie ändern**, sobald Nutzer die App haben: `APP_BUNDLE_ID` (Build Settings). Eine andere ID ist für iOS eine andere App, die Daten wären dann weg.
-- **Neue Version einfach über die alte installieren** (in Xcode ▶, später über TestFlight oder den App Store). Die App **nicht vorher löschen**: Beim Löschen verschwindet die lokale Datei (Ebene 1). Ebene 2 und 3 holen den Stand dann zurück.
-- Das Datenformat hat eine Versionsnummer (aktuell 3). Ältere Dateien liest die App weiter und wandelt sie beim Speichern um. Von einer **neueren** App-Version geschriebene Zusatzfelder bleiben erhalten und werden nicht gelöscht.
-- Die Web-Oberfläche liegt in der App (`FastFlow/Web/webapp.html`), die Daten außerhalb. Ein Update tauscht nur die Oberfläche aus.
-
-### Wie der Abgleich arbeitet
-
-- Es wird **zusammengeführt**, nie blind überschrieben: Phasen und Gewichte beider Geräte bleiben, bei Einstellungen gewinnt die neuere Änderung. Bewusst Gelöschtes kommt nicht zurück.
-- **„Alles zurücksetzen“** (Profil) gilt auch für iCloud und die anderen Geräte.
-- **Neues iPhone ohne Geräte-Backup:** App öffnen und kurz warten. Die App sucht in iCloud und stellt Profil, Plan und Verlauf automatisch wieder her, ohne dass du die Einrichtung durchlaufen musst. Hast du auf dem neuen iPhone schon eingerichtet, bevor die Sicherung ankam, fragt die App vor dem Wiederherstellen nach.
-- **Mitteilungen** sind gerätespezifisch und müssen auf dem neuen iPhone einmal wieder eingeschaltet werden.
-- Größe: Selbst nach Jahren bleibt der Stand weit unter dem iCloud-Limit (1 MB).
+Es gibt keine eigene Sicherung oder iCloud-Funktion in der App. Wie jede App kann sie vom automatischen iCloud-Backup des iPhones erfasst werden, wenn du es in den iPhone-Einstellungen eingeschaltet hast. Darauf hat die App keinen Einfluss.
 
 ## Widgets auf den Homescreen legen
 
@@ -118,12 +96,12 @@ Sperrbildschirm: Sperrbildschirm gedrückt halten → **Anpassen** → Sperrbild
 |---|---|
 | `FastFlow/FastFlowApp.swift` | App-Start |
 | `FastFlow/WebAppView.swift` | Zeigt die mitgelieferte Oberfläche (offline) |
-| `FastFlow/NativeBridge.swift` | Mitteilungen, Haptik, Datei-Speicher mit Sicherungskopien, iCloud-Abgleich, Datenübergabe an die Widgets |
+| `FastFlow/NativeBridge.swift` | Mitteilungen, Haptik, Datei-Speicher, Datenübergabe an die Widgets |
 | `FastFlow/Web/webapp.html` | Die komplette App-Oberfläche |
 | `FastFlowWidget/WidgetData.swift` | Daten lesen, Zustand je Zeitpunkt, Timeline |
 | `FastFlowWidget/TideTheme.swift` | Aussehen: Nachtmeer, Mond, Ring, Perle |
 | `FastFlowWidget/FastFlowWidgets.swift` | Die sieben Widgets und der Wasser-Knopf |
-| `Config/` | Berechtigungen (App Group; `FastFlow-iCloud.entitlements` zusätzlich mit iCloud-Abgleich) und Info.plist der Widget-Erweiterung |
+| `Config/` | Berechtigungen (App Group) und Info.plist der Widget-Erweiterung |
 
 Neue Dateien in `FastFlow` oder `FastFlowWidget` übernimmt Xcode automatisch.
 

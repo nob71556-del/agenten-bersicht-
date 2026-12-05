@@ -23,7 +23,7 @@ const BAD = /leider|\bnur\b|verfehl|versag|schlecht|fehler|zu wenig|verpasst|ach
   };
   for (const [name, fn] of Object.entries(states)) { await fn(); for (const t of times) { await setNow(t); await collect(name + ' ' + t); } }
   // feste Texte im Quellcode (alle Sätze in floSay-Aufrufen und Rückmeldungen)
-  const src = ['partA.js', 'partB.js', 'partCD.js', 'partE.js', 'engine_part.js'].map(f => fs.readFileSync(f, 'utf8')).join('\n');
+  const src = fs.readFileSync(process.argv[2], 'utf8');
   const lits = []; for (const m of src.matchAll(/(?:floSay\(|text:|short:|tip:)\s*`([^`]*)`/g)) lits.push(m[1]);
   for (const m of src.matchAll(/floSay\(\s*'([^']*)'/g)) lits.push(m[1]);
   for (const t of lits) if (BAD.test(t)) { bad++; console.log('✗ [Quelltext] ' + t); }
