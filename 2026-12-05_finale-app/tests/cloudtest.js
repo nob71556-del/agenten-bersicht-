@@ -143,7 +143,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const n = await info(N);
   T('Ohne iCloud: App läuft, Daten lokal gesichert', n.name === 'Lokal' && n.sessions === 3 && JSON.parse(devices[devices.length - 1].storage).sessions.length === 3 && n.cloudOn === false, JSON.stringify(n));
   const card = await N.page.evaluate(() => { location.hash = '#profil'; return null; }); await sleep(700);
-  T('Profil zeigt Sicherungs-Karte', await N.page.evaluate(() => document.body.innerText.includes('Auf diesem iPhone gespeichert') && document.body.innerText.includes('iCloud-Abgleich')));
+  T('Profil zeigt keinen iCloud-Text mehr', await N.page.evaluate(() => !/icloud/i.test(document.body.innerText)));
   console.log(fails ? 'FEHLER: ' + fails : 'ALLES BESTANDEN');
   await b.close(); process.exit(fails ? 1 : 0);
 } catch (e) { console.log('FAIL', String(e.stack || e.message).split('\n').slice(0, 8).join('\n')); process.exit(1); } })();

@@ -1315,7 +1315,7 @@ const store = {
     if (cloud.status?.available) {
       remote = await cloud.pull();
       if (snapIsEmpty(local) && !remote) { // Neues Handy: iCloud braucht manchmal ein paar Sekunden
-        const t = $('splashText'); if (t) t.textContent = 'Suche deinen Stand in iCloud …';
+        const t = $('splashText'); if (t) t.textContent = 'Suche deinen gespeicherten Stand …';
         for (let i = 0; i < 7 && !remote; i++) { await new Promise(r => setTimeout(r, 700)); remote = await cloud.pull(); }
       }
     }
@@ -2266,7 +2266,6 @@ function viewProfil() {
     <div class="card"><h2>Gesundheit</h2>
       <p class="small">FastFlow ist nur für Erwachsene und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten bitte vorher ärztlichen Rat einholen. Bei Schwindel, Unwohlsein oder starkem Hunger: Fasten beenden und etwas essen.</p></div>
     ${subCard()}
-    <div class="card"><h2>Sicherung</h2>${backupCard()}</div>
     ${resetCard()}
   </div>`;
 }
@@ -2420,7 +2419,7 @@ function afterRemoteChange() {
 function askRestore(remote) {
   const sm = snapSummary(remote);
   const el = openSheet(`<p class="eyebrow">Sicherung gefunden</p><h2>Willkommen zurück${sm.name ? ', ' + esc(sm.name) : ''}!</h2>
-    <p class="muted">In deiner iCloud liegt eine Sicherung von FastFlow mit ${sm.sessions} Fastenphasen und ${sm.weights} Gewichtseinträgen. Möchtest du alles wiederherstellen?</p>
+    <p class="muted">Ich habe einen gespeicherten Stand von dir gefunden, mit ${sm.sessions} Fastenphasen und ${sm.weights} Gewichtseinträgen. Möchtest du alles wiederherstellen?</p>
     <div class="row"><button type="button" class="primary" id="rsYes">Wiederherstellen</button><button type="button" class="ghost" data-close>Später entscheiden</button></div>
     <p class="small muted">„Später“ lässt beide Stände zusammenfließen: Du behältst deine neuen Einstellungen, und der alte Verlauf kommt dazu.</p>`);
   el.querySelector('#rsYes').addEventListener('click', () => {
@@ -2511,32 +2510,16 @@ $('pwPanel').addEventListener('click', async e => {
   }
 });
 const timeOf = ms => ms ? hhmm(new Date(ms)) + ' Uhr' : 'gerade eben';
-function backupCard() {
-  if (!NATIVE) {
-    return `<p class="small">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : 'Deine Daten liegen nur in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p>
-      <p class="small muted">In der iPhone-App werden deine Daten zusätzlich in iCloud abgelegt. Dort bleiben sie bei App-Updates und beim Wechsel auf ein neues iPhone erhalten.</p>`;
-  }
-  const c = cloud.status || {};
-  const cloudState = c.available
-    ? { ok: true, text: `Aktiv. Dein Stand liegt in iCloud${cloud.lastSync ? '. Zuletzt abgeglichen ' + timeOf(cloud.lastSync) : ''}.` }
-    : { ok: false, text: 'Der iCloud-Abgleich ist gerade nicht verfügbar. Prüfe unter Einstellungen › [dein Name] › iCloud, ob iCloud eingeschaltet ist. Deine Daten bleiben in jedem Fall auf diesem iPhone gespeichert.' };
-  return `<ul class="bk">
-      <li><span class="bkdot ok">✓</span><div><b>Auf diesem iPhone gespeichert</b><small>Bleibt bei jedem App-Update erhalten.</small></div></li>
-      <li><span class="bkdot ${cloudState.ok ? 'ok' : ''}">${cloudState.ok ? '✓' : '–'}</span><div><b>iCloud-Abgleich</b><small>${cloudState.text}</small></div></li>
-    </ul>
-    <p class="small muted">Mit deiner Apple-ID kommt dein Stand auch auf ein neues iPhone. Auch nach dem Löschen und neu Installieren der App ist er wieder da.</p>
-    ${c.available ? '<button type="button" id="cloudSync">Jetzt abgleichen</button>' : ''}`;
-}
 /** Zurücksetzen: Es braucht zwei bewusste Bestätigungen, damit es nie aus Versehen passiert. */
 function resetFlow() {
   const el = openSheet(`<p class="eyebrow">Schritt 1 von 2</p><h2>Wirklich alles zurücksetzen?</h2>
     <p class="muted">Das wird gelöscht:</p>
     <ul class="pwlist" style="gap:6px"><li>Dein Name und dein Plan</li><li>Alle Fastenphasen und deine ganze Historie</li><li>Alle Gewichtseinträge</li><li>Perlen, Rang, Serie und Abzeichen</li></ul>
-    ${NATIVE ? '<p class="small muted">Das gilt auch für deine Kopie in iCloud und für deine anderen Geräte. Dein Abo bleibt bestehen. Du findest es unter „Abo verwalten“.</p>' : ''}
+    ${NATIVE ? '<p class="small muted">Dein Abo bleibt bestehen. Du findest es unter „Abo verwalten“.</p>' : ''}
     <div class="row"><button type="button" class="primary" data-close>Abbrechen</button><button type="button" class="danger" id="rsNext">Weiter</button></div>`);
   el.querySelector('#rsNext').addEventListener('click', () => {
     const el2 = openSheet(`<p class="eyebrow">Schritt 2 von 2</p><h2>Letzte Warnung</h2>
-      <p>Danach ist deine <b>ganze Historie weg</b>. Sie kann <b>nicht wiederhergestellt werden</b>, auch nicht aus iCloud oder aus einer Sicherung.</p>
+      <p>Danach ist deine <b>ganze Historie weg</b>. Sie kann <b>nicht wiederhergestellt werden</b>.</p>
       <p class="muted">Willst du ganz von vorn beginnen?</p>
       <div class="row"><button type="button" class="primary" data-close>Nein, behalten</button><button type="button" class="danger" id="rsYes2">Ja, endgültig löschen</button></div>`);
     el2.querySelector('#rsYes2').addEventListener('click', doReset);
@@ -2660,7 +2643,7 @@ $('app').addEventListener('click', async e => {
   else if (b.id === 'resetStart') resetFlow();
   else if (b.id === 'cloudSync') {
     b.disabled = true; const r = await cloud.sync(true); b.disabled = false;
-    toast(r === 'changed' ? 'Neuer Stand aus iCloud übernommen' : r === 'off' ? 'iCloud ist gerade nicht erreichbar' : 'Alles ist auf dem neuesten Stand'); renderView(false);
+    toast(r === 'changed' ? 'Neuer Stand übernommen' : r === 'off' ? 'Abgleich gerade nicht möglich' : 'Alles ist auf dem neuesten Stand'); renderView(false);
   }
   else if (b.dataset.act === 'delw') { await store.remove(b.dataset.id); toast('Eintrag gelöscht'); renderView(false); }
   else if (b.id === 'saveName') {
