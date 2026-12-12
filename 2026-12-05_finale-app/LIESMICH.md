@@ -6,7 +6,7 @@ Außerdem 12.12.2026: Schriften sind jetzt in der App eingebettet. Vorher lud di
 
 Änderungen gegenüber dem Stand vom 29.11.2026:
 - Die Daten liegen in einer Datei auf dem iPhone und bleiben bei App-Updates erhalten. Neu (12.12.): iCloud-Abgleich für iPhone, iPad und neues Handy (braucht das bezahlte Entwicklerkonto, siehe `ios/README.md`).
-- Kein „Alles zurücksetzen“, kein „Verlauf löschen“, keine Beispieldaten. Einen Knopf zum Von-vorn-Beginnen gibt es nicht.
+- Kein „Verlauf löschen“ und keine Beispieldaten. Zurücksetzen gibt es wieder (Profil › „Alles zurücksetzen“), aber nur mit zwei Bestätigungen und Hinweis, dass der Verlauf danach unwiederbringlich weg ist.
 
 | Was | Wo |
 |---|---|

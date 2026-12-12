@@ -1,4 +1,4 @@
-// Prüft: Daten bleiben bei App-Updates erhalten, alte Dateiformate werden gelesen, es gibt kein Zurücksetzen, keine Beispieldaten, kein Backup/iCloud.
+// Prüft: Daten bleiben bei App-Updates erhalten, alte Dateiformate werden gelesen, keine Beispieldaten, kein Verlauf-löschen-Knopf.
 // Aufruf: node speichertest.js <pfad zu ios/FastFlow/Web/webapp.html>
 const { chromium } = require('playwright');
 let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : '  ' + x)); };
@@ -31,13 +31,13 @@ let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? '
   const dismiss = async () => { for (let i = 0; i < 6; i++) { const u = await d.p.$('.unlock button'); if (!u) break; await u.click(); await d.p.waitForTimeout(450); } };
   for (const t of ['heute', 'plan', 'analyse', 'gewicht', 'profil']) { await dismiss(); await d.p.click(`a[data-tab="${t}"]`); await d.p.waitForTimeout(500); }
   const bad = await d.p.evaluate(() => {
-    const txt = document.body.innerText.toLowerCase(), ids = ['resetAll', 'resetYes', 'resetNo', 'clearBtn', 'clearYes', 'demoBtn'].filter(i => document.getElementById(i));
-    return { ids, words: ['zurücksetzen', 'beispieldaten', 'verlauf löschen', 'testmodus'].filter(w => txt.includes(w)) };
+    const txt = document.body.innerText.toLowerCase(), ids = ['clearBtn', 'clearYes', 'demoBtn'].filter(i => document.getElementById(i));
+    return { ids, words: ['beispieldaten', 'verlauf löschen', 'testmodus'].filter(w => txt.includes(w)) };
   });
-  T('Profil und Analyse: keine Knöpfe zum Zurücksetzen/Löschen/Beispieldaten', bad.ids.length === 0, bad.ids.join());
+  T('Profil und Analyse: keine Knöpfe zum Löschen des Verlaufs oder für Beispieldaten', bad.ids.length === 0, bad.ids.join());
   T('Keine Texte zu Zurücksetzen, Löschen oder Beispieldaten sichtbar', bad.words.length === 0, bad.words.join());
   const src = await d.p.evaluate(() => [...document.scripts].map(s => s.textContent).join('\n'));
-  T('Im Programmcode gibt es keine Reset- oder Demo-Funktion', !/resetAll|resetYes|demoBtn|clearYes/.test(src));
+  T('Im Programmcode gibt es keine Demo- oder Verlauf-löschen-Funktion', !/demoBtn|clearYes|clearBtn/.test(src));
   T('Gewichtseintrag löschen bleibt möglich (kein Zurücksetzen)', await d.p.evaluate(() => { location.hash = '#gewicht'; return true; }) && await (async () => { await d.p.waitForTimeout(500); return !!(await d.p.$('[data-act="delw"]')); })());
   // 4. Alte Dateiversion (vor Version 3) wird gelesen
   await d.ctx.close();

@@ -56,7 +56,7 @@ Alles, was du in FastFlow einträgst (Profil, Plan, Fastenphasen, Gewicht, Einst
 - **Bei App-Updates bleibt sie unverändert erhalten.** Ein Update tauscht nur die Oberfläche aus.
 - Die Datei wird atomar geschrieben (erst temporär, dann ersetzt) und nur, wenn der Inhalt gültig ist. Ein kaputter Stand ersetzt nie einen guten.
 - Das Datenformat hat eine Versionsnummer (aktuell 3). Ältere Dateien liest die App weiter, Zusatzfelder einer neueren Version bleiben erhalten.
-- Es gibt keinen Knopf zum Zurücksetzen.
+- **Zurücksetzen:** Im Profil gibt es „Alles zurücksetzen“. Es braucht zwei Bestätigungen (Schritt 1 von 2 mit Liste, Schritt 2 von 2 als „Letzte Warnung“: Historie ist weg und nicht wiederherstellbar). Das Abbrechen ist die Hauptaktion. Das Zurücksetzen löscht den Stand auf dem Gerät, in iCloud und auf den anderen Geräten. Das Abo bleibt bestehen.
 
 **Zwei Regeln, damit nichts verloren geht:**
 - **Bundle-ID nie ändern**, sobald jemand die App benutzt: `APP_BUNDLE_ID` (Build Settings). Für iOS wäre es sonst eine andere App.
@@ -75,7 +75,7 @@ neu Installieren holt die App den Stand beim Start aus iCloud. Das Profil zeigt 
   `CODE_SIGN_ENTITLEMENTS` vorübergehend auf `Config/FastFlow-OhneICloud.entitlements`. Zurücksetzen auf `Config/FastFlow.entitlements`, bevor du für den App Store baust.
 - Ist iCloud aus oder der Nutzer nicht angemeldet, arbeitet die App mit der lokalen Datei weiter (Profil zeigt den Hinweis).
 - Der iCloud-Speicher fasst höchstens 1 MB. Die App komprimiert und lehnt ab 800 KB ab. Fünf Jahre täglicher Einträge ergeben nach Messung mit Testdaten rund 55 KB (gzip, LZFSE ist ähnlich) [wahrscheinlich].
-- Der Zustand liegt in der iCloud des Nutzers. Löscht er die App, bleibt der iCloud-Stand und kommt bei der Neuinstallation zurück. Einen „von vorn beginnen“-Knopf gibt es weiter nicht.
+- Der Zustand liegt in der iCloud des Nutzers. Löscht er die App, bleibt der iCloud-Stand und kommt bei der Neuinstallation zurück. Wer von vorn beginnen will, nutzt „Alles zurücksetzen“ im Profil. Löscht er nur die App, bleibt der iCloud-Stand.
 - iPad: Die App ist für das iPhone gebaut (`TARGETED_DEVICE_FAMILY = 1`). Auf dem iPad läuft sie als iPhone-App im kleinen Fenster. Eine eigene iPad-Oberfläche gibt es noch nicht.
 - Der Abgleich wurde mit nachgebildeter iCloud getestet (`tests/cloudtest.js`), nie mit echten Geräten.
 

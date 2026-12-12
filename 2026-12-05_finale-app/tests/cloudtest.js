@@ -118,7 +118,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   let c = await info(C);
   T('Wiederherstellen übernimmt die Sicherung', c.name === 'Noel' && c.sessions === 8, JSON.stringify(c));
 
-  // ---- 8. Ohne iCloud (nicht angemeldet oder ausgeschaltet): alles lokal, kein Fehler
+  // ---- 8. Zurücksetzen (zwei Bestätigungen) gilt auch für das andere Gerät
+  cloud.value = JSON.stringify(JSON.parse(storageAfinal), (k, v) => (k === 'device' ? undefined : v));
+  const R1 = await openDevice('R1'); await ready(R1);
+  const R2 = await openDevice('R2'); await ready(R2);
+  await R1.page.click('a[data-tab="profil"]'); await sleep(700);
+  for (let i = 0; i < 6; i++) { const u = await R1.page.$('.unlock button'); if (!u) break; await u.click(); await sleep(450); } await R1.page.evaluate(() => document.getElementById('resetStart').scrollIntoView({ block: 'center' })); await sleep(400); await R1.page.click('#resetStart'); await sleep(300); await R1.page.click('#rsNext'); await sleep(300); await R1.page.click('#rsYes2'); await sleep(3600);
+  const after = JSON.parse(cloud.value);
+  T('Zurücksetzen: iCloud-Stand ist leer, aber mit Reset-Marke', after.meta.resetAt > 0 && after.sessions.length === 0 && !after.profile, JSON.stringify(after.meta));
+  await R2.page.evaluate(() => window.ffCloudChanged()); await sleep(1800);
+  let r2 = await info(R2);
+  T('Zurücksetzen erreicht das andere Gerät (Einrichtung startet)', r2.onb && !r2.name && r2.sessions === 0, JSON.stringify(r2));
+  await onboard(R1, 'Frisch', '08:00'); await sleep(3600);
+  await R2.page.evaluate(() => window.ffCloudChanged()); await sleep(1800);
+  await converge(R1, R2); r2 = await info(R2); const r1 = await info(R1);
+  T('Danach neu eingerichtet: nur Neues, nichts Altes kommt zurück', r1.name === 'Frisch' && r1.sessions === 0 && r1.sig === r2.sig, JSON.stringify([r1.name, r1.sessions, r2.name]));
+  // Neuinstallation nach dem Zurücksetzen: der leere Stand kommt aus iCloud, nicht der alte Verlauf
+  const R3 = await openDevice('R3'); await ready(R3); const r3 = await info(R3);
+  T('Neuinstallation nach Zurücksetzen: alter Verlauf kommt nicht zurück', r3.sessions === 0 && r3.name !== 'Noel', JSON.stringify([r3.name, r3.sessions]));
+
+  // ---- 9. Ohne iCloud (nicht angemeldet oder ausgeschaltet): alles lokal, kein Fehler
   cloud.value = null; const N = await openDevice('Nur-lokal', { cloudOff: true }); await ready(N);
   await onboard(N, 'Lokal', '09:00'); await addData(N, 3, 2); await sleep(500);
   const n = await info(N);
