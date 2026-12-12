@@ -9,12 +9,12 @@
 `Ernährung,Fastenzeit,16:8,14:10,18:6,Timer,Essensfenster,Gewicht,Fastenplan,Widget,Wasser,Routine`
 
 **Werbetext (max. 170 Zeichen):**
-Jeder Mensch ist einzigartig, dein Fastenplan darf es auch sein: feste Rhythmen wie 16:8 oder für jeden Tag eigene Zeiten. Passt sich deinem Alltag an.
+Jeder Mensch ist einzigartig, dein Fastenplan darf es auch sein: ob Frühschicht, Homeoffice oder Familienalltag. Feste Rhythmen oder jeder Tag anders.
 
 **Beschreibung:**
 Jeder Mensch ist einzigartig. Dein Fastenplan darf es auch sein.
 
-FastenWelle ist ein Intervallfasten-Begleiter, der sich nach deinem Alltag richtet und nicht umgekehrt. Du nutzt feste Rhythmen wie 16:8, wenn sie zu dir passen, und änderst einzelne Tage, wenn das Leben dazwischenkommt. Bei uns heißt Fasten Ebbe und Essen Flut. Flo, ein neugieriger Seeotter, ist an deiner Seite.
+FastenWelle ist ein Intervallfasten-Begleiter, der sich nach deinem Alltag richtet und nicht umgekehrt. Ob Frühschicht, Homeoffice, Studium oder Familienalltag: Du gestaltest den Plan für deine Lebenssituation. Du nutzt feste Rhythmen wie 16:8, wenn sie zu dir passen, und änderst einzelne Tage, wenn das Leben dazwischenkommt. Bei uns heißt Fasten Ebbe und Essen Flut. Flo, ein neugieriger Seeotter, ist an deiner Seite.
 
 DEIN PLAN, FEST ODER FLEXIBEL
 • Feste Muster wie 16:8, 14:10 oder 18:6 mit der Uhrzeit, die zu dir passt
@@ -59,4 +59,4 @@ Die App hat kein Konto und keinen Login. Alle Funktionen stehen nach Start des A
 - Beschreibung (Deutsch): Alle Funktionen von FastenWelle, ein Jahr lang
 - Screenshot für die Prüfung: Bild der Bezahlschranke (`tests/paywall-neu.png` ist nur eine Vorschau, mach für Apple einen echten Screenshot vom iPhone oder Simulator)
 
-**Screenshots:** Nur iPhone (die App ist nur für iPhone gebaut). Nimm sie im Simulator „iPhone 16 Pro Max“ (6,9 Zoll) auf: Heute, Plan, Analyse, Gewicht, Körperphasen (fertige Bilder: FastenWelle-Store-Bilder.zip).
+**Screenshots:** Nur iPhone (die App ist nur für iPhone gebaut). Nimm sie im Simulator „iPhone 16 Pro Max“ (6,9 Zoll) auf: Heute, Plan, Analyse, Gewicht, Körperphasen (fertige Bilder: FastenWelle-Store-Bilder-2.zip, 1206 × 2622 px).
