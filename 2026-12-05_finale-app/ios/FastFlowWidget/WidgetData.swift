@@ -17,7 +17,7 @@ enum SharedStore {
 
     /// "group." + Bundle-ID der App. Die Widget-Erweiterung heißt "<App-ID>.Widget".
     static var groupID: String {
-        var id = Bundle.main.bundleIdentifier ?? "de.fastflow.gezeiten"
+        var id = Bundle.main.bundleIdentifier ?? "de.liebhabereidesign.fastflow"
         if id.hasSuffix(".Widget") { id.removeLast(".Widget".count) }
         return "group." + id
     }

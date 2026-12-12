@@ -220,7 +220,7 @@ enum AppStorageFile {
 /// aus dem die Widget-Erweiterung liest. Ohne eingerichtete App Group passiert nichts Schlimmes:
 /// die Widgets zeigen dann nur „FastFlow öffnen“.
 enum WidgetShare {
-    static var groupID: String { "group." + (Bundle.main.bundleIdentifier ?? "de.fastflow.gezeiten") }
+    static var groupID: String { "group." + (Bundle.main.bundleIdentifier ?? "de.liebhabereidesign.fastflow") }
     static var defaults: UserDefaults? { UserDefaults(suiteName: groupID) }
 
     static func dayKey(_ date: Date = Date()) -> String {
@@ -292,7 +292,7 @@ enum CloudSnapshot {
 /// aus dem die Widget-Erweiterung liest. Ohne eingerichtete App Group passiert nichts Schlimmes:
 /// die Widgets zeigen dann nur „FastFlow öffnen“.
 enum WidgetShare {
-    static var groupID: String { "group." + (Bundle.main.bundleIdentifier ?? "de.fastflow.gezeiten") }
+    static var groupID: String { "group." + (Bundle.main.bundleIdentifier ?? "de.liebhabereidesign.fastflow") }
     static var defaults: UserDefaults? { UserDefaults(suiteName: groupID) }
 
     static func dayKey(_ date: Date = Date()) -> String {
