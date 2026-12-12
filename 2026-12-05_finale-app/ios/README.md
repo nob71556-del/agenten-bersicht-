@@ -110,6 +110,7 @@ auch wenn das Abo ausläuft. Nach dem Ablauf kommt die Schranke zurück, bis man
   Dauer 1 Jahr, Preis 9,99 €, Einführungsangebot „Gratis“ für 1 Woche.
 - Datenschutzerklärung online stellen und ihren Link in `webapp.html` bei `SUB_PRIVACY_URL` eintragen (in
   `Web/webapp.html` und in der Datei darüber). Apple verlangt den Link in der App und im Store-Eintrag.
+- Datenschutzangaben in App Store Connect: „Datenerfassung“ = keine Daten erfasst. Die Dateien `PrivacyInfo.xcprivacy` (App und Widget) sind schon dabei und melden den App-Group-Speicher (Grund 1C8F.1).
 - Der Preis in der App kommt von Apple und passt sich an, was du in App Store Connect einstellst.
 
 ## Aufbau
