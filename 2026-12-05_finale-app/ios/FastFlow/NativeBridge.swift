@@ -218,7 +218,7 @@ enum AppStorageFile {
 
 /// Legt die von der App berechneten Daten in den gemeinsamen Speicher (App Group),
 /// aus dem die Widget-Erweiterung liest. Ohne eingerichtete App Group passiert nichts Schlimmes:
-/// die Widgets zeigen dann nur „FastFlow öffnen“.
+/// die Widgets zeigen dann nur „FastenWelle öffnen“.
 enum WidgetShare {
     static var groupID: String { "group." + (Bundle.main.bundleIdentifier ?? "de.liebhabereidesign.fastflow") }
     static var defaults: UserDefaults? { UserDefaults(suiteName: groupID) }

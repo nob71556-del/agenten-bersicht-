@@ -210,7 +210,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 6) {
             MoonView(phase: 0.35).frame(width: 34, height: 34)
-            Text("FastFlow öffnen")
+            Text("FastenWelle öffnen")
                 .font(Tide.rounded(13, .bold))
                 .foregroundStyle(Tide.ink)
             Text("Dann erscheinen hier deine Gezeiten.")

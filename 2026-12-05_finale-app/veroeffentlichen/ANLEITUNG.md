@@ -1,4 +1,4 @@
-# FastFlow veröffentlichen, Schritt für Schritt
+# FastenWelle veröffentlichen, Schritt für Schritt
 
 Mach die Schritte in dieser Reihenfolge. Hake ab, was fertig ist. Alle Preise und Fristen von Apple habe ich nicht neu geprüft, sie können sich ändern.
 
@@ -11,22 +11,22 @@ Ersetze sie überall (Suchen und Ersetzen im Editor). Oder schick mir die Angabe
 Wichtig: Diese Adresse ist **öffentlich** (Impressum und App-Store-Seite). Nimm eine Adresse, die du öffentlich zeigen willst.
 
 ## Schritt 2: Die Seiten ins Internet stellen
-**Weg A, empfohlen: auf deine eigene Domain.** Lege auf liebhaberei-design.de einen Ordner `fastflow` an und lade die vier Dateien hinein. Lade sie **nicht** in den Hauptordner, dort liegt schon deine `datenschutz.html`, die du sonst überschreibst. Danach müssen diese Adressen funktionieren:
-- https://www.liebhaberei-design.de/fastflow/datenschutz.html (diese Adresse ist schon in der App eingetragen)
-- https://www.liebhaberei-design.de/fastflow/support.html
-- https://www.liebhaberei-design.de/fastflow/index.html
+**Weg A, empfohlen: auf deine eigene Domain.** Lege auf liebhaberei-design.de einen Ordner `fastenwelle` an und lade die vier Dateien hinein. Lade sie **nicht** in den Hauptordner, dort liegt schon deine `datenschutz.html`, die du sonst überschreibst. Danach müssen diese Adressen funktionieren:
+- https://www.liebhaberei-design.de/fastenwelle/datenschutz.html (diese Adresse ist schon in der App eingetragen)
+- https://www.liebhaberei-design.de/fastenwelle/support.html
+- https://www.liebhaberei-design.de/fastenwelle/index.html
 
 **Weg B: kostenlos über GitHub Pages** (dann musst du die Adresse in der App ändern, Schritt 3):
-1. Auf github.com ein **neues öffentliches Repository** anlegen, Name zum Beispiel `fastflow-info`.
+1. Auf github.com ein **neues öffentliches Repository** anlegen, Name zum Beispiel `fastenwelle-info`.
 2. Die vier Dateien `index.html`, `datenschutz.html`, `impressum.html`, `support.html` hochladen (Add file › Upload files).
 3. Settings › Pages › „Deploy from a branch“ › Branch `main`, Ordner `/ (root)` › Save.
-4. Nach 1 bis 2 Minuten stehen die Seiten unter `https://DEIN-NAME.github.io/fastflow-info/`.
+4. Nach 1 bis 2 Minuten stehen die Seiten unter `https://DEIN-NAME.github.io/fastenwelle-info/`.
 5. Öffne jede der vier Seiten im Browser und prüfe, dass nirgends mehr eckige Klammern stehen.
 Danach habe ich die drei Adressen, die du brauchst: Datenschutz, Support, Marketing (Startseite).
 
 ## Schritt 3: Datenschutz-Link in die App eintragen
 In `webapp.html` und in `ios/FastFlow/Web/webapp.html` die Zeile `const SUB_PRIVACY_URL = '';` mit der Adresse füllen,
-zum Beispiel `'https://DEIN-NAME.github.io/fastflow-info/datenschutz.html'`. (Oder du schickst mir die Adresse, ich trage sie ein.)
+zum Beispiel `'https://DEIN-NAME.github.io/fastenwelle-info/datenschutz.html'`. (Oder du schickst mir die Adresse, ich trage sie ein.)
 
 ## Schritt 4: Apple Developer Programm (1 bis 2 Tage Wartezeit)
 1. Apple-ID mit Zwei-Faktor-Anmeldung bereithalten.
@@ -42,13 +42,13 @@ Ohne dieses Konto gibt es keinen Verkauf und kein Abo.
 
 ## Schritt 6: Xcode vorbereiten (auf dem Mac)
 1. `ios/FastFlow.xcodeproj` öffnen. Bei **beiden** Zielen (FastFlow, FastFlowWidgetExtension) unter Signing & Capabilities dein **Team** wählen, „Automatically manage signing“ an.
-2. **Bundle-ID:** `de.liebhabereidesign.fastflow` kann schon vergeben sein. Dann unter Build Settings `APP_BUNDLE_ID` ändern (zum Beispiel `de.deinname.fastflow`). Das geht nur **vor dem ersten Upload**, danach nie mehr. Das Widget bekommt automatisch `.Widget` angehängt.
+2. **Bundle-ID:** `de.liebhabereidesign.fastflow` kann schon vergeben sein. Dann unter Build Settings `APP_BUNDLE_ID` ändern (zum Beispiel `de.deinname.fastenwelle`). Das geht nur **vor dem ersten Upload**, danach nie mehr. Das Widget bekommt automatisch `.Widget` angehängt.
 3. Beim Ziel FastFlow unter „+ Capability“: **In-App Purchase** hinzufügen. Beim Ziel FastFlow zusätzlich „iCloud“ mit **Key-value storage** hinzufügen bzw. prüfen. Bei beiden Zielen prüfen, dass **App Groups** an ist (gleiche Gruppe `group.` plus Bundle-ID).
 4. Das Abo muss dieselbe Produkt-ID haben wie in `Subscription.swift`: `de.fastflow.gezeiten.jahr`. (Die Produkt-ID kann beliebig sein, muss in App Store Connect aber genauso heißen.)
 5. Auf deinem iPhone starten und prüfen. Mit der Datei `FastFlow.storekit` (siehe `ios/README.md`, Abschnitt Abo) das Abo testen, ohne Geld auszugeben.
 
 ## Schritt 7: App in App Store Connect anlegen
-1. Meine Apps › „+“ › Neue App. Plattform iOS, Name `FastFlow: Intervallfasten` (kann vergeben sein, dann ändern), Sprache Deutsch, Bundle-ID aus Schritt 6, SKU frei wählbar, zum Beispiel `fastflow1`.
+1. Meine Apps › „+“ › Neue App. Plattform iOS, Name `FastenWelle: Intervallfasten` (kann vergeben sein, dann ändern), Sprache Deutsch, Bundle-ID aus Schritt 6, SKU frei wählbar, zum Beispiel `fastflow1`.
 2. Texte aus `STORE-TEXTE.md` einfügen (Untertitel, Beschreibung, Schlüsselwörter, Werbetext).
 3. **Datenschutz-URL** und **Support-URL** aus Schritt 2 eintragen.
 4. **Datenschutzangaben der App:** „Daten werden nicht erfasst“ wählen. (Stimmt, solange keine Software von Dritten dazukommt.)
@@ -57,7 +57,7 @@ Ohne dieses Konto gibt es keinen Verkauf und kein Abo.
 7. **Exportvorschriften:** Die App nutzt keine eigene Verschlüsselung. Im Projekt ist das schon eingetragen, in Connect also „Nein“ beziehungsweise „Ausgenommen“ antworten.
 
 ## Schritt 8: Abo anlegen (App Store Connect › Monetarisierung › Abos)
-Genaue Werte stehen am Ende von `STORE-TEXTE.md`: Gruppe `FastFlow`, Produkt-ID `de.fastflow.gezeiten.jahr`, Dauer 1 Jahr, 9,99 €, Einführungsangebot Gratis für 1 Woche (neue Abonnenten). Anzeigename und Beschreibung auf Deutsch ausfüllen. Für die Prüfung ein echtes Screenshot der Bezahlschranke hochladen. Status muss „Bereit zur Einreichung“ werden.
+Genaue Werte stehen am Ende von `STORE-TEXTE.md`: Gruppe `FastenWelle`, Produkt-ID `de.fastflow.gezeiten.jahr`, Dauer 1 Jahr, 9,99 €, Einführungsangebot Gratis für 1 Woche (neue Abonnenten). Anzeigename und Beschreibung auf Deutsch ausfüllen. Für die Prüfung ein echtes Screenshot der Bezahlschranke hochladen. Status muss „Bereit zur Einreichung“ werden.
 
 ## Schritt 9: Screenshots
 Im Simulator iPhone 16 Pro Max (6,9 Zoll) starten und je ein Bild von Heute, Plan, Analyse, Gewicht, Profil, Widgets machen (Cmd+S im Simulator). Mindestens 3, maximal 10.

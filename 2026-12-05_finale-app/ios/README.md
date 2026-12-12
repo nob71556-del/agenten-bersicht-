@@ -1,4 +1,4 @@
-# FastFlow – Xcode-Projekt mit Homescreen-Widgets
+# FastenWelle – Xcode-Projekt (die internen Xcode-Namen heißen noch „FastFlow“, die App heißt FastenWelle) mit Homescreen-Widgets
 
 iPhone-App im Gezeiten-Design (Flo, animiertes Meer, Körperphasen, Perlen, tägliche Anpassungen)
 mit echten iOS-Mitteilungen, Haptik und **sieben Homescreen-Widgets**.
@@ -36,11 +36,11 @@ Die ID wird an **einer** Stelle geändert, damit App, Widgets und gemeinsamer Sp
 
 1. Blaues Projekt **FastFlow** anklicken, dann unter **PROJECT** (nicht Targets) `FastFlow` wählen.
 2. Reiter **Build Settings**, im Suchfeld `APP_BUNDLE_ID` eingeben.
-3. Wert ändern, z. B. `de.deinname.fastflow`.
+3. Wert ändern, z. B. `de.deinname.fastenwelle`.
 
 Bitte **nicht** das Feld „Bundle Identifier“ in Signing & Capabilities direkt ändern.
 
-### Falls die Widgets nur „FastFlow öffnen“ zeigen
+### Falls die Widgets nur „FastenWelle öffnen“ zeigen
 
 Dann fehlt der gemeinsame Speicher (App Group):
 
@@ -51,7 +51,7 @@ Dann fehlt der gemeinsame Speicher (App Group):
 
 ## Deine Daten und App-Updates
 
-Alles, was du in FastFlow einträgst (Profil, Plan, Fastenphasen, Gewicht, Einstellungen), liegt in einer Datei auf dem iPhone, außerhalb der App.
+Alles, was du in FastenWelle einträgst (Profil, Plan, Fastenphasen, Gewicht, Einstellungen), liegt in einer Datei auf dem iPhone, außerhalb der App.
 
 - **Bei App-Updates bleibt sie unverändert erhalten.** Ein Update tauscht nur die Oberfläche aus.
 - Die Datei wird atomar geschrieben (erst temporär, dann ersetzt) und nur, wenn der Inhalt gültig ist. Ein kaputter Stand ersetzt nie einen guten.
@@ -83,7 +83,7 @@ neu Installieren holt die App den Stand beim Start aus iCloud. Das Profil zeigt 
 
 1. Auf dem Homescreen eine freie Stelle gedrückt halten.
 2. Oben links **Bearbeiten** → **Widget hinzufügen** (ältere iOS-Version: das **+**).
-3. Nach **FastFlow** suchen, Widget und Größe wählen, **Widget hinzufügen**.
+3. Nach **FastenWelle** suchen, Widget und Größe wählen, **Widget hinzufügen**.
 
 | Widget | Größen | Zeigt |
 |---|---|---|
@@ -95,15 +95,15 @@ neu Installieren holt die App den Stand beim Start aus iCloud. Das Profil zeigt 
 | Wasser | klein | Gläser zählen, **Knopf direkt im Widget** |
 | Fahrplan | mittel | Die nächsten drei Essensfenster |
 
-Sperrbildschirm: Sperrbildschirm gedrückt halten → **Anpassen** → Sperrbildschirm → Widget-Bereich antippen → FastFlow.
+Sperrbildschirm: Sperrbildschirm gedrückt halten → **Anpassen** → Sperrbildschirm → Widget-Bereich antippen → FastenWelle.
 
 ### So bleiben die Widgets aktuell
 
 - Die App übergibt den Widgets die Essensfenster der nächsten 16 Tage. Fasten/Essen, Countdown, Mond und
   Körperphase stimmen deshalb auch, wenn du die App tagelang nicht öffnest.
-- Perlen, Serie und Wochenbilanz ändern sich erst, wenn du FastFlow öffnest (dort werden Fastenphasen eingetragen).
+- Perlen, Serie und Wochenbilanz ändern sich erst, wenn du FastenWelle öffnest (dort werden Fastenphasen eingetragen).
 - Tippst du im Wasser-Widget auf „+ 1 Glas“, übernimmt die App den Stand beim nächsten Öffnen.
-- Nach mehr als 16 Tagen ohne App-Start zeigen die Widgets „FastFlow öffnen“.
+- Nach mehr als 16 Tagen ohne App-Start zeigen die Widgets „FastenWelle öffnen“.
 
 ## Abo: 7 Tage gratis, danach 9,99 € im Jahr
 

@@ -1,5 +1,5 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="color-scheme" content="dark"><style>:root{--sat:env(safe-area-inset-top,0px)}html,body{margin:0;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior-y:none}input,textarea{-webkit-user-select:auto;user-select:auto}</style></head><body>
-<title>FastFlow Gezeiten</title>
+<title>FastenWelle Gezeiten</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Schriften sind eingebettet (SIL Open Font License), die App lädt nichts aus dem Internet. */
@@ -495,7 +495,7 @@ button.mini { padding: 0 11px; min-height: 36px; min-width: 36px; border-radius:
 
 <div class="splash" id="splash">
   <div class="otterbtn" data-otter></div>
-  <p class="eyebrow">FastFlow</p>
+  <p class="eyebrow">FastenWelle</p>
   <p class="muted" id="splashText">Flo taucht auf …</p>
 </div>
 
@@ -504,7 +504,7 @@ button.mini { padding: 0 11px; min-height: 36px; min-width: 36px; border-radius:
   <div class="panel card" id="obPanel"></div>
 </section>
 
-<section class="onboard" id="paywall" hidden aria-label="FastFlow Abo">
+<section class="onboard" id="paywall" hidden aria-label="FastenWelle Abo">
   <div class="panel card" id="pwPanel"></div>
 </section>
 
@@ -1276,7 +1276,7 @@ const store = {
     if (!db || !uid) return this.fallback(null);
     this.mode = 'db'; this.col = db.collection('data/users/' + uid);
     let first = true;
-    const timer = setTimeout(() => { if (first) this.fallback('Dein Konto antwortet gerade nicht. FastFlow speichert vorerst nur in diesem Browser.'); }, 10000);
+    const timer = setTimeout(() => { if (first) this.fallback('Dein Konto antwortet gerade nicht. FastenWelle speichert vorerst nur in diesem Browser.'); }, 10000);
     this.unsub = this.col.onSnapshot(snap => {
       clearTimeout(timer);
       const sessions = [], weights = []; let planDoc = null, profDoc = null, daysDoc = null, prefsDoc = null;
@@ -1297,7 +1297,7 @@ const store = {
       state.sessions = sessions.sort((a, b) => a.plannedEnd - b.plannedEnd);
       state.weights = weights.sort((a, b) => a.date - b.date);
       if (first) { first = false; boot(); } else refresh();
-    }, err => { clearTimeout(timer); this.fallback('Speichern im Konto klappt gerade nicht (' + (err?.code || 'Fehler') + '). FastFlow speichert vorerst nur in diesem Browser.'); });
+    }, err => { clearTimeout(timer); this.fallback('Speichern im Konto klappt gerade nicht (' + (err?.code || 'Fehler') + '). FastenWelle speichert vorerst nur in diesem Browser.'); });
   },
   fallback(msg) {
     if (this.unsub) { try { this.unsub(); } catch (e) {} this.unsub = null; }
@@ -1769,7 +1769,7 @@ function openPresetSheet(k) {
   let linked = true;
   const el = openSheet(`
     <p class="eyebrow">Vorlage</p><h2>${p.title}</h2>
-    <p class="muted small">Wähle selbst, wann du essen möchtest. Das Ende rechnet FastFlow passend zur Vorlage aus. Du kannst es aber auch frei ändern.</p>
+    <p class="muted small">Wähle selbst, wann du essen möchtest. Das Ende rechnet FastenWelle passend zur Vorlage aus. Du kannst es aber auch frei ändern.</p>
     <div class="times2">
       <label class="field">Essen ab<span class="tf"><input type="time" id="psStart" value="${fmtM(p.start)}"></span></label>
       <label class="field">Essen bis<span class="tf"><input type="time" id="psEnd" value="${fmtM((p.start + p.len) % 1440)}"></span></label>
@@ -2240,7 +2240,7 @@ function homeWidgetPreview() {
 }
 function viewProfil() {
   const rem = plannedReminders(new Date(), state.plan, leadMin(), 6), st = streak(state.sessions, new Date());
-  return `<div class="top"><div><p class="eyebrow">Du & FastFlow</p><h1>Profil</h1></div>${floHead()}</div>
+  return `<div class="top"><div><p class="eyebrow">Du & FastenWelle</p><h1>Profil</h1></div>${floHead()}</div>
   <div class="stack">
     <div class="card"><h2>Name</h2>
       <div class="row"><input type="text" id="nameInput" maxlength="30" value="${esc(state.profile?.name || '')}" aria-label="Dein Name" style="flex:1 1 240px"><button type="button" id="saveName">Speichern</button></div></div>
@@ -2254,10 +2254,10 @@ function viewProfil() {
       <label class="field">Vorlauf vor Fensterende (Minuten)<input type="number" id="leadInput" min="5" max="120" step="5" value="${leadMin()}" style="width:8em"></label>
       <ul class="sess">${rem.length ? rem.map((r, k) => `<li style="animation-delay:${k * 40}ms"><span class="mono muted">${DAYS[dayIdx(r.at)]} ${ddmm(r.at)} · ${hhmm(r.at)}</span><b>${r.title}</b><span class="muted small">${r.body}</span></li>`).join('') : '<li class="muted">Keine Erinnerungen geplant.</li>'}</ul></div>
     <div class="card"><h2>Homescreen-Widgets</h2>
-      ${NATIVE ? `<p class="small">Halte auf dem Homescreen eine freie Stelle gedrückt, tippe oben links auf „Bearbeiten“ und dann auf „Widget hinzufügen“. Suche nach „FastFlow“.</p>`
+      ${NATIVE ? `<p class="small">Halte auf dem Homescreen eine freie Stelle gedrückt, tippe oben links auf „Bearbeiten“ und dann auf „Widget hinzufügen“. Suche nach „FastenWelle“.</p>`
         : `<p class="small muted">Diese sieben Widgets gibt es in der iOS-App für den Homescreen. Hier siehst du eine nachgebaute Vorschau mit deinen Daten. Auf dem iPhone laufen Countdown und Fortschritt live, und der Wasser-Knopf zählt direkt im Widget.</p>`}
       ${homeWidgetPreview()}
-      <p class="small muted">„Gezeiten“ gibt es auch für den Sperrbildschirm. Perlen, Serie und Bilanz aktualisieren sich, sobald du FastFlow öffnest.</p></div>
+      <p class="small muted">„Gezeiten“ gibt es auch für den Sperrbildschirm. Perlen, Serie und Bilanz aktualisieren sich, sobald du FastenWelle öffnest.</p></div>
     <div class="card"><h2>Serie & Joker</h2>
       <div class="kpis">
         <div class="tile"><span>Serie</span><b>${st.days} ${st.days === 1 ? 'Tag' : 'Tage'}</b></div>
@@ -2265,7 +2265,7 @@ function viewProfil() {
       </div>
       <p class="small muted">Joker kann man nicht einstellen, nur verdienen. Du startest mit einem. Für je ${JOKER_EVERY} geschaffte Tage in Folge kommt einer dazu, höchstens ${JOKER_MAX} gleichzeitig. Verfehlst du einen Tag, verbraucht das einen Joker und deine Serie läuft weiter. Ohne Joker beginnt die Serie neu.</p></div>
     <div class="card"><h2>Gesundheit</h2>
-      <p class="small">FastFlow ist nur für Erwachsene und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten bitte vorher ärztlichen Rat einholen. Bei Schwindel, Unwohlsein oder starkem Hunger: Fasten beenden und etwas essen.</p></div>
+      <p class="small">FastenWelle ist nur für Erwachsene und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten bitte vorher ärztlichen Rat einholen. Bei Schwindel, Unwohlsein oder starkem Hunger: Fasten beenden und etwas essen.</p></div>
     ${subCard()}
     ${resetCard()}
   </div>`;
@@ -2279,11 +2279,11 @@ function renderOnboarding() {
   const dots = `<div class="dots" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="${i === ob.step ? 'on' : ''}"></i>`).join('')}</div>`;
   let html = '';
   if (ob.blocked) {
-    html = `<div class="hero"><div class="otterbtn" data-otter></div><h1>FastFlow ist nur für Erwachsene</h1></div>
+    html = `<div class="hero"><div class="otterbtn" data-otter></div><h1>FastenWelle ist nur für Erwachsene</h1></div>
       <p class="muted" style="text-align:center">Fasten ist für Kinder und Jugendliche nicht geeignet, weil der Körper noch wächst. Wenn du Fragen zur Ernährung hast, sprich mit deinen Eltern oder einer Ärztin.</p>
       <button type="button" class="ghost" id="obBack">Zurück</button>`;
   } else if (ob.step === 0) {
-    html = `<div class="hero"><div class="otterbtn" data-otter></div><p class="eyebrow">Willkommen bei FastFlow</p><h1>Hallo! Ich bin Flo.</h1></div>
+    html = `<div class="hero"><div class="otterbtn" data-otter></div><p class="eyebrow">Willkommen bei FastenWelle</p><h1>Hallo! Ich bin Flo.</h1></div>
       <p style="text-align:center">Ich bin ein neugieriger Seeotter und lerne gerade alles über Intervallfasten. Bei mir heißt Fasten <b>Ebbe</b> und Essen <b>Flut</b>. Ich begleite dich durch deine Gezeiten.</p>
       ${dots}<button type="button" class="primary" id="obNext">Los geht's</button>`;
   } else if (ob.step === 1) {
@@ -2293,7 +2293,7 @@ function renderOnboarding() {
   } else if (ob.step === 2) {
     html = `<div class="hero"><h1>Kurz und wichtig, ${esc(ob.name.trim())}</h1></div>
       <label class="check"><input type="checkbox" id="obAdult" ${ob.adult ? 'checked' : ''}><span>Ich bin <b>mindestens 18 Jahre alt</b>.</span></label>
-      <label class="check"><input type="checkbox" id="obHealth" ${ob.health ? 'checked' : ''}><span>Ich weiß: FastFlow ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten spreche ich vorher mit einer Ärztin oder einem Arzt.</span></label>
+      <label class="check"><input type="checkbox" id="obHealth" ${ob.health ? 'checked' : ''}><span>Ich weiß: FastenWelle ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten spreche ich vorher mit einer Ärztin oder einem Arzt.</span></label>
       ${dots}<div class="row between"><button type="button" class="ghost" id="obPrev">Zurück</button><button type="button" class="primary" id="obNext" ${ob.adult && ob.health ? '' : 'disabled'}>Weiter</button></div>
       <button type="button" class="link" id="obMinor">Ich bin jünger als 18</button>`;
   } else if (ob.step === 3) {
@@ -2305,7 +2305,7 @@ function renderOnboarding() {
     const rules = presetRules(ob.preset, ob.start);
     html = `<div class="hero"><div class="otterbtn" data-otter></div><h1>Perfekt, ${esc(ob.name.trim())}!</h1></div>
       <p style="text-align:center">Dein Rhythmus <b>${PRESETS[ob.preset].title}</b>${PRESETS[ob.preset].fixed ? '' : ` mit Essen von <b>${fmtM(rules[0].start)} bis ${fmtM(rules[0].end)} Uhr</b>`} steht. Ich hab ihn in mein Notizbuch geschrieben und zeige dir jetzt deine erste Gezeit.</p>
-      ${dots}<button type="button" class="primary" id="obFinish">FastFlow starten</button>`;
+      ${dots}<button type="button" class="primary" id="obFinish">FastenWelle starten</button>`;
   }
   p.innerHTML = html; p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
   $('onboard').scrollTop = 0;
@@ -2335,7 +2335,7 @@ $('obPanel').addEventListener('click', async e => {
     b.disabled = true;
     state.profile = { name: ob.name.trim().slice(0, 30), onboarded: true, since: Date.now() };
     state.plan = presetRules(ob.preset, ob.start); state.planSaved = true;
-    try { await store.saveProfile(); await store.savePlan(); } catch (err) { toast('Speichern fehlgeschlagen, FastFlow läuft trotzdem'); }
+    try { await store.saveProfile(); await store.savePlan(); } catch (err) { toast('Speichern fehlgeschlagen, FastenWelle läuft trotzdem'); }
     $('onboard').hidden = true; await enterApp();
     if (!$('app').hidden) {
       celebrate();
@@ -2440,7 +2440,7 @@ function silenceUnlocks() {
 // ================= Abo (nur in der iOS-App) =================
 // 7 Tage gratis, danach Jahresabo. Apple verwaltet Testzeit und Zahlung, die App fragt nur den Status ab.
 const SUB_TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-const SUB_PRIVACY_URL = 'https://www.liebhaberei-design.de/fastflow/datenschutz.html'; // Link zur Datenschutzerklärung hier eintragen, sobald sie online ist
+const SUB_PRIVACY_URL = 'https://www.liebhaberei-design.de/fastenwelle/datenschutz.html'; // Link zur Datenschutzerklärung hier eintragen, sobald sie online ist
 const SUB = { st: null, busy: false, msg: '' };
 async function subRefresh() {
   if (!NATIVE) return null;
@@ -2538,7 +2538,7 @@ function doReset() {
 }
 function resetCard() {
   if (store.mode === 'db') return '';
-  return `<div class="card"><h2>Zurücksetzen</h2><p class="small muted">Du kannst FastFlow komplett von vorn beginnen. Dafür fragt die App zweimal nach, damit es nie aus Versehen passiert. Danach ist alles weg und lässt sich nicht wiederherstellen.</p>
+  return `<div class="card"><h2>Zurücksetzen</h2><p class="small muted">Du kannst FastenWelle komplett von vorn beginnen. Dafür fragt die App zweimal nach, damit es nie aus Versehen passiert. Danach ist alles weg und lässt sich nicht wiederherstellen.</p>
     <button type="button" class="danger" id="resetStart">Alles zurücksetzen …</button></div>`;
 }
 function subCard() {

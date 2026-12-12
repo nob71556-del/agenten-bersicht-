@@ -1,4 +1,4 @@
-# FastFlow – finale App (Stand 05.12.2026)
+# FastenWelle – finale App (Stand 05.12.2026)
 
 Neu am 12.12.2026: **Abo mit 7 Tagen gratis, danach 9,99 € im Jahr.** Ohne Abo kommt man nach der Gratis-Woche nicht mehr in die App, die Daten bleiben aber erhalten. Anleitung zum Testen und zum Einrichten in App Store Connect: `ios/README.md`, Abschnitt „Abo“.
 

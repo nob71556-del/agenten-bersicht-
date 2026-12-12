@@ -136,7 +136,7 @@ struct StatusWidgetView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                Text("FastFlow öffnen")
+                Text("FastenWelle öffnen")
             }
         }
         .containerBackground(for: .widget) { Color.clear }
@@ -147,7 +147,7 @@ struct StatusWidgetView: View {
             if let state = entry.state {
                 Text("\(state.isFasting ? "Ebbe" : "Flut") bis \(TideText.clock(state.end)) Uhr")
             } else {
-                Text("FastFlow")
+                Text("FastenWelle")
             }
         }
         .containerBackground(for: .widget) { Color.clear }

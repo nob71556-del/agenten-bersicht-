@@ -1,4 +1,4 @@
-# Übergabe: FastFlow veröffentlichen (Kurzfassung für die Person mit dem Mac)
+# Übergabe: FastenWelle veröffentlichen (Kurzfassung für die Person mit dem Mac)
 
 Die ausführliche Anleitung steht in `ANLEITUNG.md`. Diese Seite sagt, was **zuerst und parallel** passiert, damit es schnell geht.
 
@@ -9,11 +9,11 @@ Die ausführliche Anleitung steht in `ANLEITUNG.md`. Diese Seite sagt, was **zue
 
 ## Sofort starten, ohne auf Apple zu warten (heute)
 Das Entwicklerkonto braucht 1 bis 2 Tage. In dieser Zeit schon erledigen:
-1. `FastFlow-Xcode.zip` entpacken, `ios/FastFlow.xcodeproj` öffnen, als Ziel einen iPhone-Simulator wählen, ▶ drücken. Das geht ohne bezahltes Konto.
+1. `FastenWelle-Xcode.zip` entpacken, `ios/FastFlow.xcodeproj` öffnen, als Ziel einen iPhone-Simulator wählen, ▶ drücken. Das geht ohne bezahltes Konto.
 2. Wenn Xcode **Fehler** zeigt (rote Meldungen): Text oder Screenshot an Claude schicken. Das ist das größte Risiko, denn der Swift-Code wurde noch nie gebaut.
 3. Mit der Datei `ios/Config/FastFlow.storekit` das Abo im Simulator testen (Anleitung in `ios/README.md`, Abschnitt Abo).
 4. Screenshots im Simulator „iPhone 16 Pro Max“ aufnehmen: Heute, Plan, Analyse, Gewicht, Profil, Widgets.
-5. Webseiten prüfen: Diese vier Adressen müssen öffnen: `/apps.html`, `/fastflow/index.html`, `/fastflow/datenschutz.html`, `/fastflow/support.html`.
+5. Webseiten prüfen: Diese vier Adressen müssen öffnen: `/apps.html`, `/fastenwelle/index.html`, `/fastenwelle/datenschutz.html`, `/fastenwelle/support.html`.
 
 ## Dann, sobald das Konto freigeschaltet ist
 Reihenfolge wie `ANLEITUNG.md` Schritte 5 bis 11. Die Texte zum Kopieren stehen in `STORE-TEXTE.md`.

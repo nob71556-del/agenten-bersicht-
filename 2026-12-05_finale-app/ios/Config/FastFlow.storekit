@@ -16,7 +16,7 @@
       "localizations" : [
 
       ],
-      "name" : "FastFlow",
+      "name" : "FastenWelle",
       "subscriptions" : [
         {
           "adHocOffers" : [
@@ -36,14 +36,14 @@
           },
           "localizations" : [
             {
-              "description" : "Alle Funktionen von FastFlow, ein Jahr lang",
-              "displayName" : "FastFlow Jahresabo",
+              "description" : "Alle Funktionen von FastenWelle, ein Jahr lang",
+              "displayName" : "FastenWelle Jahresabo",
               "locale" : "de"
             }
           ],
           "productID" : "de.fastflow.gezeiten.jahr",
           "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "FastFlow Jahresabo",
+          "referenceName" : "FastenWelle Jahresabo",
           "subscriptionGroupID" : "21500001",
           "type" : "RecurringSubscription",
           "winbackOffers" : [
