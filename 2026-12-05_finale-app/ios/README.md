@@ -56,13 +56,28 @@ Alles, was du in FastFlow einträgst (Profil, Plan, Fastenphasen, Gewicht, Einst
 - **Bei App-Updates bleibt sie unverändert erhalten.** Ein Update tauscht nur die Oberfläche aus.
 - Die Datei wird atomar geschrieben (erst temporär, dann ersetzt) und nur, wenn der Inhalt gültig ist. Ein kaputter Stand ersetzt nie einen guten.
 - Das Datenformat hat eine Versionsnummer (aktuell 3). Ältere Dateien liest die App weiter, Zusatzfelder einer neueren Version bleiben erhalten.
-- Es gibt keinen Knopf zum Zurücksetzen. Wer von vorn beginnen will, löscht die App vom iPhone.
+- Es gibt keinen Knopf zum Zurücksetzen.
 
 **Zwei Regeln, damit nichts verloren geht:**
 - **Bundle-ID nie ändern**, sobald jemand die App benutzt: `APP_BUNDLE_ID` (Build Settings). Für iOS wäre es sonst eine andere App.
-- **Neue Version einfach über die alte installieren** (in Xcode ▶, später TestFlight oder App Store). Die App **nicht vorher löschen**: Mit dem Löschen verschwindet die Datei.
+- **Neue Version einfach über die alte installieren.** Die App nicht vorher löschen.
 
-Es gibt keine eigene Sicherung oder iCloud-Funktion in der App. Wie jede App kann sie vom automatischen iCloud-Backup des iPhones erfasst werden, wenn du es in den iPhone-Einstellungen eingeschaltet hast. Darauf hat die App keinen Einfluss.
+## iCloud-Abgleich (iPhone, iPad, neues Handy)
+
+Die App legt eine komprimierte Kopie des Zustands im iCloud-Schlüssel-Wert-Speicher ab (`Config/FastFlow.entitlements`, Schlüssel
+`com.apple.developer.ubiquity-kvstore-identifier`). Alle Geräte mit derselben Apple-ID gleichen sich ab. Die Stände werden **zusammengeführt**,
+nie blind überschrieben (neuerer Eintrag gewinnt, Einträge von beiden Geräten bleiben). Auf einem neuen Gerät oder nach Löschen und
+neu Installieren holt die App den Stand beim Start aus iCloud. Das Profil zeigt in der Karte „Sicherung“, ob iCloud aktiv ist.
+
+**Voraussetzungen und Grenzen:**
+- Braucht das **bezahlte Apple-Entwicklerkonto**. In Xcode beim Ziel FastFlow unter Signing & Capabilities „iCloud“ prüfen: **Key-value storage** muss angehakt sein.
+- **Vor dem Konto im Simulator testen:** Fehlt dir das Team, melde Xcode bei „Signing“ kein Team, und falls es dennoch wegen iCloud meckert, setze unter Build Settings
+  `CODE_SIGN_ENTITLEMENTS` vorübergehend auf `Config/FastFlow-OhneICloud.entitlements`. Zurücksetzen auf `Config/FastFlow.entitlements`, bevor du für den App Store baust.
+- Ist iCloud aus oder der Nutzer nicht angemeldet, arbeitet die App mit der lokalen Datei weiter (Profil zeigt den Hinweis).
+- Der iCloud-Speicher fasst höchstens 1 MB. Die App komprimiert und lehnt ab 800 KB ab. Fünf Jahre täglicher Einträge ergeben nach Messung mit Testdaten rund 55 KB (gzip, LZFSE ist ähnlich) [wahrscheinlich].
+- Der Zustand liegt in der iCloud des Nutzers. Löscht er die App, bleibt der iCloud-Stand und kommt bei der Neuinstallation zurück. Einen „von vorn beginnen“-Knopf gibt es weiter nicht.
+- iPad: Die App ist für das iPhone gebaut (`TARGETED_DEVICE_FAMILY = 1`). Auf dem iPad läuft sie als iPhone-App im kleinen Fenster. Eine eigene iPad-Oberfläche gibt es noch nicht.
+- Der Abgleich wurde mit nachgebildeter iCloud getestet (`tests/cloudtest.js`), nie mit echten Geräten.
 
 ## Widgets auf den Homescreen legen
 
@@ -119,7 +134,7 @@ auch wenn das Abo ausläuft. Nach dem Ablauf kommt die Schranke zurück, bis man
 |---|---|
 | `FastFlow/FastFlowApp.swift` | App-Start |
 | `FastFlow/WebAppView.swift` | Zeigt die mitgelieferte Oberfläche (offline) |
-| `FastFlow/NativeBridge.swift` | Mitteilungen, Haptik, Datei-Speicher, Datenübergabe an die Widgets |
+| `FastFlow/NativeBridge.swift` | Mitteilungen, Haptik, Datei-Speicher, iCloud-Abgleich, Datenübergabe an die Widgets |
 | `FastFlow/Subscription.swift` | Jahresabo mit 7 Gratis-Tagen (StoreKit 2) |
 | `FastFlow/Web/webapp.html` | Die komplette App-Oberfläche |
 | `FastFlowWidget/WidgetData.swift` | Daten lesen, Zustand je Zeitpunkt, Timeline |

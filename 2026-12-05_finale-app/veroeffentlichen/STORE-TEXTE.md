@@ -34,7 +34,7 @@ SIEBEN WIDGETS FÜR DEN HOMESCREEN
 Gezeiten, Körper, Mond, Wochenbilanz, Perlen und Rang, Wasser und Fahrplan.
 
 DEINE DATEN BLEIBEN BEI DIR
-Alles liegt nur auf deinem iPhone. Kein Konto, keine Werbung, kein Tracking.
+Dein Stand liegt auf deinem Gerät und in deiner eigenen iCloud, so findest du ihn auf einem neuen iPhone oder iPad wieder. Kein Konto, keine Werbung, kein Tracking.
 
 ABO
 7 Tage gratis, danach 9,99 € pro Jahr. Das Abo verlängert sich automatisch, wenn du nicht mindestens 24 Stunden vor Ablauf in den iPhone-Einstellungen kündigst. Die Zahlung läuft über deine Apple-ID.

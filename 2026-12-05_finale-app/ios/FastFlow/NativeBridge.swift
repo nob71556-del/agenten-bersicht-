@@ -15,6 +15,9 @@
 //    notifications.clear
 //    widget.update          { payload: String (JSON für die Homescreen-Widgets), waterDay: "JJJJ-MM-TT", water: Int }
 //    widget.pull            -> { day, water, known } (Wasserzähler, den das Widget evtl. erhöht hat)
+//    cloud.status           -> { signedIn, entitled, available }
+//    cloud.push             { value: String } -> { ok, error? }  (Zustand komprimiert in iCloud ablegen)
+//    cloud.pull             -> String? (Zustand aus iCloud)
 //    sub.status             -> { state: "trial"|"active"|"none", expires?, price?, trialEligible? }
 //    sub.purchase           -> { result: "success"|"cancelled"|"pending"|"unavailable"|"unverified"|"error" }
 //    sub.restore            -> { result: "ok"|"error" }
@@ -84,6 +87,19 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
 
         case "widget.pull":
             replyHandler(WidgetShare.pull(), nil)
+
+        case "cloud.status":
+            replyHandler(CloudSnapshot.status(), nil)
+
+        case "cloud.push":
+            if let value = body["value"] as? String {
+                replyHandler(CloudSnapshot.push(value), nil)
+            } else {
+                replyHandler(nil, "missing value")
+            }
+
+        case "cloud.pull":
+            replyHandler(CloudSnapshot.pull(), nil)
 
         case "sub.status":
             Task { replyHandler(await Subscription.status(), nil) }
@@ -195,6 +211,78 @@ enum AppStorageFile {
         } catch {
             return false
         }
+    }
+}
+
+// MARK: - Daten für die Homescreen-Widgets
+
+/// Legt die von der App berechneten Daten in den gemeinsamen Speicher (App Group),
+/// aus dem die Widget-Erweiterung liest. Ohne eingerichtete App Group passiert nichts Schlimmes:
+/// die Widgets zeigen dann nur „FastFlow öffnen“.
+enum WidgetShare {
+    static var groupID: String { "group." + (Bundle.main.bundleIdentifier ?? "de.fastflow.gezeiten") }
+    static var defaults: UserDefaults? { UserDefaults(suiteName: groupID) }
+
+    static func dayKey(_ date: Date = Date()) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    static func update(payload: String, waterDay: String?, water: Int?) {
+        guard let defaults else { return }
+        defaults.set(payload, forKey: "payload")
+        if let waterDay, let water { defaults.set(max(0, water), forKey: "water." + waterDay) }
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    static func pull() -> [String: Any] {
+        let day = dayKey()
+        let key = "water." + day
+        let known = defaults?.object(forKey: key) != nil
+        return ["day": day, "water": defaults?.integer(forKey: key) ?? 0, "known": known]
+    }
+}
+
+// MARK: - iCloud-Abgleich (Schlüssel-Wert-Speicher)
+
+/// Legt eine komprimierte Kopie des App-Zustands in iCloud ab. Sie gleicht sich mit allen Geräten derselben Apple-ID ab
+/// und steht auf einem neuen iPhone nach der Anmeldung bei iCloud wieder zur Verfügung, auch ohne Geräte-Backup.
+/// Voraussetzung ist die iCloud-Berechtigung der App (bezahltes Apple-Entwicklerkonto, siehe ios/README.md).
+/// Fehlt sie, meldet `status()` „nicht verfügbar“, und die App arbeitet mit Datei und Geräte-Backup weiter.
+enum CloudSnapshot {
+    static let key = "ff.snapshot"
+    private static let magic = Data("FF1".utf8)
+    /// iCloud erlaubt insgesamt 1 MB; wir bleiben deutlich darunter.
+    private static let maxBytes = 800_000
+    private static var store: NSUbiquitousKeyValueStore { NSUbiquitousKeyValueStore.default }
+
+    static func status() -> [String: Any] {
+        let signedIn = FileManager.default.ubiquityIdentityToken != nil
+        var entitled = false
+        if signedIn {
+            store.set(Date().timeIntervalSince1970, forKey: key + ".ping")
+            entitled = store.synchronize() && store.double(forKey: key + ".ping") > 0
+        }
+        return ["signedIn": signedIn, "entitled": entitled, "available": signedIn && entitled]
+    }
+
+    static func push(_ json: String) -> [String: Any] {
+        guard FileManager.default.ubiquityIdentityToken != nil else { return ["ok": false, "error": "signed_out"] }
+        guard let raw = json.data(using: .utf8),
+              let packed = try? (raw as NSData).compressed(using: .lzfse) as Data else { return ["ok": false, "error": "compress"] }
+        let value = magic + packed
+        guard value.count <= maxBytes else { return ["ok": false, "error": "too_large"] }
+        store.set(value, forKey: key)
+        store.set(Date().timeIntervalSince1970, forKey: key + ".at")
+        return ["ok": store.synchronize()]
+    }
+
+    static func pull() -> String? {
+        guard FileManager.default.ubiquityIdentityToken != nil,
+              let value = store.data(forKey: key), value.starts(with: magic) else { return nil }
+        let packed = Data(value.dropFirst(magic.count))
+        guard let raw = try? (packed as NSData).decompressed(using: .lzfse) as Data else { return nil }
+        return String(data: raw, encoding: .utf8)
     }
 }
 

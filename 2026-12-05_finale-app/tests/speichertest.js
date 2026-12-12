@@ -21,7 +21,7 @@ let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? '
   await d.p.waitForTimeout(500);
   const file = JSON.parse(stored);
   T('Daten liegen in der Datei', file.profile?.name === 'Noel' && file.sessions.length >= 5 && file.weights.length === 1 && file.v === 3);
-  T('Es werden keine iCloud- oder Backup-Aufrufe gemacht', !calls.some(c => /cloud|wipe|backup/i.test(c)), calls.join());
+  T('Es gibt keine Backup- oder Lösch-Aufrufe', !calls.some(c => /wipe|backup/i.test(c)), calls.join());
   const before = stored;
   // 2. App-Update: neue Version startet mit derselben Datei
   await d.ctx.close(); d = await open(before);
@@ -31,13 +31,13 @@ let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? '
   const dismiss = async () => { for (let i = 0; i < 6; i++) { const u = await d.p.$('.unlock button'); if (!u) break; await u.click(); await d.p.waitForTimeout(450); } };
   for (const t of ['heute', 'plan', 'analyse', 'gewicht', 'profil']) { await dismiss(); await d.p.click(`a[data-tab="${t}"]`); await d.p.waitForTimeout(500); }
   const bad = await d.p.evaluate(() => {
-    const txt = document.body.innerText.toLowerCase(), ids = ['resetAll', 'resetYes', 'resetNo', 'clearBtn', 'clearYes', 'demoBtn', 'cloudSync'].filter(i => document.getElementById(i));
-    return { ids, words: ['zurücksetzen', 'beispieldaten', 'verlauf löschen', 'icloud', 'sicherung', 'backup', 'testmodus'].filter(w => txt.includes(w)) };
+    const txt = document.body.innerText.toLowerCase(), ids = ['resetAll', 'resetYes', 'resetNo', 'clearBtn', 'clearYes', 'demoBtn'].filter(i => document.getElementById(i));
+    return { ids, words: ['zurücksetzen', 'beispieldaten', 'verlauf löschen', 'testmodus'].filter(w => txt.includes(w)) };
   });
   T('Profil und Analyse: keine Knöpfe zum Zurücksetzen/Löschen/Beispieldaten', bad.ids.length === 0, bad.ids.join());
-  T('Keine Texte zu Zurücksetzen, Backup oder iCloud sichtbar', bad.words.length === 0, bad.words.join());
+  T('Keine Texte zu Zurücksetzen, Löschen oder Beispieldaten sichtbar', bad.words.length === 0, bad.words.join());
   const src = await d.p.evaluate(() => [...document.scripts].map(s => s.textContent).join('\n'));
-  T('Im Programmcode gibt es keine Reset-, Cloud- oder Demo-Funktion mehr', !/resetAll|resetYes|demoBtn|clearYes|cloud\.sync|cloud\.push|CloudSnapshot|askRestore/.test(src));
+  T('Im Programmcode gibt es keine Reset- oder Demo-Funktion', !/resetAll|resetYes|demoBtn|clearYes/.test(src));
   T('Gewichtseintrag löschen bleibt möglich (kein Zurücksetzen)', await d.p.evaluate(() => { location.hash = '#gewicht'; return true; }) && await (async () => { await d.p.waitForTimeout(500); return !!(await d.p.$('[data-act="delw"]')); })());
   // 4. Alte Dateiversion (vor Version 3) wird gelesen
   await d.ctx.close();

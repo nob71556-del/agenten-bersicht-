@@ -43,7 +43,7 @@ Ohne dieses Konto gibt es keinen Verkauf und kein Abo.
 ## Schritt 6: Xcode vorbereiten (auf dem Mac)
 1. `ios/FastFlow.xcodeproj` öffnen. Bei **beiden** Zielen (FastFlow, FastFlowWidgetExtension) unter Signing & Capabilities dein **Team** wählen, „Automatically manage signing“ an.
 2. **Bundle-ID:** `de.fastflow.gezeiten` kann schon vergeben sein. Dann unter Build Settings `APP_BUNDLE_ID` ändern (zum Beispiel `de.deinname.fastflow`). Das geht nur **vor dem ersten Upload**, danach nie mehr. Das Widget bekommt automatisch `.Widget` angehängt.
-3. Beim Ziel FastFlow unter „+ Capability“: **In-App Purchase** hinzufügen. Bei beiden Zielen prüfen, dass **App Groups** an ist (gleiche Gruppe `group.` plus Bundle-ID).
+3. Beim Ziel FastFlow unter „+ Capability“: **In-App Purchase** hinzufügen. Beim Ziel FastFlow zusätzlich „iCloud“ mit **Key-value storage** hinzufügen bzw. prüfen. Bei beiden Zielen prüfen, dass **App Groups** an ist (gleiche Gruppe `group.` plus Bundle-ID).
 4. Das Abo muss dieselbe Produkt-ID haben wie in `Subscription.swift`: `de.fastflow.gezeiten.jahr`. (Die Produkt-ID kann beliebig sein, muss in App Store Connect aber genauso heißen.)
 5. Auf deinem iPhone starten und prüfen. Mit der Datei `FastFlow.storekit` (siehe `ios/README.md`, Abschnitt Abo) das Abo testen, ohne Geld auszugeben.
 
