@@ -2,12 +2,21 @@
 
 Mach die Schritte in dieser Reihenfolge. Hake ab, was fertig ist. Alle Preise und Fristen von Apple habe ich nicht neu geprüft, sie können sich ändern.
 
-## Schritt 1: Deine Angaben einsetzen (10 Minuten)
+## Schritt 1: Deine Angaben einsetzen (erledigt)
+Name, Adresse, E-Mail und Datum sind in den Seiten eingetragen (Katrin Barbaros, LIEBHABEREI, Mauchentalstr. 7, 72584 Hülben, kontakt@liebhaberei-design.de). Prüfe sie noch einmal. Der Name muss derselbe sein wie beim Apple-Entwicklerkonto.
+
+(Alter Text, falls du etwas ändern willst:)
 In den vier Seiten im Ordner `veroeffentlichen/` stehen Platzhalter in eckigen Klammern: `[VOR- UND NACHNAME]`, `[STRASSE HAUSNUMMER]`, `[PLZ ORT]`, `[E-MAIL]`, `[DATUM]`.
 Ersetze sie überall (Suchen und Ersetzen im Editor). Oder schick mir die Angaben im Chat, dann setze ich sie ein.
 Wichtig: Diese Adresse ist **öffentlich** (Impressum und App-Store-Seite). Nimm eine Adresse, die du öffentlich zeigen willst.
 
-## Schritt 2: Die Seiten ins Internet stellen (15 Minuten, kostenlos)
+## Schritt 2: Die Seiten ins Internet stellen
+**Weg A, empfohlen: auf deine eigene Domain.** Lege auf liebhaberei-design.de einen Ordner `fastflow` an und lade die vier Dateien hinein. Lade sie **nicht** in den Hauptordner, dort liegt schon deine `datenschutz.html`, die du sonst überschreibst. Danach müssen diese Adressen funktionieren:
+- https://www.liebhaberei-design.de/fastflow/datenschutz.html (diese Adresse ist schon in der App eingetragen)
+- https://www.liebhaberei-design.de/fastflow/support.html
+- https://www.liebhaberei-design.de/fastflow/index.html
+
+**Weg B: kostenlos über GitHub Pages** (dann musst du die Adresse in der App ändern, Schritt 3):
 1. Auf github.com ein **neues öffentliches Repository** anlegen, Name zum Beispiel `fastflow-info`.
 2. Die vier Dateien `index.html`, `datenschutz.html`, `impressum.html`, `support.html` hochladen (Add file › Upload files).
 3. Settings › Pages › „Deploy from a branch“ › Branch `main`, Ordner `/ (root)` › Save.

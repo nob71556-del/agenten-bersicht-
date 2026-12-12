@@ -2300,7 +2300,7 @@ function refresh() {
 // ================= Abo (nur in der iOS-App) =================
 // 7 Tage gratis, danach Jahresabo. Apple verwaltet Testzeit und Zahlung, die App fragt nur den Status ab.
 const SUB_TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-const SUB_PRIVACY_URL = ''; // Link zur Datenschutzerklärung hier eintragen, sobald sie online ist
+const SUB_PRIVACY_URL = 'https://www.liebhaberei-design.de/fastflow/datenschutz.html'; // Link zur Datenschutzerklärung hier eintragen, sobald sie online ist
 const SUB = { st: null, busy: false, msg: '' };
 async function subRefresh() {
   if (!NATIVE) return null;
