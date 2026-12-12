@@ -9,10 +9,10 @@
 `Ernährung,Fastenzeit,16:8,14:10,18:6,Timer,Essensfenster,Gewicht,Fastenplan,Widget,Wasser,Routine`
 
 **Werbetext (max. 170 Zeichen):**
-Feste Intervalle oder jeden Tag anders: Dein Plan passt sich deinem Alltag an. Denn ein Plan, den du durchhältst, ist besser als ein perfekter, den du nicht schaffst.
+Jeder Mensch ist einzigartig, dein Fastenplan darf es auch sein: feste Rhythmen wie 16:8 oder für jeden Tag eigene Zeiten. Passt sich deinem Alltag an.
 
 **Beschreibung:**
-Ein Plan, den du durchhältst, ist besser als ein perfekter, den du nicht schaffst.
+Jeder Mensch ist einzigartig. Dein Fastenplan darf es auch sein.
 
 FastenWelle ist ein Intervallfasten-Begleiter, der sich nach deinem Alltag richtet und nicht umgekehrt. Du nutzt feste Rhythmen wie 16:8, wenn sie zu dir passen, und änderst einzelne Tage, wenn das Leben dazwischenkommt. Bei uns heißt Fasten Ebbe und Essen Flut. Flo, ein neugieriger Seeotter, ist an deiner Seite.
 
