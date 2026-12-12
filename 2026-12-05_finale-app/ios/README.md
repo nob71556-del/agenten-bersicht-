@@ -62,7 +62,7 @@ Alles, was du in FastFlow einträgst (Profil, Plan, Fastenphasen, Gewicht, Einst
 - **Bundle-ID nie ändern**, sobald jemand die App benutzt: `APP_BUNDLE_ID` (Build Settings). Für iOS wäre es sonst eine andere App.
 - **Neue Version einfach über die alte installieren.** Die App nicht vorher löschen.
 
-## iCloud-Abgleich (iPhone, iPad, neues Handy)
+## iCloud-Abgleich (neues iPhone, mehrere Geräte)
 
 Die App legt eine komprimierte Kopie des Zustands im iCloud-Schlüssel-Wert-Speicher ab (`Config/FastFlow.entitlements`, Schlüssel
 `com.apple.developer.ubiquity-kvstore-identifier`). Alle Geräte mit derselben Apple-ID gleichen sich ab. Die Stände werden **zusammengeführt**,

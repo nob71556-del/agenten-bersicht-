@@ -5,7 +5,7 @@ Neu am 12.12.2026: **Abo mit 7 Tagen gratis, danach 9,99 € im Jahr.** Ohne Abo
 Außerdem 12.12.2026: Schriften sind jetzt in der App eingebettet. Vorher lud die App sie von Google nach. Das ist weg, die App stellt keine Netzwerkanfragen mehr.
 
 Änderungen gegenüber dem Stand vom 29.11.2026:
-- Die Daten liegen in einer Datei auf dem iPhone und bleiben bei App-Updates erhalten. Neu (12.12.): iCloud-Abgleich für iPhone, iPad und neues Handy (braucht das bezahlte Entwicklerkonto, siehe `ios/README.md`).
+- Die Daten liegen in einer Datei auf dem iPhone und bleiben bei App-Updates erhalten. Neu (12.12.): iCloud-Abgleich für ein neues iPhone (braucht das bezahlte Entwicklerkonto, siehe `ios/README.md`).
 - Kein „Verlauf löschen“ und keine Beispieldaten. Zurücksetzen gibt es wieder (Profil › „Alles zurücksetzen“), aber nur mit zwei Bestätigungen und Hinweis, dass der Verlauf danach unwiederbringlich weg ist.
 
 | Was | Wo |

@@ -56,7 +56,7 @@ let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? '
   sub.st = { state: 'none', trialEligible: false, price: '9,99 €' }; await resume(d.p);
   v = await vis(d.p);
   T('Abo abgelaufen: Bezahlschranke, App verborgen', v.pay && !v.app && !v.tab);
-  T('Abgelaufen: freundlicher Text, kein „7 Tage gratis starten“, Knopf „Jetzt abonnieren“', /wieder da/.test(v.txt) && /Daten sind sicher/.test(v.txt) && /Jetzt abonnieren/.test(v.txt) && !/7 Tage gratis starten/.test(v.txt), v.txt);
+  T('Abgelaufen: freundlicher Text, kein „7 Tage gratis starten“, Knopf „Jetzt abonnieren“', /Willkommen zurück/.test(v.txt) && /Daten sind sicher/.test(v.txt) && /Jetzt abonnieren/.test(v.txt) && !/7 Tage gratis starten/.test(v.txt), v.txt);
   if (shots) await d.p.screenshot({ path: shots + '/paywall-abgelaufen.png' });
   const kept = await d.p.evaluate(() => ({ s: state.sessions.length, n: state.profile.name })); T('Daten bleiben bei abgelaufenem Abo erhalten', kept.s >= 3 && kept.n === 'Noel', JSON.stringify(kept));
   // 6. Wiederherstellen ohne / mit Abo

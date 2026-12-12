@@ -2455,8 +2455,8 @@ function renderPaywall() {
   const back = s.trialEligible === false, trial = !back;
   const fine = price ? `${trial ? `7 Tage gratis, danach ${price} pro Jahr.` : `${price} pro Jahr.`} Das Abo verlängert sich jedes Jahr automatisch, bis du es kündigst. Kündigen geht jederzeit in den iPhone-Einstellungen unter deinem Namen › Abonnements, am besten mindestens 24 Stunden vor Ablauf. Bezahlt wird über deine Apple-ID.` : '';
   $('pwPanel').innerHTML = `<div class="hero"><div class="otterbtn" data-otter></div>
-      <h1>${back ? `Schön, dass du wieder da bist, ${nm}` : `Deine 7 Tage gratis, ${nm}`}</h1></div>
-    <p style="text-align:center">${back ? 'Dein Zugang ist abgelaufen. Deine Daten sind sicher auf deinem iPhone gespeichert und warten auf dich.' : 'Probiere alles eine Woche lang aus. Heute zahlst du nichts.'}</p>
+      <h1>${back ? (nm ? `Willkommen zurück, ${nm}` : 'Willkommen zurück') : '7 Tage gratis testen'}</h1></div>
+    <p style="text-align:center">${back ? 'Dein Zugang ist abgelaufen. Deine Daten sind sicher auf deinem iPhone gespeichert und warten auf dich.' : `${nm ? 'Schön, dass du da bist, ' + nm + '. ' : ''}Probiere alles eine Woche lang aus. Heute zahlst du nichts.`}</p>
     <ul class="pwlist"><li>Dein Plan mit eigenen Zeiten, für jeden Tag einzeln</li><li>Alle 7 Widgets für den Homescreen</li><li>Analyse, Wochenbilanz und Gewichtstrend</li><li>Körperphasen, Perlen, Ränge und Abzeichen</li><li>Flo an deiner Seite</li></ul>
     ${price ? `<button type="button" class="primary" id="pwBuy" ${SUB.busy ? 'disabled' : ''}>${SUB.busy ? 'Einen Moment …' : trial ? '7 Tage gratis starten' : 'Jetzt abonnieren'}</button>`
       : `<p class="small muted" style="text-align:center">Ich kann den Preis gerade nicht laden. Prüfe bitte deine Internetverbindung.</p><button type="button" class="primary" id="pwRetry" ${SUB.busy ? 'disabled' : ''}>Erneut versuchen</button>`}
@@ -2514,19 +2514,17 @@ const timeOf = ms => ms ? hhmm(new Date(ms)) + ' Uhr' : 'gerade eben';
 function backupCard() {
   if (!NATIVE) {
     return `<p class="small">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : 'Deine Daten liegen nur in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p>
-      <p class="small muted">In der iPhone-App werden deine Daten zusätzlich in iCloud abgelegt. Dort bleiben sie bei App-Updates, beim Wechsel auf ein neues iPhone und auf deinem iPad erhalten.</p>`;
+      <p class="small muted">In der iPhone-App werden deine Daten zusätzlich in iCloud abgelegt. Dort bleiben sie bei App-Updates und beim Wechsel auf ein neues iPhone erhalten.</p>`;
   }
   const c = cloud.status || {};
   const cloudState = c.available
-    ? { ok: true, text: `Aktiv. Dein Stand liegt in iCloud und gleicht sich mit deinen anderen Geräten ab${cloud.lastSync ? '. Zuletzt abgeglichen ' + timeOf(cloud.lastSync) : ''}.` }
-    : !c.signedIn
-      ? { ok: false, text: 'Du bist auf diesem iPhone nicht bei iCloud angemeldet. Melde dich unter Einstellungen › [dein Name] an, dann gleicht sich alles automatisch ab.' }
-      : { ok: false, text: 'iCloud ist für FastFlow gerade nicht erreichbar. Prüfe unter Einstellungen › [dein Name] › iCloud, ob iCloud eingeschaltet ist.' };
+    ? { ok: true, text: `Aktiv. Dein Stand liegt in iCloud${cloud.lastSync ? '. Zuletzt abgeglichen ' + timeOf(cloud.lastSync) : ''}.` }
+    : { ok: false, text: 'Der iCloud-Abgleich ist gerade nicht verfügbar. Prüfe unter Einstellungen › [dein Name] › iCloud, ob iCloud eingeschaltet ist. Deine Daten bleiben in jedem Fall auf diesem iPhone gespeichert.' };
   return `<ul class="bk">
       <li><span class="bkdot ok">✓</span><div><b>Auf diesem iPhone gespeichert</b><small>Bleibt bei jedem App-Update erhalten.</small></div></li>
       <li><span class="bkdot ${cloudState.ok ? 'ok' : ''}">${cloudState.ok ? '✓' : '–'}</span><div><b>iCloud-Abgleich</b><small>${cloudState.text}</small></div></li>
     </ul>
-    <p class="small muted">Mit deiner Apple-ID kommt dein Stand auch auf ein neues iPhone oder ein iPad. Auch nach dem Löschen und neu Installieren der App ist er wieder da.</p>
+    <p class="small muted">Mit deiner Apple-ID kommt dein Stand auch auf ein neues iPhone. Auch nach dem Löschen und neu Installieren der App ist er wieder da.</p>
     ${c.available ? '<button type="button" id="cloudSync">Jetzt abgleichen</button>' : ''}`;
 }
 /** Zurücksetzen: Es braucht zwei bewusste Bestätigungen, damit es nie aus Versehen passiert. */
