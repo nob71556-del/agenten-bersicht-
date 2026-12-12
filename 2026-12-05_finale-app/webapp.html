@@ -279,6 +279,7 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 .pwlist li { display: flex; gap: 10px; align-items: flex-start; }
 .pwlist li::before { content: "\2713"; color: var(--glow); font-weight: 700; }
 .pwfine { font-size: .78rem; line-height: 1.45; }
+.pwprice { text-align: center; font-size: 1.05rem; font-weight: 700; margin: .7rem 0 .2rem; color: var(--ink); }
 .pwfine a { color: var(--glow); }
 .pwmsg { min-height: 1.3em; text-align: center; }
 ul.bk { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -2457,7 +2458,7 @@ function renderPaywall() {
       <h1>${back ? (nm ? `Willkommen zurück, ${nm}` : 'Willkommen zurück') : '7 Tage gratis testen'}</h1></div>
     <p style="text-align:center">${back ? 'Dein Zugang ist abgelaufen. Deine Daten sind sicher auf deinem iPhone gespeichert und warten auf dich.' : `${nm ? 'Schön, dass du da bist, ' + nm + '. ' : ''}Probiere alles eine Woche lang aus. Heute zahlst du nichts.`}</p>
     <ul class="pwlist"><li>Dein Plan mit eigenen Zeiten, für jeden Tag einzeln</li><li>Alle 7 Widgets für den Homescreen</li><li>Analyse, Wochenbilanz und Gewichtstrend</li><li>Körperphasen, Perlen, Ränge und Abzeichen</li><li>Flo an deiner Seite</li></ul>
-    ${price ? `<button type="button" class="primary" id="pwBuy" ${SUB.busy ? 'disabled' : ''}>${SUB.busy ? 'Einen Moment …' : trial ? '7 Tage gratis starten' : 'Jetzt abonnieren'}</button>`
+    ${price ? `<button type="button" class="primary" id="pwBuy" ${SUB.busy ? 'disabled' : ''}>${SUB.busy ? 'Einen Moment …' : trial ? '7 Tage gratis starten' : 'Jetzt abonnieren'}</button><p class="pwprice">${trial ? `Danach ${price} pro Jahr` : `${price} pro Jahr`}</p>`
       : `<p class="small muted" style="text-align:center">Ich kann den Preis gerade nicht laden. Prüfe bitte deine Internetverbindung.</p><button type="button" class="primary" id="pwRetry" ${SUB.busy ? 'disabled' : ''}>Erneut versuchen</button>`}
     <p class="small pwmsg" role="status" aria-live="polite">${esc(SUB.msg)}</p>
     <button type="button" class="link" id="pwRestore" ${SUB.busy ? 'disabled' : ''}>Käufe wiederherstellen</button>
