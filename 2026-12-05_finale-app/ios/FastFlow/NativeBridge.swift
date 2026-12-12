@@ -285,32 +285,3 @@ enum CloudSnapshot {
         return String(data: raw, encoding: .utf8)
     }
 }
-
-// MARK: - Daten für die Homescreen-Widgets
-
-/// Legt die von der App berechneten Daten in den gemeinsamen Speicher (App Group),
-/// aus dem die Widget-Erweiterung liest. Ohne eingerichtete App Group passiert nichts Schlimmes:
-/// die Widgets zeigen dann nur „FastFlow öffnen“.
-enum WidgetShare {
-    static var groupID: String { "group." + (Bundle.main.bundleIdentifier ?? "de.liebhabereidesign.fastflow") }
-    static var defaults: UserDefaults? { UserDefaults(suiteName: groupID) }
-
-    static func dayKey(_ date: Date = Date()) -> String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-    }
-
-    static func update(payload: String, waterDay: String?, water: Int?) {
-        guard let defaults else { return }
-        defaults.set(payload, forKey: "payload")
-        if let waterDay, let water { defaults.set(max(0, water), forKey: "water." + waterDay) }
-        WidgetCenter.shared.reloadAllTimelines()
-    }
-
-    static func pull() -> [String: Any] {
-        let day = dayKey()
-        let key = "water." + day
-        let known = defaults?.object(forKey: key) != nil
-        return ["day": day, "water": defaults?.integer(forKey: key) ?? 0, "known": known]
-    }
-}
