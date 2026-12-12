@@ -1,12 +1,12 @@
 # Texte für App Store Connect (Deutsch)
 
 **App-Name (max. 30 Zeichen):** FastenWelle: Intervallfasten
-**Untertitel (max. 30):** Fasten im Rhythmus der Gezeiten
+**Untertitel (max. 30):** Fasten im Takt der Gezeiten
 **Kategorie:** Gesundheit & Fitness  (Zweitkategorie: Lifestyle)
 **Altersfreigabe:** im Fragebogen ehrlich antworten. FastenWelle richtet sich an Erwachsene, wähle die höchste Stufe 18+, falls Apple sie anbietet.
 **Preis der App:** Kostenlos (der Preis kommt über das Abo)
-**Schlüsselwörter (max. 100 Zeichen, mit Komma, ohne Leerzeichen):**
-`Intervallfasten,Fasten,Fastenzeit,16:8,Timer,Essensfenster,Gewicht,Plan,Widget,Wasser,Routine,Streak`
+**Schlüsselwörter (max. 100 Zeichen, mit Komma, ohne Leerzeichen; Wörter aus dem App-Namen wie „Intervallfasten“ nicht wiederholen, Apple wertet sie schon):**
+`Ernährung,Fasten,Fastenzeit,16:8,Timer,Essensfenster,Gewicht,Plan,Widget,Wasser,Routine,Streak,Mond`
 
 **Werbetext (max. 170 Zeichen):**
 Intervallfasten ohne Stress: Plane jeden Tag einzeln, folge der Gezeit auf dem Homescreen und feiere kleine Erfolge mit Flo, dem neugierigen Seeotter.

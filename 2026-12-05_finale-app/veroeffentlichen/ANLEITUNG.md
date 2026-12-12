@@ -1,80 +1,185 @@
-# FastenWelle veröffentlichen, Schritt für Schritt
+# FastenWelle veröffentlichen, Schritt für Schritt (Stand 12.12.2026)
 
-Mach die Schritte in dieser Reihenfolge. Hake ab, was fertig ist. Alle Preise und Fristen von Apple habe ich nicht neu geprüft, sie können sich ändern.
+Diese Anleitung beginnt dort, wo du jetzt bist: Entwicklerkonto ist aktiv, Website ist online. Es geht um App Store Connect (appstoreconnect.apple.com) und Xcode.
+Alle Texte zum Kopieren stehen in `STORE-TEXTE.md`. Wo die Bezeichnung in Apples Oberfläche leicht abweichen kann, steht „(kann anders heißen)".
 
-## Schritt 1: Deine Angaben einsetzen (erledigt)
-Name, Adresse, E-Mail und Datum sind in den Seiten eingetragen (Katrin Barbaros, LIEBHABEREI, Mauchentalstr. 7, 72584 Hülben, kontakt@liebhaberei-design.de). Prüfe sie noch einmal. Der Name muss derselbe sein wie beim Apple-Entwicklerkonto.
+**Feste Werte, die du immer wieder brauchst**
 
-(Alter Text, falls du etwas ändern willst:)
-In den vier Seiten im Ordner `veroeffentlichen/` stehen Platzhalter in eckigen Klammern: `[VOR- UND NACHNAME]`, `[STRASSE HAUSNUMMER]`, `[PLZ ORT]`, `[E-MAIL]`, `[DATUM]`.
-Ersetze sie überall (Suchen und Ersetzen im Editor). Oder schick mir die Angaben im Chat, dann setze ich sie ein.
-Wichtig: Diese Adresse ist **öffentlich** (Impressum und App-Store-Seite). Nimm eine Adresse, die du öffentlich zeigen willst.
+| Was | Wert |
+|---|---|
+| App-Name | `FastenWelle: Intervallfasten` |
+| Bundle-ID | `de.liebhabereidesign.fastflow` (unsichtbar für Nutzer, bleibt so) |
+| Abo-Produkt-ID | `de.fastflow.gezeiten.jahr` (unsichtbar, bleibt so) |
+| Datenschutz-URL | `https://www.liebhaberei-design.de/fastenwelle/datenschutz.html` |
+| Support-URL | `https://www.liebhaberei-design.de/fastenwelle/support.html` |
+| Kontakt | `kontakt@liebhaberei-design.de` |
+| Preis | Kostenlos, Abo 9,99 € pro Jahr, 7 Tage gratis |
 
-## Schritt 2: Die Seiten ins Internet stellen
-**Weg A, empfohlen: auf deine eigene Domain.** Lege auf liebhaberei-design.de einen Ordner `fastenwelle` an und lade die vier Dateien hinein. Lade sie **nicht** in den Hauptordner, dort liegt schon deine `datenschutz.html`, die du sonst überschreibst. Danach müssen diese Adressen funktionieren:
-- https://www.liebhaberei-design.de/fastenwelle/datenschutz.html (diese Adresse ist schon in der App eingetragen)
-- https://www.liebhaberei-design.de/fastenwelle/support.html
-- https://www.liebhaberei-design.de/fastenwelle/index.html
+---
 
-**Weg B: kostenlos über GitHub Pages** (dann musst du die Adresse in der App ändern, Schritt 3):
-1. Auf github.com ein **neues öffentliches Repository** anlegen, Name zum Beispiel `fastenwelle-info`.
-2. Die vier Dateien `index.html`, `datenschutz.html`, `impressum.html`, `support.html` hochladen (Add file › Upload files).
-3. Settings › Pages › „Deploy from a branch“ › Branch `main`, Ordner `/ (root)` › Save.
-4. Nach 1 bis 2 Minuten stehen die Seiten unter `https://DEIN-NAME.github.io/fastenwelle-info/`.
-5. Öffne jede der vier Seiten im Browser und prüfe, dass nirgends mehr eckige Klammern stehen.
-Danach habe ich die drei Adressen, die du brauchst: Datenschutz, Support, Marketing (Startseite).
+## Phase 0: Vorher prüfen (10 Minuten)
 
-## Schritt 3: Datenschutz-Link in die App eintragen
-In `webapp.html` und in `ios/FastFlow/Web/webapp.html` die Zeile `const SUB_PRIVACY_URL = '';` mit der Adresse füllen,
-zum Beispiel `'https://DEIN-NAME.github.io/fastenwelle-info/datenschutz.html'`. (Oder du schickst mir die Adresse, ich trage sie ein.)
+- [ ] Die drei Website-Adressen (Datenschutz, Support, Impressum) öffnen im Browser. Bei „FastFlow" auf der Seite: **nicht** einreichen, erst die Seiten tauschen.
+- [ ] Auf `datenschutz.html` steht „Alles zurücksetzen". Dann ist es die neue Fassung.
+- [ ] In Xcode bei **beiden** Zielen (FastFlow und FastFlowWidgetExtension) ist das Team gesetzt, und es steht **kein roter Fehler**.
+- [ ] Bei Ziel FastFlow unter **Signing & Capabilities** sind vorhanden: **App Groups**, **iCloud** (nur „Key-value storage") und **In-App Purchase**. Fehlt etwas: oben links **+ Capability**, das Wort eintippen, doppelklicken.
 
-## Schritt 4: Apple Developer Programm (1 bis 2 Tage Wartezeit)
-1. Apple-ID mit Zwei-Faktor-Anmeldung bereithalten.
-2. Auf developer.apple.com/programs/enroll als **Einzelperson** anmelden, 99 € pro Jahr.
-3. Warten, bis Apple die Mitgliedschaft freischaltet (E-Mail).
-Ohne dieses Konto gibt es keinen Verkauf und kein Abo.
+---
 
-## Schritt 5: Verträge, Steuern, Bank (App Store Connect › Business)
-1. „Vereinbarungen“: Paid Apps Agreement annehmen.
-2. Bankkonto und Steuerangaben ausfüllen.
-3. **Händlerstatus (EU):** Angeben, dass du Händler bist (Name, Adresse, Telefon, E-Mail). Das erscheint öffentlich auf der App-Seite.
-4. Small Business Program beantragen, damit Apple nur 15 % statt 30 % einbehält.
+## Phase 1: Bundle-ID bei Apple registrieren
 
-## Schritt 6: Xcode vorbereiten (auf dem Mac)
-1. `ios/FastFlow.xcodeproj` öffnen. Bei **beiden** Zielen (FastFlow, FastFlowWidgetExtension) unter Signing & Capabilities dein **Team** wählen, „Automatically manage signing“ an.
-2. **Bundle-ID:** `de.liebhabereidesign.fastflow` kann schon vergeben sein. Dann unter Build Settings `APP_BUNDLE_ID` ändern (zum Beispiel `de.deinname.fastenwelle`). Das geht nur **vor dem ersten Upload**, danach nie mehr. Das Widget bekommt automatisch `.Widget` angehängt.
-3. Beim Ziel FastFlow unter „+ Capability“: **In-App Purchase** hinzufügen. Beim Ziel FastFlow zusätzlich „iCloud“ mit **Key-value storage** hinzufügen bzw. prüfen. Bei beiden Zielen prüfen, dass **App Groups** an ist (gleiche Gruppe `group.` plus Bundle-ID).
-4. Das Abo muss dieselbe Produkt-ID haben wie in `Subscription.swift`: `de.fastflow.gezeiten.jahr`. (Die Produkt-ID kann beliebig sein, muss in App Store Connect aber genauso heißen.)
-5. Auf deinem iPhone starten und prüfen. Mit der Datei `FastFlow.storekit` (siehe `ios/README.md`, Abschnitt Abo) das Abo testen, ohne Geld auszugeben.
+Die App-Kennung muss bei Apple existieren, bevor du sie in App Store Connect auswählen kannst. Bei automatischem Signing macht Xcode das, sobald es mit dem bezahlten Team einmal erfolgreich baut.
 
-## Schritt 7: App in App Store Connect anlegen
-1. Meine Apps › „+“ › Neue App. Plattform iOS, Name `FastenWelle: Intervallfasten` (kann vergeben sein, dann ändern), Sprache Deutsch, Bundle-ID aus Schritt 6, SKU frei wählbar, zum Beispiel `fastflow1`.
-2. Texte aus `STORE-TEXTE.md` einfügen (Untertitel, Beschreibung, Schlüsselwörter, Werbetext).
-3. **Datenschutz-URL** und **Support-URL** aus Schritt 2 eintragen.
-4. **Datenschutzangaben der App:** „Daten werden nicht erfasst“ wählen. (Stimmt, solange keine Software von Dritten dazukommt.)
-5. **Altersfreigabe:** Fragebogen ehrlich ausfüllen, höchste Stufe, wenn angeboten (18+).
-6. **Preis:** App kostenlos. Verfügbarkeit: Länder wählen (Deutschland, Österreich, Schweiz reichen für den Start).
-7. **Exportvorschriften:** Die App nutzt keine eigene Verschlüsselung. Im Projekt ist das schon eingetragen, in Connect also „Nein“ beziehungsweise „Ausgenommen“ antworten.
+1. In Xcode Gerät **iPhone von Noel** wählen, **▶** drücken. Es darf kein roter Fehler kommen. (Dabei legt Xcode die App-ID und die App Group bei Apple an.)
+2. Prüfen auf **developer.apple.com/account** → **Zertifikate, IDs und Profile** (Certificates, Identifiers & Profiles) → **Identifiers**: Dort steht jetzt `de.liebhabereidesign.fastflow` und `de.liebhabereidesign.fastflow.Widget` (kann anders heißen).
+3. Klicke auf die App-ID `de.liebhabereidesign.fastflow` und prüfe, dass **App Groups**, **iCloud** und **In-App Purchase** angehakt sind. Wenn etwas fehlt, anhaken und **Save**.
 
-## Schritt 8: Abo anlegen (App Store Connect › Monetarisierung › Abos)
-Genaue Werte stehen am Ende von `STORE-TEXTE.md`: Gruppe `FastenWelle`, Produkt-ID `de.fastflow.gezeiten.jahr`, Dauer 1 Jahr, 9,99 €, Einführungsangebot Gratis für 1 Woche (neue Abonnenten). Anzeigename und Beschreibung auf Deutsch ausfüllen. Für die Prüfung ein echtes Screenshot der Bezahlschranke hochladen. Status muss „Bereit zur Einreichung“ werden.
+**Wenn die ID nicht erscheint:** In Xcode beim Ziel FastFlow unter Signing das Team kurz auf „None" und wieder auf dein Team stellen und nochmal ▶. Oder in Identifiers auf **+** klicken → **App IDs** → **App** → Beschreibung `FastenWelle`, Bundle-ID **Explicit** `de.liebhabereidesign.fastflow`, die drei Fähigkeiten ankreuzen → **Register**.
 
-## Schritt 9: Screenshots
-Im Simulator iPhone 16 Pro Max (6,9 Zoll) starten und je ein Bild von Heute, Plan, Analyse, Gewicht, Profil, Widgets machen (Cmd+S im Simulator). Mindestens 3, maximal 10.
+---
 
-## Schritt 10: Hochladen und selbst testen
-1. In Xcode: Zielgerät „Any iOS Device (arm64)“, Product › Archive › Distribute App › App Store Connect › Upload.
-2. In App Store Connect › TestFlight: Dein Build erscheint nach ein paar Minuten. Dich selbst als internen Tester hinzufügen, über die TestFlight-App auf dem iPhone installieren.
-3. Teste in TestFlight: Einrichtung, Kauf („7 Tage gratis starten“, Abo ist in TestFlight ein Test ohne echte Abbuchung), Käufe wiederherstellen, Widgets, Mitteilungen, App schließen und neu öffnen.
+## Phase 2: App in App Store Connect anlegen
 
-## Schritt 11: Zur Prüfung einreichen
-Bei der App-Version das Build auswählen, die Abo-Gruppe zur Version hinzufügen, die Prüfhinweise aus `STORE-TEXTE.md` einfügen, „Zur Prüfung hinzufügen“. Die Prüfung dauert meist 1 bis 2 Tage.
+1. **appstoreconnect.apple.com** → **Meine Apps** → **+** → **Neue App**.
+2. Ausfüllen:
+   - **Plattformen:** iOS
+   - **Name:** `FastenWelle: Intervallfasten` (Meldet Apple „bereits in Verwendung", dann den Untertitel nutzen und den Namen auf `FastenWelle` kürzen.)
+   - **Primärsprache:** Deutsch
+   - **Bundle-ID:** `FastenWelle` bzw. `de.liebhabereidesign.fastflow` aus der Liste wählen
+   - **SKU:** `fastenwelle-001` (nur für dich, beliebig)
+   - **Benutzerzugriff:** Voller Zugriff
+3. **Erstellen.**
 
-## Wo Apple am ehesten ablehnt [wahrscheinlich]
-- **4.2 (nur eine Webseite):** Die App ist eine mitgelieferte Oberfläche, hat aber Widgets, Mitteilungen und Haptik. Falls abgelehnt: in den Notizen auf diese nativen Funktionen hinweisen.
-- **3.1.2 (Abo):** Preis, Laufzeit, Verlängerung, Links und „Käufe wiederherstellen“ müssen sichtbar sein. Ist drin.
-- **1.4.1 / 5.1.3 (Gesundheit):** Aussagen wie „Zellreinigung“ oder „Reparatur im Körper“ können als medizinische Behauptung gelten. Die Körperphasen in der App sind mit Belegstufen versehen. Falls Apple fragt, diese Stufen und den Gesundheitshinweis nennen. Im Store-Text keine medizinischen Versprechen machen.
-- **Fehler beim Test:** Prüfer testen mit Sandbox-Konto. Wenn der Kauf dort scheitert, liegt es fast immer an der Produkt-ID oder am Abo-Status in App Store Connect.
+**Danach öffnet sich die App-Seite.** Links stehen Menüpunkte: App-Informationen, Preise und Verfügbarkeit, App-Datenschutz, Monetarisierung (Abonnements), Version 1.0.
 
-## Was ich nicht prüfen konnte
-Ich kann hier weder Xcode starten noch auf ein iPhone installieren. Der Swift-Code ist deshalb nie kompiliert worden. Wenn Xcode einen Fehler zeigt: Text oder Screenshot im Chat schicken, ich behebe ihn.
+---
+
+## Phase 3: App-Informationen (linke Leiste)
+
+**App-Informationen**
+- **Untertitel:** `Fasten im Takt der Gezeiten`
+- **Kategorie primär:** Gesundheit & Fitness, **sekundär:** Lifestyle
+- **Inhaltsrechte:** „Enthält keine Inhalte von Dritten" (ehrlich: die Schriften sind Open Source (OFL), die Grafiken sind eigen). Falls Apple fragt: Nein.
+- **Altersfreigabe:** Fragebogen ehrlich ausfüllen. Es gibt keine Gewalt, keine Glücksspiele. Wichtig sind die Fragen zu **Gesundheits- und Wellnessthemen**: Ja. Ergebnis ist meist 4+ oder 12+. Die App-Texte schreiben „ab 18 Jahren": das ist ein Hinweis in der App, die Freigabe bei Apple kann niedriger sein [wahrscheinlich], wenn Apple die höhere Stufe nicht anbietet.
+- **Datenschutz-URL:** siehe Tabelle oben.
+
+**Preise und Verfügbarkeit**
+- **Preis der App:** Kostenlos (0 €).
+- **Verfügbarkeit:** Alle Länder oder nur Deutschland, Österreich, Schweiz. Für den Anfang empfehle ich **Deutschland, Österreich, Schweiz**, weil die App deutsch ist [geraten].
+
+**App-Datenschutz**
+1. **Datenschutzerklärung-URL:** siehe Tabelle.
+2. **Datenerhebung:** „Daten werden nicht erhoben" (Data Not Collected) wählen. Das stimmt, weil nichts an uns geht [wahrscheinlich ok]. Hinweis: Apples Abo-Zahlung läuft bei Apple, nicht bei dir.
+3. **Veröffentlichen** (Publish) klicken.
+
+---
+
+## Phase 4: Abo anlegen
+
+**Monetarisierung → Abonnements** (kann anders heißen).
+
+1. **Abonnementgruppe erstellen:** Referenzname `FastenWelle`. Danach ein **Anzeigename der Gruppe** (Deutsch): `FastenWelle`.
+2. In der Gruppe **Abonnement erstellen:**
+   - **Referenzname:** `FastenWelle Jahresabo`
+   - **Produkt-ID:** `de.fastflow.gezeiten.jahr` (genau so, auch wenn es unlogisch aussieht)
+3. **Abonnementdauer:** 1 Jahr.
+4. **Preis:** Deutschland 9,99 €, den Rest rechnet Apple um (Prüfe die Liste, ob die Preise für deine Länder passen).
+5. **Einführungsangebote** (Introductory Offers) → **+** → Typ **Kostenlos**, Dauer **1 Woche**, Land: alle, Zielgruppe: **Neue Abonnenten**.
+6. **Lokalisierung (Deutsch):** Anzeigename `FastenWelle Jahresabo`, Beschreibung `Alle Funktionen von FastenWelle, ein Jahr lang`.
+7. **Prüfinformationen (Review Information):** Ein **Screenshot der Bezahlschranke** hochladen (iPhone-Bildschirmfoto, siehe Phase 5) und die Anmerkung: `Bezahlschranke nach der Einrichtung`.
+8. Status prüfen: Er muss **„Bereit zur Einreichung"** heißen (nicht „Metadaten fehlen"). Fehlt etwas, steht es als Warnung dabei.
+
+---
+
+## Phase 5: Screenshots machen
+
+Pflicht ist die größte iPhone-Größe. Aktuell ist das **6,9 Zoll** (Auflösung **1320 × 2868** oder **1290 × 2796**) [geraten, in App Store Connect steht die verlangte Größe direkt über dem Upload-Feld]. Mindestens 1, empfohlen 5–6.
+
+**So geht es am einfachsten (Simulator):**
+1. In Xcode oben als Gerät **iPhone 16 Pro Max** (oder das größte, das du findest) wählen, **▶**.
+2. Im Simulator Abo kaufen (mit der Testpreisliste), die App einrichten, Beispieldaten **von Hand** eingeben (die App hat absichtlich keine Beispieldaten).
+3. Pro Bildschirm: **Cmd + S** im Simulator. Die Datei landet auf dem Schreibtisch.
+4. Bilder: **Heute**, **Plan**, **Analyse**, **Gewicht**, **Profil**, **Bezahlschranke** (für das Abo).
+
+---
+
+## Phase 6: Seite „Version 1.0" ausfüllen
+
+Links **iOS-App → 1.0 Vorbereitung auf die Einreichung**.
+
+- **Screenshots** hochladen (Phase 5).
+- **Werbetext, Beschreibung, Schlüsselwörter:** aus `STORE-TEXTE.md` kopieren.
+- **Support-URL:** siehe Tabelle. **Marketing-URL:** leer lassen.
+- **Version:** 1.0.
+- **Copyright:** `2026 Katrin Barbaros` (der Name aus dem Impressum und dem Konto).
+- **App-Prüfung → Anmeldeinformationen:** „Anmeldung erforderlich" **ausschalten** (die App hat keine).
+- **Kontakt:** Name, Telefon, E-Mail (für Rückfragen von Apple).
+- **Notizen:** Text aus `STORE-TEXTE.md` („Hinweise für die Prüfung"). Zusätzlich: `Zum Testen des Abos: Sandbox-Konto. Die App funktioniert nach Start der Testphase vollständig.`
+- **Version freigeben:** „Manuell veröffentlichen" wählen, dann bestimmst du den Zeitpunkt nach der Genehmigung.
+
+**Das Abo an die Version hängen:** Weiter unten gibt es **In-App-Käufe und Abonnements** (kann anders heißen). Beim ersten Einreichen wählst du dort `FastenWelle Jahresabo` aus. Fehlt der Bereich, erscheint er erst, wenn der Build hochgeladen ist.
+
+---
+
+## Phase 7: App hochladen (Xcode)
+
+1. In Xcode links das Projekt **FastFlow** anklicken, Ziel **FastFlow** → Reiter **General**: **Version 1.0**, **Build 1**. (Bei jedem neuen Hochladen erhöhst du **Build** um 1: 2, 3, …)
+2. Bei **Minimum Deployments** steht iOS 17.0. Lass es.
+3. Oben als Gerät **Any iOS Device (arm64)** wählen (nicht dein iPhone, nicht den Simulator).
+4. Menü **Product → Archive.** Dauert einige Minuten. Dann öffnet sich das Fenster **Organizer**.
+5. Archiv markieren → **Distribute App** → **App Store Connect** → **Distribute** (Upload).
+6. Bei den Fragen die Voreinstellungen lassen („Automatically manage signing"). Am Ende steht „Upload successful".
+7. In App Store Connect nach 10–30 Minuten unter **TestFlight** den Build ansehen. Steht „Verarbeitung" (Processing), warten.
+8. Frage **Exportvorschriften** (Verschlüsselung): **Nein** wählen bzw. „Standardverschlüsselung ausgenommen". Die App hat dazu schon den Schalter `ITSAppUsesNonExemptEncryption = NO`.
+
+**Probleme beim Archive:** Rote Fehler zu „Signing" oder „Profile": Team prüfen (beide Ziele). Fehler zu „App Group" oder „iCloud": Capability auf developer.apple.com in der App-ID (Phase 1) kontrollieren und in Xcode bei Signing & Capabilities auf **Try Again** klicken.
+
+---
+
+## Phase 8: Testen mit TestFlight
+
+1. In App Store Connect → **TestFlight** → **Interne Tests** → **+** → Gruppe `Intern` → dich als Tester hinzufügen (mit deiner Apple-ID E-Mail).
+2. Auf dem iPhone die App **TestFlight** aus dem App Store laden, dort `FastenWelle` installieren.
+3. **Checkliste (alles auf dem echten iPhone):**
+   - [ ] App startet, Einrichtung klappt, 18+ und Gesundheitshinweis erscheinen.
+   - [ ] Bezahlschranke zeigt den **echten Preis** (9,99 €) und „7 Tage gratis starten".
+   - [ ] Kauf im Sandbox-Modus klappt, danach öffnet sich die App. (TestFlight-Käufe sind kostenlos.)
+   - [ ] „Käufe wiederherstellen" funktioniert.
+   - [ ] Mitteilungen kommen (zum Beispiel Erinnerung vor Ende des Essensfensters).
+   - [ ] Widgets lassen sich hinzufügen (Homescreen lange drücken → **+** → FastenWelle) und zeigen Daten.
+   - [ ] Zurücksetzen mit zwei Bestätigungen löscht alles.
+   - [ ] Ohne Internet läuft die App weiter.
+
+Findest du Fehler: Screenshot oder Beschreibung an mich, ich korrigiere, du erhöhst die Build-Nummer und lädst neu hoch.
+
+---
+
+## Phase 9: Zur Prüfung einreichen
+
+1. Auf der Seite **Version 1.0** weiter unten bei **Build** auf **+** klicken und den hochgeladenen Build wählen.
+2. Alle Pflichtfelder müssen ausgefüllt sein (rote Hinweise beachten).
+3. **Zur Prüfung hinzufügen** (Add for Review) → **An App-Prüfung senden** (Submit).
+4. Status: **Bereit zur Einreichung** → **Wartet auf Prüfung** → **In Prüfung** → **Bereit zum Verkauf** oder **Abgelehnt**. Es dauert meist 1–2 Tage [wahrscheinlich].
+5. Bei „Abgelehnt": Im Prüfungsbericht (Resolution Center) stehen die genauen Gründe. Den Text an mich schicken, ich formuliere die Antwort oder korrigiere die App.
+
+---
+
+## Phase 10: Nach der Genehmigung
+
+- [ ] **Veröffentlichen:** In App Store Connect auf „Diese Version veröffentlichen" klicken (weil „manuell" gewählt).
+- [ ] Den **Store-Link** der App kopieren (`https://apps.apple.com/de/app/…`) und auf deiner Website unter „Apps" und in `/fastenwelle/index.html` eintragen (statt „Bald im App Store").
+- [ ] Den alten Website-Ordner `/fastflow/` löschen, wenn alle neuen Adressen laufen.
+- [ ] Nach einer Woche reinschauen: Bewertungen, Abstürze (Xcode → Organizer → Crashes).
+
+---
+
+## Häufige Ablehnungsgründe und Antworten (Apple-Richtlinien, Nummern können abweichen)
+
+| Grund | Was du tun kannst |
+|---|---|
+| **Minimale Funktionalität (4.2)** (Web-App im Rahmen) | Antworte, dass die App Homescreen-Widgets, lokale Mitteilungen, Haptik, StoreKit-Abo und eine native Speicherung nutzt und offline funktioniert. |
+| **Gesundheitsaussagen (1.4 / 5.1.3)** | Die App ersetzt keine ärztliche Beratung, die Phasenbeschreibungen sind vorsichtig formuliert und mit Belegstufe. Auf Nachfrage genaue Stellen nennen. |
+| **Abo-Angaben (3.1.2)** | Die Bezahlschranke enthält Preis, Laufzeit, automatische Verlängerung, Kündigungshinweis, „Käufe wiederherstellen", Links zu Nutzungsbedingungen und Datenschutz. |
+| **Datenschutz-Link kaputt (5.1.1)** | Website-Adressen prüfen (Phase 0). |
+| **App stürzt ab / lädt nicht** | Bei Fehlern den Bericht schicken. |
+| **Name zu ähnlich (4.1 / 5.2)** | Anderen Namen wählen, Untertitel anpassen. |
