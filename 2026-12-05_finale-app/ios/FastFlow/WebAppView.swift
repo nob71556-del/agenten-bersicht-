@@ -35,6 +35,10 @@ struct WebAppView: UIViewRepresentable {
         ) { [weak webView] _ in
             webView?.evaluateJavaScript("window.ffResume && window.ffResume()", completionHandler: nil)
         }
+        // Abo-Änderungen von außen (Verlängerung, Kündigung): Web-App prüft den Zugang neu.
+        context.coordinator.subTask = Subscription.listen { [weak webView] in
+            webView?.evaluateJavaScript("window.ffResume && window.ffResume()", completionHandler: nil)
+        }
         #if DEBUG
         if #available(iOS 16.4, *) { webView.isInspectable = true } // Safari > Entwickler zum Debuggen
         #endif
@@ -55,8 +59,10 @@ struct WebAppView: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate {
         let bridge = NativeBridge()
         var resumeObserver: NSObjectProtocol?
+        var subTask: Task<Void, Never>?
 
         deinit {
+            subTask?.cancel()
             if let resumeObserver { NotificationCenter.default.removeObserver(resumeObserver) }
         }
 

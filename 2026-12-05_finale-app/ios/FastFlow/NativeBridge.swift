@@ -15,6 +15,10 @@
 //    notifications.clear
 //    widget.update          { payload: String (JSON für die Homescreen-Widgets), waterDay: "JJJJ-MM-TT", water: Int }
 //    widget.pull            -> { day, water, known } (Wasserzähler, den das Widget evtl. erhöht hat)
+//    sub.status             -> { state: "trial"|"active"|"none", expires?, price?, trialEligible? }
+//    sub.purchase           -> { result: "success"|"cancelled"|"pending"|"unavailable"|"unverified"|"error" }
+//    sub.restore            -> { result: "ok"|"error" }
+//    sub.manage             öffnet Apples Abo-Verwaltung
 //
 
 import Foundation
@@ -80,6 +84,21 @@ final class NativeBridge: NSObject, WKScriptMessageHandlerWithReply {
 
         case "widget.pull":
             replyHandler(WidgetShare.pull(), nil)
+
+        case "sub.status":
+            Task { replyHandler(await Subscription.status(), nil) }
+
+        case "sub.purchase":
+            Task { replyHandler(await Subscription.purchase(), nil) }
+
+        case "sub.restore":
+            Task { replyHandler(await Subscription.restore(), nil) }
+
+        case "sub.manage":
+            Task { @MainActor in
+                await Subscription.manage()
+                replyHandler(true, nil)
+            }
 
         default:
             replyHandler(nil, "unknown type \(type)")

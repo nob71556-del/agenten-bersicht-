@@ -90,6 +90,28 @@ Sperrbildschirm: Sperrbildschirm gedrückt halten → **Anpassen** → Sperrbild
 - Tippst du im Wasser-Widget auf „+ 1 Glas“, übernimmt die App den Stand beim nächsten Öffnen.
 - Nach mehr als 16 Tagen ohne App-Start zeigen die Widgets „FastFlow öffnen“.
 
+## Abo: 7 Tage gratis, danach 9,99 € im Jahr
+
+Nach der Einrichtung sieht man eine Bezahlschranke („7 Tage gratis starten“). Ohne Abo und ohne Gratis-Woche
+kommt man nicht in die App. Apple verwaltet Testzeit, Zahlung und Verlängerung (StoreKit 2, `FastFlow/Subscription.swift`).
+Die App fragt nur den Status ab und speichert dazu nichts in deiner Datendatei, deine Daten bleiben also immer erhalten,
+auch wenn das Abo ausläuft. Nach dem Ablauf kommt die Schranke zurück, bis man wieder abonniert.
+„Käufe wiederherstellen“ und „Abo verwalten“ (Profil) sind eingebaut, Apple verlangt beides.
+
+**Testen in Xcode (ohne echtes Geld, ohne App-Store-Eintrag):**
+1. Product › Scheme › Edit Scheme › Run › Options › StoreKit Configuration › `FastFlow.storekit` wählen
+   (liegt in `Config/`; fehlt sie in der Liste: „Other…“ und die Datei aus `ios/Config` wählen).
+2. App starten, einrichten, auf „7 Tage gratis starten“ tippen. Der Kauf wird simuliert.
+3. Debug › StoreKit › Manage Transactions: dort Abo ablaufen lassen oder die Zeit beschleunigen, um die Schranke nach der Gratis-Woche zu sehen.
+
+**Für den echten Verkauf (alles in App Store Connect, braucht das bezahlte Developer-Konto):**
+- Verträge, Steuern und Bankverbindung ausfüllen („Paid Apps“-Vertrag).
+- Abo-Gruppe anlegen, darin ein Abo mit der **Produkt-ID `de.fastflow.gezeiten.jahr`** (steht in `Subscription.swift`),
+  Dauer 1 Jahr, Preis 9,99 €, Einführungsangebot „Gratis“ für 1 Woche.
+- Datenschutzerklärung online stellen und ihren Link in `webapp.html` bei `SUB_PRIVACY_URL` eintragen (in
+  `Web/webapp.html` und in der Datei darüber). Apple verlangt den Link in der App und im Store-Eintrag.
+- Der Preis in der App kommt von Apple und passt sich an, was du in App Store Connect einstellst.
+
 ## Aufbau
 
 | Pfad | Zweck |
@@ -97,16 +119,18 @@ Sperrbildschirm: Sperrbildschirm gedrückt halten → **Anpassen** → Sperrbild
 | `FastFlow/FastFlowApp.swift` | App-Start |
 | `FastFlow/WebAppView.swift` | Zeigt die mitgelieferte Oberfläche (offline) |
 | `FastFlow/NativeBridge.swift` | Mitteilungen, Haptik, Datei-Speicher, Datenübergabe an die Widgets |
+| `FastFlow/Subscription.swift` | Jahresabo mit 7 Gratis-Tagen (StoreKit 2) |
 | `FastFlow/Web/webapp.html` | Die komplette App-Oberfläche |
 | `FastFlowWidget/WidgetData.swift` | Daten lesen, Zustand je Zeitpunkt, Timeline |
 | `FastFlowWidget/TideTheme.swift` | Aussehen: Nachtmeer, Mond, Ring, Perle |
 | `FastFlowWidget/FastFlowWidgets.swift` | Die sieben Widgets und der Wasser-Knopf |
-| `Config/` | Berechtigungen (App Group) und Info.plist der Widget-Erweiterung |
+| `Config/` | Berechtigungen (App Group), Info.plist der Widget-Erweiterung, `FastFlow.storekit` zum Testen des Abos |
 
 Neue Dateien in `FastFlow` oder `FastFlowWidget` übernimmt Xcode automatisch.
 
 ## Bekannte Grenzen
 
+- **Abo nie auf einem echten Gerät geprüft:** Der Swift-Code ist nicht kompiliert, getestet ist nur die Oberfläche mit nachgebildeter Store-Antwort. Das Konfigurationsfile `FastFlow.storekit` ist von Hand geschrieben und kann in Xcode eine Korrektur brauchen.
 - **Kein Apple Health:** Gewicht wird von Hand eingetragen.
 - **App Store:** Apple lehnt Apps ab, die nur eine Webseite zeigen (Richtlinie 4.2). Diese App bringt ihre
   Oberfläche offline mit und hat native Mitteilungen, Haptik und Widgets. Das spricht für eine Zulassung,

@@ -265,6 +265,12 @@ svg.chart .pt { fill: var(--glow-2); opacity: .7; }
 .onboard .hero { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .onboard .hero .otterbtn { width: 150px; height: 150px; pointer-events: none; }
 .onboard h1 { font-size: 1.9rem; text-align: center; }
+.pwlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pwlist li { display: flex; gap: 10px; align-items: flex-start; }
+.pwlist li::before { content: "\2713"; color: var(--glow); font-weight: 700; }
+.pwfine { font-size: .78rem; line-height: 1.45; }
+.pwfine a { color: var(--glow); }
+.pwmsg { min-height: 1.3em; text-align: center; }
 .dots { display: flex; justify-content: center; gap: 8px; }
 .dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(147,180,185,.35); transition: width .35s, background .35s; }
 .dots i.on { width: 26px; background: var(--glow); }
@@ -479,6 +485,10 @@ button.mini { padding: 0 11px; min-height: 36px; min-width: 36px; border-radius:
 <!-- Onboarding -->
 <section class="onboard" id="onboard" hidden aria-label="Einrichtung">
   <div class="panel card" id="obPanel"></div>
+</section>
+
+<section class="onboard" id="paywall" hidden aria-label="FastFlow Abo">
+  <div class="panel card" id="pwPanel"></div>
 </section>
 
 <div class="app" id="app" hidden>
@@ -2102,6 +2112,8 @@ window.ffResume = async () => {
   if (!NATIVE || !state.profile || resumeBusy) return;
   resumeBusy = true;
   try {
+    await subCheck();
+    if (!subOk()) return;
     const r = await nativeCall({ type: 'widget.pull' }), day = dayKey(new Date());
     if (r && r.known && r.day === day && Number.isFinite(r.water) && r.water !== waterToday()) {
       if (r.water > 0) state.days.water[day] = r.water; else delete state.days.water[day];
@@ -2162,6 +2174,7 @@ function viewProfil() {
       <p class="small muted">Joker kann man nicht einstellen, nur verdienen. Du startest mit einem. Für je ${JOKER_EVERY} geschaffte Tage in Folge kommt einer dazu, höchstens ${JOKER_MAX} gleichzeitig. Verfehlst du einen Tag, verbraucht das einen Joker und deine Serie läuft weiter. Ohne Joker beginnt die Serie neu.</p></div>
     <div class="card"><h2>Gesundheit</h2>
       <p class="small">FastFlow ist nur für Erwachsene und ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten bitte vorher ärztlichen Rat einholen. Bei Schwindel, Unwohlsein oder starkem Hunger: Fasten beenden und etwas essen.</p></div>
+    ${subCard()}
     <div class="card"><h2>Speicher</h2><p class="small muted">${store.mode === 'db' ? 'Deine Daten liegen privat in deinem claude.ai-Konto.' : NATIVE ? 'Deine Daten liegen auf diesem iPhone und bleiben bei App-Updates erhalten.' : 'Deine Daten liegen in diesem Browser.'}${store.notice ? ' ' + esc(store.notice) : ''}</p></div>
   </div>`;
 }
@@ -2231,8 +2244,11 @@ $('obPanel').addEventListener('click', async e => {
     state.profile = { name: ob.name.trim().slice(0, 30), onboarded: true, since: Date.now() };
     state.plan = presetRules(ob.preset, ob.start); state.planSaved = true;
     try { await store.saveProfile(); await store.savePlan(); } catch (err) { toast('Speichern fehlgeschlagen, FastFlow läuft trotzdem'); }
-    $('onboard').hidden = true; showApp(); celebrate();
-    setTimeout(() => floSay(`Willkommen an Bord, ${state.profile.name}! Tipp mich an, wenn du mehr von mir hören willst. Ich hab immer was in meinem Notizbuch.`, { happy: true, level: 'event' }), 500);
+    $('onboard').hidden = true; await enterApp();
+    if (!$('app').hidden) {
+      celebrate();
+      setTimeout(() => floSay(`Willkommen an Bord, ${state.profile.name}! Tipp mich an, wenn du mehr von mir hören willst. Ich hab immer was in meinem Notizbuch.`, { happy: true, level: 'event' }), 500);
+    }
   }
 });
 
@@ -2264,11 +2280,94 @@ function renderView(animate = true) {
 function refresh() {
   if (!state.ready) return;
   if (!state.profile) { if (!$('app').hidden) showOnboarding(); return; }
+  if (NATIVE && !subOk()) return;
   if ($('app').hidden) { showApp(); return; }
   const active = document.activeElement;
   if (active && active.matches('input') && $('app').contains(active)) return; // Eingabe nicht unterbrechen
   renderView(false);
 }
+// ================= Abo (nur in der iOS-App) =================
+// 7 Tage gratis, danach Jahresabo. Apple verwaltet Testzeit und Zahlung, die App fragt nur den Status ab.
+const SUB_TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const SUB_PRIVACY_URL = ''; // Link zur Datenschutzerklärung hier eintragen, sobald sie online ist
+const SUB = { st: null, busy: false, msg: '' };
+async function subRefresh() {
+  if (!NATIVE) return null;
+  const r = await Promise.race([nativeCall({ type: 'sub.status' }), new Promise(res => setTimeout(() => res(null), 8000))]);
+  SUB.st = r && typeof r === 'object' && typeof r.state === 'string' ? r : { state: 'none', storeError: true };
+  return SUB.st;
+}
+const subOk = () => !NATIVE || (!!SUB.st && (SUB.st.state === 'active' || SUB.st.state === 'trial'));
+const subDate = ms => { const d = new Date(ms); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); };
+function renderPaywall() {
+  const s = SUB.st || {}, nm = esc(state.profile?.name || ''), price = s.price ? esc(s.price) : '';
+  const back = s.trialEligible === false, trial = !back;
+  const fine = price ? `${trial ? `7 Tage gratis, danach ${price} pro Jahr.` : `${price} pro Jahr.`} Das Abo verlängert sich jedes Jahr automatisch, bis du es kündigst. Kündigen geht jederzeit in den iPhone-Einstellungen unter deinem Namen › Abonnements, am besten mindestens 24 Stunden vor Ablauf. Bezahlt wird über deine Apple-ID.` : '';
+  $('pwPanel').innerHTML = `<div class="hero"><div class="otterbtn" data-otter></div>
+      <h1>${back ? `Schön, dass du wieder da bist, ${nm}` : `Deine 7 Tage gratis, ${nm}`}</h1></div>
+    <p style="text-align:center">${back ? 'Dein Zugang ist abgelaufen. Deine Daten sind sicher auf deinem iPhone gespeichert und warten auf dich.' : 'Probiere alles eine Woche lang aus. Heute zahlst du nichts.'}</p>
+    <ul class="pwlist"><li>Dein Plan mit eigenen Zeiten, für jeden Tag einzeln</li><li>Alle 7 Widgets für den Homescreen</li><li>Analyse, Wochenbilanz und Gewichtstrend</li><li>Körperphasen, Perlen, Ränge und Abzeichen</li><li>Flo an deiner Seite</li></ul>
+    ${price ? `<button type="button" class="primary" id="pwBuy" ${SUB.busy ? 'disabled' : ''}>${SUB.busy ? 'Einen Moment …' : trial ? '7 Tage gratis starten' : 'Jetzt abonnieren'}</button>`
+      : `<p class="small muted" style="text-align:center">Ich kann den Preis gerade nicht laden. Prüfe bitte deine Internetverbindung.</p><button type="button" class="primary" id="pwRetry" ${SUB.busy ? 'disabled' : ''}>Erneut versuchen</button>`}
+    <p class="small pwmsg" role="status" aria-live="polite">${esc(SUB.msg)}</p>
+    <button type="button" class="link" id="pwRestore" ${SUB.busy ? 'disabled' : ''}>Käufe wiederherstellen</button>
+    ${fine ? `<p class="pwfine muted">${fine}</p>` : ''}
+    <p class="pwfine muted"><a href="${SUB_TERMS_URL}">Nutzungsbedingungen</a>${SUB_PRIVACY_URL ? ` · <a href="${esc(SUB_PRIVACY_URL)}">Datenschutz</a>` : ''}</p>`;
+  mountOtters();
+}
+function showPaywall() {
+  closeSheet(true);
+  $('app').hidden = true; $('tabbar').hidden = true; $('buddy').hidden = true; $('onboard').hidden = true;
+  $('paywall').hidden = false; $('paywall').scrollTop = 0; renderPaywall();
+}
+/** Zugang prüfen: mit aktivem Abo oder Gratis-Woche in die App, sonst Bezahlschranke. */
+async function enterApp() {
+  if (NATIVE) { await subRefresh(); if (!subOk()) { showPaywall(); return; } }
+  $('paywall').hidden = true; showApp();
+}
+/** Bei jeder Rückkehr in die App: Zugang neu prüfen (Ablauf, Kündigung, Kauf auf anderem Gerät). */
+async function subCheck() {
+  if (!NATIVE || !state.profile || SUB.busy) return;
+  await subRefresh();
+  if (!subOk()) { if ($('paywall').hidden) showPaywall(); else renderPaywall(); }
+  else if (!$('paywall').hidden) { $('paywall').hidden = true; showApp(); }
+}
+async function subAfter(ok, welcome) {
+  await subRefresh();
+  if (subOk()) {
+    $('paywall').hidden = true; showApp(); celebrate();
+    if (welcome) setTimeout(() => floSay(`Du bist dabei, ${state.profile.name}! Ich freu mich auf unsere nächsten Gezeiten.`, { happy: true, level: 'event' }), 500);
+    return true;
+  }
+  SUB.msg = ok; renderPaywall(); return false;
+}
+$('pwPanel').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.disabled || SUB.busy) return;
+  if (b.id === 'pwRetry') { SUB.busy = true; SUB.msg = ''; renderPaywall(); await subRefresh(); SUB.busy = false; renderPaywall(); }
+  else if (b.id === 'pwBuy') {
+    SUB.busy = true; SUB.msg = ''; renderPaywall();
+    const r = await nativeCall({ type: 'sub.purchase' }), res = r && r.result;
+    SUB.busy = false;
+    const msgs = { cancelled: 'Kein Problem, ich warte hier auf dich.', pending: 'Der Kauf wartet noch auf Freigabe. Sobald er durch ist, geht es hier automatisch weiter.', unavailable: 'Der Store ist gerade nicht erreichbar. Bitte prüfe deine Verbindung und versuche es noch einmal.' };
+    if (res === 'success') await subAfter('Dein Kauf wird noch bestätigt. Tippe in einem Moment auf „Käufe wiederherstellen“.', true);
+    else { SUB.msg = msgs[res] || 'Das hat gerade nicht geklappt. Bitte versuche es noch einmal.'; renderPaywall(); }
+  }
+  else if (b.id === 'pwRestore') {
+    SUB.busy = true; SUB.msg = ''; renderPaywall();
+    const r = await nativeCall({ type: 'sub.restore' });
+    SUB.busy = false;
+    await subAfter(r && r.result === 'ok' ? 'Ich habe für diese Apple-ID kein aktives Abo gefunden.' : 'Das hat gerade nicht geklappt. Bitte versuche es noch einmal.', true);
+  }
+});
+function subCard() {
+  const s = SUB.st || {};
+  if (!NATIVE || !(s.state === 'trial' || s.state === 'active')) return '';
+  const line = s.state === 'trial'
+    ? `Deine 7 Gratis-Tage laufen bis ${subDate(s.expires)}. Danach geht es als Jahresabo weiter, wenn du nichts änderst. Kündigen geht jederzeit.`
+    : `Dein Jahresabo ist aktiv. Der aktuelle Zeitraum läuft bis ${subDate(s.expires)}.`;
+  return `<div class="card"><h2>Abo</h2><p class="small">${line}</p><button type="button" class="ghost" data-act="submanage">Abo verwalten</button></div>`;
+}
+
 function showOnboarding() {
   closeSheet(true);
   $('app').hidden = true; $('tabbar').hidden = true; $('buddy').hidden = true;
@@ -2280,10 +2379,10 @@ function showApp() {
   mountOtters(); renderView(); recordCompleted(); watchStage(); scheduleNative(); window.ffResume();
   setTimeout(() => floNext(currentView(), true), 700);
 }
-function boot() {
+async function boot() {
   state.ready = true;
+  if (state.profile) await enterApp(); else showOnboarding();
   const sp = $('splash'); if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500); }
-  if (state.profile) showApp(); else showOnboarding();
 }
 
 window.addEventListener('hashchange', () => { if (!state.profile) return; commitPlanTimes(); closeSheet(true); renderView(); floNext(currentView(), true); window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }); });
@@ -2359,6 +2458,7 @@ $('app').addEventListener('click', async e => {
     await store.putSession({ ...s, v: 2, start: ns, actualEnd: ne, plannedStart: s.plannedStart ?? s.start, target: sTarget(s), manual: true });
     toast('Zeiten gespeichert'); renderView(false);
   }
+  else if (b.dataset.act === 'submanage') nativeCall({ type: 'sub.manage' });
   else if (b.dataset.act === 'delw') { await store.remove(b.dataset.id); toast('Eintrag gelöscht'); renderView(false); }
   else if (b.id === 'saveName') {
     const v = $('nameInput').value.trim().slice(0, 30); if (!v) { toast('Bitte einen Namen eingeben'); return; }
