@@ -10,7 +10,8 @@ Stand: 13.12.2026. Entscheidung der Inhaberin: **iCloud-Sicherung/-Abgleich im n
 - Tests anpassen: `tests/cloudtest*`.
 
 ## Weitere offene Punkte
-- Ausdrückliche Einwilligung zur Verarbeitung von Gesundheitsangaben (Art. 9 DSGVO) prüfen lassen; aktuell stützt sich die Erklärung auf „freiwillige Eingabe".
+- **Entscheidung 13.12.2026:** Ausdrücklicher Einwilligungs-Haken (Art. 9 DSGVO) im Onboarding kommt im nächsten Release (eigener, nicht vorangekreuzter Haken, Zeitstempel lokal, Widerruf im Profil). Aktuell stützt sich die Erklärung auf „freiwillige Eingabe". Rechtsfrage an Fachperson: nötig, wenn Daten nur auf Gerät und in iCloud des Nutzers liegen?
+- Gespeicherte Daten laut Code: Vorname (max. 30 Zeichen), Gewicht (kg, Datum), Fastenzeiten/-plan, Tages-Anpassungen, Wasserzähler, Fortschritt. Nicht gespeichert: Größe, Alter, Geschlecht, Zielgewicht, Medikamente. Gewicht ist der klarste Gesundheitsdatenfall, der Rest eine Grauzone; vorerst alles vorsichtig als Gesundheitsangabe behandeln.
 - Datenschutzerklärung durch Fachperson prüfen lassen (Drittland-Hinweis zu Apple, Widerrufsrecht).
 - Händlerstatus (DSA): Status „In Prüfung"; erst veröffentlichen, wenn „Aktiv".
 - Kontakt-E-Mail vereinheitlichen (Impressum: kontakt@, Apple-DSA-Eintrag: verwaltung@).
