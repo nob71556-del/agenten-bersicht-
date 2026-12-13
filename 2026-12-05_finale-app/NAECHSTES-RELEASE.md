@@ -20,3 +20,12 @@ Stand: 13.12.2026. Entscheidung der Inhaberin: **iCloud-Sicherung/-Abgleich im n
 - Kein Komma vor „und" bei verbundenen Hauptsätzen (19 Stellen in App-Texten; Code-Kommentare unverändert).
 - Profil: „Flo sitzt oben rechts in der Kopfzeile und verdeckt nichts." wurde zu „Flo sitzt oben rechts in der Kopfzeile."
 - Tests nach der Änderung: abotest, flotest, resettest, cloudtest, offlinetest, speichertest bestanden.
+
+## Entscheidung Speicherung (13.12.2026)
+- iCloud (Key-Value-Sync) wird entfernt. Daten bleiben lokal mit iOS-Dateischutz (`.completeFileProtectionUntilFirstUserAuthentication`, `NativeBridge.swift` Zeile 209) und im Geräte-Backup von iOS.
+- Offen: `isExcludedFromBackup` setzen? Dann Datenverlust bei Gerätewechsel. Später entscheiden.
+- Nur falls Sync zurückkommt: Verschlüsselung vor dem Schreiben (AES-GCM mit CryptoKit, Schlüssel im iCloud-Schlüsselbund `kSecAttrSynchronizable`, Fallback für fehlenden Schlüsselbund nötig) oder CloudKit mit verschlüsselten Feldern. Nicht getestet.
+
+## Dateien
+- Datenschutz, Projektfassung: `veroeffentlichen/datenschutz.html`
+- Datenschutz, Live-Fassung mit Website-Template: `veroeffentlichen/datenschutz-live-mit-template.html` (Stand 13.12.2026, dies auf die Website hochladen)
