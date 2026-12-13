@@ -861,10 +861,10 @@ function floLines(view) {
       if (p < 0.15) pri.push(
         `Die Ebbe hat begonnen, ${name}. Ich bin an deiner Seite: Die Flut kommt ${dayWord(snap.end)} um ${endT} Uhr.`,
         `Neue Ebbe, neue Chance zu glänzen! Du packst das, ${name}.`,
-        `Schön, dass du dabei bist. Der Anfang ist oft der größte Schritt, und den hast du schon gemacht.`);
+        `Schön, dass du dabei bist. Der Anfang ist oft der größte Schritt und den hast du schon gemacht.`);
       else if (p < 0.5) pri.push(
         `Du bist schon ${hoursText(done)} unterwegs. Das ist richtig stark!`,
-        `Hunger kommt in Wellen und ebbt wieder ab. Ein Glas Wasser hilft vielen, und du hast das im Griff.`,
+        `Hunger kommt in Wellen und ebbt wieder ab. Ein Glas Wasser hilft vielen und du hast das im Griff.`,
         `Dein Körper arbeitet gerade ruhig im Hintergrund. Du darfst einfach du sein.`);
       else if (p < 0.85) pri.push(
         `Mehr als die Hälfte liegt hinter dir, ${name}. Du machst das großartig!`,
@@ -873,7 +873,7 @@ function floLines(view) {
       else pri.push(
         `Fast geschafft, ${name}! Noch ${hoursText(rem)}. Ich jubel schon mal leise.`,
         `Die Flut ist in Sicht. Du hast heute echtes Durchhaltevermögen gezeigt.`,
-        `Gleich ist es so weit, und ich bin richtig stolz auf dich.`);
+        `Gleich ist es so weit und ich bin richtig stolz auf dich.`);
       if (h >= 23 || h < 5) L.push(`Es ist spät. Schlaf zählt auch zur Fastenzeit, die entspannteste Strecke überhaupt. Gute Nacht und träum was Schönes!`);
       L.push(`Wasser, ungesüßter Tee und schwarzer Kaffee passen in die Fastenzeit. Ich hab's mir dick unterstrichen.`,
         `Ein tiefer Atemzug, ein Schluck Wasser, ein kurzer Spaziergang: Kleine Dinge machen die Ebbe leicht.`,
@@ -888,15 +888,15 @@ function floLines(view) {
         `Iss in Ruhe und mit Genuss. Dein Körper dankt es dir.`);
     }
     if (!state.sessions.length) pri.push(`Dein erstes Kapitel beginnt gerade! Ich bin gespannt und freue mich auf alles, was kommt.`);
-    if (MILESTONES.includes(st.days)) pri.unshift(`${st.days} Tage in Folge, ${name}! Das ist ein echter Meilenstein, und du hast ihn dir verdient.`);
+    if (MILESTONES.includes(st.days)) pri.unshift(`${st.days} Tage in Folge, ${name}! Das ist ein echter Meilenstein und du hast ihn dir verdient.`);
     else if (st.days >= 2) L.push(`Du hast es bisher super durchgehalten: ${st.days} Tage in Folge!`);
     if (st.days === 0 && state.sessions.length) pri.push(`Heute ist ein guter Tag für einen frischen Start. Ich glaube an dich, ${name}!`);
     if (lastS) L.push(sGoal(lastS)
       ? `Deine letzte Ebbe hast du geschafft. Ich erinnere mich gern daran!`
-      : `Deine letzte Ebbe dauerte ${hoursText(sFasted(lastS))}. Das ist richtig was wert, und heute geht's mit frischer Energie weiter.`);
+      : `Deine letzte Ebbe dauerte ${hoursText(sFasted(lastS))}. Das ist richtig was wert und heute geht's mit frischer Energie weiter.`);
     if (wk.fasted > 0) L.push(`Diese Woche hast du schon ${hoursText(Math.round(wk.fasted * 60))} gefastet. Das kann sich sehen lassen!`);
     if (wk.delta >= 30) L.push(`Ich hab nachgerechnet: Diese Woche hast du schon ${hoursText(wk.delta)} mehr gefastet als geplant. Stark!`);
-    else if (wk.delta <= -60 && wk.n) L.push(`Diese Woche hatte ihren eigenen Rhythmus, und du bist drangeblieben. Das ist es, was zählt.`);
+    else if (wk.delta <= -60 && wk.n) L.push(`Diese Woche hatte ihren eigenen Rhythmus und du bist drangeblieben. Das ist es, was zählt.`);
     if (state.days.ov[dayKey(real)]) L.push(`Du hast heute flexibel entschieden. Auf sich zu hören macht stark. Ich rechne mit deinen echten Zeiten.`);
     const w = waterToday();
     L.push(w >= 8 ? `Acht Gläser Wasser heute! Dein Körper sagt Danke.` : `Ein Glas Wasser zwischendurch fühlt sich gut an. Tipp im Widget einfach auf +1 Glas.`);
@@ -915,22 +915,22 @@ function floLines(view) {
       const r = report(analysePeriod, state.sessions, real), rw = rewards(), rate = r.n ? Math.round(r.ok / r.n * 100) : 0;
       if (r.n) pri.push(rate >= 80 ? `Starke ${rate} % deiner Phasen im Ziel, ${name}! Das ist richtig gut.`
         : rate >= 50 ? `${r.ok} von ${r.n} Phasen im Ziel. Das ist eine solide Basis, auf der du aufbaust.`
-        : `Du hast ${hoursText(Math.round(r.fasted * 60))} gefastet. Jeder Schritt zählt, und es werden mehr.`);
+        : `Du hast ${hoursText(Math.round(r.fasted * 60))} gefastet. Jeder Schritt zählt und es werden mehr.`);
       if (r.delta >= 5) L.push(`Unterm Strich hast du ${hoursText(r.delta)} mehr gefastet, als dein Plan vorsieht. Das zählt alles als Perlen!`);
       else if (r.delta <= -5 && r.fasted > 0) L.push(`Ich schreib's ohne Wertung auf: Du hast ${hoursText(Math.round(r.fasted * 60))} für dich gefastet. Pläne dürfen sich dem Leben anpassen.`);
-      L.push(rw.next ? `Du hast ${rw.pearls} Perlen gesammelt. Bis zum Rang „${rw.next.name}“ sind es noch ${rw.toNext}. Das schaffst du!` : `Gezeitenmeister! ${rw.pearls} Perlen. Ich bin sprachlos, und das passiert einem Otter selten.`);
+      L.push(rw.next ? `Du hast ${rw.pearls} Perlen gesammelt. Bis zum Rang „${rw.next.name}“ sind es noch ${rw.toNext}. Das schaffst du!` : `Gezeitenmeister! ${rw.pearls} Perlen. Ich bin sprachlos und das passiert einem Otter selten.`);
       const nb = rw.badges.find(b => !b.on); if (nb) L.push(`Nächstes Abzeichen in Sicht: „${nb.name}“, ${nb.desc}.`);
       L.push(r.streak.left > 0 ? `Du hast ${r.streak.left} ${r.streak.left === 1 ? 'Joker' : 'Joker'} als Rückenwind in der Tasche.`
         : `Den nächsten Joker verdienst du dir mit ${r.streak.nextIn} geschafften ${r.streak.nextIn === 1 ? 'Tag' : 'Tagen'} in Folge. Ich drück dir die Daumen!`);
     }
-    L.push(`Zahlen erzählen eine Geschichte, und deine handelt vom Dranbleiben.`);
+    L.push(`Zahlen erzählen eine Geschichte und deine handelt vom Dranbleiben.`);
   } else if (view === 'gewicht') {
     const pts = emaTrend(state.weights);
     if (pts.length < 2) pri.push(`Trag dein Gewicht ein, wann du magst. Ich zeichne daraus eine ruhige Trendlinie statt Tageszacken.`);
     else {
       const d = pts[pts.length - 1].trend - pts[0].trend;
       pri.push(d <= 0 ? `Dein Trend zeigt ${Math.abs(d).toFixed(1)} kg weniger seit dem ${ddmm(pts[0].date)}, schön gleichmäßig wie Ebbe und Flut.`
-        : `Das Gewicht schwankt von Tag zu Tag durch Wasser, Salz und Schlaf. Dein Trend ist ein Wegweiser, und du bist unterwegs.`);
+        : `Das Gewicht schwankt von Tag zu Tag durch Wasser, Salz und Schlaf. Dein Trend ist ein Wegweiser und du bist unterwegs.`);
     }
     L.push(`Am besten vergleichbar sind Messungen morgens nach dem Aufstehen. Hab ich gelesen!`,
       `Eine Zahl sagt nicht, wie viel du schon erreicht hast. Wie du dich fühlst, zählt genauso.`,
@@ -946,8 +946,8 @@ function floLines(view) {
     `Bei mir gibt's keine Rückschritte, sondern Umwege mit schöner Aussicht.`,
     `Dass du heute hier bist, zeigt, wie viel dir dein Wohlbefinden bedeutet.`,
     `Perfekt muss nichts sein. Du darfst dein eigenes Tempo gehen.`,
-    `Wenn ein Tag mal anders läuft: Morgen kommt die nächste Flut, und ich bin wieder da.`,
-    `Du bist mehr als jeder Plan, und ich mag dich genau so.`,
+    `Wenn ein Tag mal anders läuft: Morgen kommt die nächste Flut und ich bin wieder da.`,
+    `Du bist mehr als jeder Plan und ich mag dich genau so.`,
     `Seeotter halten beim Schlafen Pfoten, damit sie nicht abtreiben. Ich halt mich an dir fest!`,
     `Jede Welle bringt etwas Neues. Ich bin gespannt, was deine heute bringt.`);
   return { pri, pool: L };
@@ -1439,7 +1439,7 @@ function celebrateFast(s) {
     setTimeout(checkUnlocks, 2000);
   } else {
     pearlBurst(n);
-    floSay(`${hoursText(sFasted(s))} hast du gefastet, ${name}. Das ist richtig was wert, und dafür gibt's ${n} Perlen! Die nächste Ebbe kommt bestimmt, und ich bin wieder dabei.`, { level: 'event' });
+    floSay(`${hoursText(sFasted(s))} hast du gefastet, ${name}. Das ist richtig was wert und dafür gibt's ${n} Perlen! Die nächste Ebbe kommt bestimmt und ich bin wieder dabei.`, { level: 'event' });
   }
 }
 
@@ -1452,7 +1452,7 @@ const BODY = [
     what: 'Dein Körper verarbeitet die letzte Mahlzeit. Blutzucker und Insulin steigen an und sinken dann wieder.',
     ev: 'gut belegt', evLevel: 3 },
   { from: 4, to: 12, key: 'glycogen', title: 'Speicher anzapfen', short: '4–12 h',
-    what: 'Insulin ist gesunken. Die Leber gibt gespeicherten Zucker (Glykogen) frei, und der Fettabbau zieht langsam an.',
+    what: 'Insulin ist gesunken. Die Leber gibt gespeicherten Zucker (Glykogen) frei und der Fettabbau zieht langsam an.',
     ev: 'gut belegt', evLevel: 3 },
   { from: 12, to: 16, key: 'fat', title: 'Fettstoffwechsel', short: '12–16 h',
     what: 'Dein Körper nutzt mehr Fett als Energiequelle. Die Leber beginnt, Ketonkörper zu bilden – wie stark, ist von Mensch zu Mensch sehr verschieden.',
@@ -1499,7 +1499,7 @@ function bodyCard(snap) {
     return `<div class="card bodycard">
       <div class="row between"><h2>Was gerade im Körper passiert</h2>${EV_DOTS(3)}</div>
       ${cellScene('refuel')}
-      <p><b>Flut: Dein Körper tankt auf.</b> Nach dem Essen steigen Blutzucker und Insulin, und die Speicher (Glykogen) werden wieder gefüllt.</p>
+      <p><b>Flut: Dein Körper tankt auf.</b> Nach dem Essen steigen Blutzucker und Insulin und die Speicher (Glykogen) werden wieder gefüllt.</p>
       ${last ? `<p class="small muted">Letzte Ebbe: ${hoursText(sFasted(last))} · ${sGoal(last) ? `<span class="ok">geschafft, +${pearlsFor(last)} Perlen</span>` : `+${pearlsFor(last)} Perlen`}</p>` : ''}
     </div>`;
   }
@@ -1725,7 +1725,7 @@ async function runQuickAction(act) {
     }
     const over = pp && prevEnd ? Math.round((at(new Date(snap.cur.day), ns) - prevEnd) / 60000) - pp.target : 0;
     await setOverride(snap.cur.day, { start: ns }, over >= 180
-      ? { level: 'event', short: `Fasten bis ${fmtM(ns)} Uhr`, text: `Notiert bis ${fmtM(ns)} Uhr. Das sind dann ${hoursText(over)} mehr als geplant, richtig stark! Hör dabei gut auf deinen Körper. Essen ist jederzeit okay, und du darfst stolz auf dich sein.` }
+      ? { level: 'event', short: `Fasten bis ${fmtM(ns)} Uhr`, text: `Notiert bis ${fmtM(ns)} Uhr. Das sind dann ${hoursText(over)} mehr als geplant, richtig stark! Hör dabei gut auf deinen Körper. Essen ist jederzeit okay und du darfst stolz auf dich sein.` }
       : { short: `Du fastest weiter bis ${fmtM(ns)} Uhr`, text: `Du fastest weiter bis ${fmtM(ns)} Uhr. Die Extra-Zeit zählt als Perlen. Tipp auf „Ich esse jetzt schon“, sobald du isst.` });
   }
 }
@@ -2248,7 +2248,7 @@ function viewProfil() {
     <div class="card"><h2>Flo</h2>
       <p class="muted small">Wie viel soll der Seeotter erzählen?</p>
       <div class="row">${[['quiet', 'Ruhig'], ['chatty', 'Gesprächig'], ['off', 'Aus']].map(([k, l]) => `<button type="button" class="chip" data-flo="${k}" aria-pressed="${state.prefs.floMode === k}">${l}</button>`).join('')}</div>
-      <p class="small">${{ quiet: 'Flo sitzt oben rechts in der Kopfzeile und verdeckt nichts. Er meldet sich nur bei Meilensteinen, etwa wenn eine Fastenphase geschafft ist. Tipp ihn an, wenn du etwas hören möchtest.', chatty: 'Flo kommentiert auch Seitenwechsel und deine Eingaben. Seine Sprechblase erscheint kurz über der Leiste unten.', off: 'Flo ist ausgeblendet. Wichtige Rückmeldungen kommen als kurze Meldung oben.' }[state.prefs.floMode]}</p></div>
+      <p class="small">${{ quiet: 'Flo sitzt oben rechts in der Kopfzeile. Er meldet sich nur bei Meilensteinen, etwa wenn eine Fastenphase geschafft ist. Tipp ihn an, wenn du etwas hören möchtest.', chatty: 'Flo kommentiert auch Seitenwechsel und deine Eingaben. Seine Sprechblase erscheint kurz über der Leiste unten.', off: 'Flo ist ausgeblendet. Wichtige Rückmeldungen kommen als kurze Meldung oben.' }[state.prefs.floMode]}</p></div>
     <div class="card"><h2>Erinnerungen</h2>
       ${NATIVE ? `<div class="row between"><span><b>Mitteilungen</b><br><span class="muted small">Erinnerung, wenn dein Fenster öffnet und kurz bevor es schließt</span></span><label class="switch"><input type="checkbox" id="notifyToggle" ${notify.on ? 'checked' : ''} aria-label="Mitteilungen aktiv"><span></span></label></div>`
         : `<p class="muted small">So würde dich die iOS-App erinnern. Diese Webseite selbst kann keine Mitteilungen senden.</p>`}
@@ -2256,7 +2256,7 @@ function viewProfil() {
       <ul class="sess">${rem.length ? rem.map((r, k) => `<li style="animation-delay:${k * 40}ms"><span class="mono muted">${DAYS[dayIdx(r.at)]} ${ddmm(r.at)} · ${hhmm(r.at)}</span><b>${r.title}</b><span class="muted small">${r.body}</span></li>`).join('') : '<li class="muted">Keine Erinnerungen geplant.</li>'}</ul></div>
     <div class="card"><h2>Homescreen-Widgets</h2>
       ${NATIVE ? `<p class="small">Halte auf dem Homescreen eine freie Stelle gedrückt, tippe oben links auf „Bearbeiten“ und dann auf „Widget hinzufügen“. Suche nach „FastenWelle“.</p>`
-        : `<p class="small muted">Diese sieben Widgets gibt es in der iOS-App für den Homescreen. Hier siehst du eine nachgebaute Vorschau mit deinen Daten. Auf dem iPhone laufen Countdown und Fortschritt live, und der Wasser-Knopf zählt direkt im Widget.</p>`}
+        : `<p class="small muted">Diese sieben Widgets gibt es in der iOS-App für den Homescreen. Hier siehst du eine nachgebaute Vorschau mit deinen Daten. Auf dem iPhone laufen Countdown und Fortschritt live und der Wasser-Knopf zählt direkt im Widget.</p>`}
       ${homeWidgetPreview()}
       <p class="small muted">„Gezeiten“ gibt es auch für den Sperrbildschirm. Perlen, Serie und Bilanz aktualisieren sich, sobald du FastenWelle öffnest.</p></div>
     <div class="card"><h2>Serie & Joker</h2>
@@ -2423,7 +2423,7 @@ function askRestore(remote) {
   const el = openSheet(`<p class="eyebrow">Sicherung gefunden</p><h2>Willkommen zurück${sm.name ? ', ' + esc(sm.name) : ''}!</h2>
     <p class="muted">Ich habe einen gespeicherten Stand von dir gefunden, mit ${sm.sessions} Fastenphasen und ${sm.weights} Gewichtseinträgen. Möchtest du alles wiederherstellen?</p>
     <div class="row"><button type="button" class="primary" id="rsYes">Wiederherstellen</button><button type="button" class="ghost" data-close>Später entscheiden</button></div>
-    <p class="small muted">„Später“ lässt beide Stände zusammenfließen: Du behältst deine neuen Einstellungen, und der alte Verlauf kommt dazu.</p>`);
+    <p class="small muted">„Später“ lässt beide Stände zusammenfließen: Du behältst deine neuen Einstellungen und der alte Verlauf kommt dazu.</p>`);
   el.querySelector('#rsYes').addEventListener('click', () => {
     closeSheet(); applySnapshot(remote); state.device = { notifyOn: false }; silenceUnlocks(); store.saveLocal(); afterRemoteChange();
     toast('Sicherung wiederhergestellt');

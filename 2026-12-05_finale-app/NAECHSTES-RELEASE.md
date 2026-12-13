@@ -15,3 +15,8 @@ Stand: 13.12.2026. Entscheidung der Inhaberin: **iCloud-Sicherung/-Abgleich im n
 - Datenschutzerklärung durch Fachperson prüfen lassen (Drittland-Hinweis zu Apple, Widerrufsrecht).
 - Händlerstatus (DSA): Status „In Prüfung"; erst veröffentlichen, wenn „Aktiv".
 - Kontakt-E-Mail vereinheitlichen (Impressum: kontakt@, Apple-DSA-Eintrag: verwaltung@).
+
+## Textkorrekturen (bereits in `webapp.html` beider Kopien eingearbeitet, noch NICHT im eingereichten Build 1.0)
+- Kein Komma vor „und" bei verbundenen Hauptsätzen (19 Stellen in App-Texten; Code-Kommentare unverändert).
+- Profil: „Flo sitzt oben rechts in der Kopfzeile und verdeckt nichts." wurde zu „Flo sitzt oben rechts in der Kopfzeile."
+- Tests nach der Änderung: abotest, flotest, resettest, cloudtest, offlinetest, speichertest bestanden.
