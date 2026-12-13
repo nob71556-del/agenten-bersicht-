@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
     const p = await b.newPage({ viewport: { width: w, height: h } }); p.setDefaultTimeout(6000);
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto('file://' + process.argv[2]); await p.waitForTimeout(600);
-    await p.click('#obNext'); await p.fill('#obName', 'Noel'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.click('#obNext'); await p.click('#obNext'); await p.click('#obFinish'); await p.waitForTimeout(1200);
+    await p.click('#obNext'); await p.fill('#obName', 'Noel'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.check('#obConsent'); await p.click('#obNext'); await p.click('#obNext'); await p.click('#obFinish'); await p.waitForTimeout(1200);
     const line = [];
     for (const t of ['heute', 'plan', 'analyse', 'gewicht', 'profil']) {
       await p.click(`a[data-tab="${t}"]`); await p.waitForTimeout(600);

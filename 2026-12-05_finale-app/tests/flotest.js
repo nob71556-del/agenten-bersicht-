@@ -7,7 +7,7 @@ const BAD = /leider|\bnur\b|verfehl|versag|schlecht|fehler|zu wenig|verpasst|ach
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.clock.install({ time: new Date('2026-11-18T09:30:00Z') });
   await p.goto('file://' + process.argv[2]); await p.clock.runFor(700);
-  await p.click('#obNext'); await p.fill('#obName', 'Noel'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.click('#obNext'); await p.click('#obNext'); await p.click('#obFinish'); await p.clock.runFor(1200);
+  await p.click('#obNext'); await p.fill('#obName', 'Noel'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.check('#obConsent'); await p.click('#obNext'); await p.click('#obNext'); await p.click('#obFinish'); await p.clock.runFor(1200);
   const collect = async label => {
     const lines = await p.evaluate(() => { const out = []; for (const v of ['heute', 'plan', 'analyse', 'gewicht', 'profil']) for (const per of ['week', 'month']) { analysePeriod = per; const { pri, pool } = floLines(v); out.push(...pri, ...pool); } return out; });
     for (const t of lines) { seen.add(t); if (BAD.test(t)) { bad++; console.log('✗ [' + label + '] ' + t); } }

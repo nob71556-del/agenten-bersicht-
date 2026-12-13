@@ -35,13 +35,6 @@ struct WebAppView: UIViewRepresentable {
         ) { [weak webView] _ in
             webView?.evaluateJavaScript("window.ffResume && window.ffResume()", completionHandler: nil)
         }
-        // Ein anderes Gerät hat den Stand in iCloud geändert: abgleichen
-        context.coordinator.cloudObserver = NotificationCenter.default.addObserver(
-            forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: nil, queue: .main
-        ) { [weak webView] _ in
-            webView?.evaluateJavaScript("window.ffCloudChanged && window.ffCloudChanged()", completionHandler: nil)
-        }
-        NSUbiquitousKeyValueStore.default.synchronize()
         // Abo-Änderungen von außen (Verlängerung, Kündigung): Web-App prüft den Zugang neu.
         context.coordinator.subTask = Subscription.listen { [weak webView] in
             webView?.evaluateJavaScript("window.ffResume && window.ffResume()", completionHandler: nil)
@@ -67,11 +60,9 @@ struct WebAppView: UIViewRepresentable {
         let bridge = NativeBridge()
         var resumeObserver: NSObjectProtocol?
         var subTask: Task<Void, Never>?
-        var cloudObserver: NSObjectProtocol?
 
         deinit {
             subTask?.cancel()
-            if let cloudObserver { NotificationCenter.default.removeObserver(cloudObserver) }
             if let resumeObserver { NotificationCenter.default.removeObserver(resumeObserver) }
         }
 

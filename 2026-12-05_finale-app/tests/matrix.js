@@ -48,7 +48,7 @@ const AUDIT = () => {
       if (hostile) await p.addStyleTag({ content: 'input[type=time],input[type=date],input[type=datetime-local]{min-width:230px !important}' });
       await check('Einrichtung 1'); await p.click('#obNext'); await p.waitForTimeout(300);
       await p.fill('#obName', 'Maximilian-Alexander'); await check('Einrichtung 2 (Name)'); await p.click('#obNext'); await p.waitForTimeout(300);
-      await p.check('#obAdult'); await p.check('#obHealth'); await check('Einrichtung 3 (18+)'); await p.click('#obNext'); await p.waitForTimeout(300);
+      await p.check('#obAdult'); await p.check('#obHealth'); await p.check('#obConsent'); await check('Einrichtung 3 (18+)'); await p.click('#obNext'); await p.waitForTimeout(300);
       await check('Einrichtung 4 (Rhythmus)'); if (name.includes('320') || name.includes('430')) await p.screenshot({ path: `m_${w}_ob4.png`, fullPage: false });
       await p.click('#obNext'); await p.waitForTimeout(300); await check('Einrichtung 5'); await p.click('#obFinish'); await p.waitForTimeout(1600);
       await check('Heute'); if ([320, 430, 844, 768, 280].includes(w)) await p.screenshot({ path: `m_${w}_heute.png`, fullPage: true });

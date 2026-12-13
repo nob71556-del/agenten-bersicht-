@@ -16,8 +16,8 @@
 //    widget.update          { payload: String (JSON für die Homescreen-Widgets), waterDay: "JJJJ-MM-TT", water: Int }
 //    widget.pull            -> { day, water, known } (Wasserzähler, den das Widget evtl. erhöht hat)
 //    cloud.status           -> { signedIn, entitled, available }
-//    cloud.push             { value: String } -> { ok, error? }  (Zustand komprimiert in iCloud ablegen)
-//    cloud.pull             -> String? (Zustand aus iCloud)
+//    cloud.push             { value: String } -> { ok, error? }  (seit 1.0.1 ohne Funktion)
+//    cloud.pull             -> String? (seit 1.0.1 ohne Funktion)
 //    sub.status             -> { state: "trial"|"active"|"none", expires?, price?, trialEligible? }
 //    sub.purchase           -> { result: "success"|"cancelled"|"pending"|"unavailable"|"unverified"|"error" }
 //    sub.restore            -> { result: "ok"|"error" }
@@ -243,45 +243,12 @@ enum WidgetShare {
     }
 }
 
-// MARK: - iCloud-Abgleich (Schlüssel-Wert-Speicher)
+// MARK: - iCloud (seit 1.0.1 entfernt)
 
-/// Legt eine komprimierte Kopie des App-Zustands in iCloud ab. Sie gleicht sich mit allen Geräten derselben Apple-ID ab
-/// und steht auf einem neuen iPhone nach der Anmeldung bei iCloud wieder zur Verfügung, auch ohne Geräte-Backup.
-/// Voraussetzung ist die iCloud-Berechtigung der App (bezahltes Apple-Entwicklerkonto, siehe ios/README.md).
-/// Fehlt sie, meldet `status()` „nicht verfügbar“, und die App arbeitet mit Datei und Geräte-Backup weiter.
+/// Seit Version 1.0.1 gibt es keinen iCloud-Abgleich mehr. Die Daten bleiben lokal (iOS-Dateischutz) und im Geräte-Backup von iOS.
+/// Die Brücke bleibt bestehen und meldet „nicht verfügbar“; die Web-App arbeitet dann nur mit der lokalen Datei.
 enum CloudSnapshot {
-    static let key = "ff.snapshot"
-    private static let magic = Data("FF1".utf8)
-    /// iCloud erlaubt insgesamt 1 MB; wir bleiben deutlich darunter.
-    private static let maxBytes = 800_000
-    private static var store: NSUbiquitousKeyValueStore { NSUbiquitousKeyValueStore.default }
-
-    static func status() -> [String: Any] {
-        let signedIn = FileManager.default.ubiquityIdentityToken != nil
-        var entitled = false
-        if signedIn {
-            store.set(Date().timeIntervalSince1970, forKey: key + ".ping")
-            entitled = store.synchronize() && store.double(forKey: key + ".ping") > 0
-        }
-        return ["signedIn": signedIn, "entitled": entitled, "available": signedIn && entitled]
-    }
-
-    static func push(_ json: String) -> [String: Any] {
-        guard FileManager.default.ubiquityIdentityToken != nil else { return ["ok": false, "error": "signed_out"] }
-        guard let raw = json.data(using: .utf8),
-              let packed = try? (raw as NSData).compressed(using: .lzfse) as Data else { return ["ok": false, "error": "compress"] }
-        let value = magic + packed
-        guard value.count <= maxBytes else { return ["ok": false, "error": "too_large"] }
-        store.set(value, forKey: key)
-        store.set(Date().timeIntervalSince1970, forKey: key + ".at")
-        return ["ok": store.synchronize()]
-    }
-
-    static func pull() -> String? {
-        guard FileManager.default.ubiquityIdentityToken != nil,
-              let value = store.data(forKey: key), value.starts(with: magic) else { return nil }
-        let packed = Data(value.dropFirst(magic.count))
-        guard let raw = try? (packed as NSData).decompressed(using: .lzfse) as Data else { return nil }
-        return String(data: raw, encoding: .utf8)
-    }
+    static func status() -> [String: Any] { ["signedIn": false, "entitled": false, "available": false] }
+    static func push(_ json: String) -> [String: Any] { ["ok": false, "error": "removed"] }
+    static func pull() -> String? { nil }
 }

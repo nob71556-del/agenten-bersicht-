@@ -39,7 +39,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const ready = async dev => { await dev.page.waitForFunction(() => state.ready === true, null, { timeout: 15000 }); await sleep(300); };
   const info = dev => dev.page.evaluate(() => ({ snap: buildSnapshot(true), name: state.profile?.name ?? null, sessions: state.sessions.length, weights: state.weights.length, p0: state.plan[0].start, onb: !$('onboard').hidden, app: !$('app').hidden, sig: snapSig(snapNormalize(buildSnapshot(true))), cloudOn: cloud.status?.available }));
   const onboard = async (dev, name, start) => {
-    const p = dev.page; await p.click('#obNext'); await p.fill('#obName', name); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.click('#obNext');
+    const p = dev.page; await p.click('#obNext'); await p.fill('#obName', name); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.check('#obConsent'); await p.click('#obNext');
     if (start) await p.fill('#obStart', start); await p.click('#obNext'); await p.click('#obFinish'); await sleep(1500);
   };
   const addData = (dev, nS, nW) => dev.page.evaluate(async ([nS, nW]) => {

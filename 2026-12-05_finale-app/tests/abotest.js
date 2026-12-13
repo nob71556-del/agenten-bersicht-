@@ -23,7 +23,7 @@ let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? '
     await p.goto('file://' + process.argv[2]); await p.waitForFunction(() => state.ready === true); await p.waitForTimeout(500);
     return { p, ctx, errs };
   };
-  const onboard = async p => { await p.click('#obNext'); await p.fill('#obName', 'Noel'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.click('#obNext'); await p.fill('#obStart', '09:00'); await p.click('#obNext'); await p.click('#obFinish'); await p.waitForTimeout(1200); };
+  const onboard = async p => { await p.click('#obNext'); await p.fill('#obName', 'Noel'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.check('#obConsent'); await p.click('#obNext'); await p.fill('#obStart', '09:00'); await p.click('#obNext'); await p.click('#obFinish'); await p.waitForTimeout(1200); };
   const vis = p => p.evaluate(() => ({ pay: !$('paywall').hidden, app: !$('app').hidden, tab: !$('tabbar').hidden, txt: $('paywall').innerText, ovf: document.documentElement.scrollWidth > innerWidth + 1 }));
   const dismiss = async p => { for (let i = 0; i < 6; i++) { const u = await p.$('.unlock button'); if (!u) break; await u.click(); await p.waitForTimeout(450); } };
   const resume = async p => { await p.evaluate(() => window.ffResume()); await p.waitForTimeout(500); };

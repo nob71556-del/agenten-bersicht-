@@ -29,3 +29,7 @@ Stand: 13.12.2026. Entscheidung der Inhaberin: **iCloud-Sicherung/-Abgleich im n
 ## Dateien
 - Datenschutz, Projektfassung: `veroeffentlichen/datenschutz.html`
 - Datenschutz, Live-Fassung mit Website-Template: `veroeffentlichen/datenschutz-live-mit-template.html` (Stand 13.12.2026, dies auf die Website hochladen)
+
+
+## Stand 13.12.2026: Version 1.0.1 vorbereitet (im Repo, nicht gebaut)
+Änderungen: iCloud-Code und Entitlement entfernt, Einwilligungs-Haken (#obConsent) mit Zeitstempel, Textkorrekturen, Version 1.0.1 / Build 2, Tests angepasst. Unterlagen: veroeffentlichen/1.0.1/ (Datenschutz, Support, Anmerkungen EN, Neuerungen DE, CHECKLISTE.md).

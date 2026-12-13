@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   await p.goto('file://' + process.argv[2]); await p.waitForTimeout(800);
   await p.click('#obNext'); await p.waitForTimeout(300);
   await p.fill('#obName', 'Mia'); await p.click('#obNext'); await p.waitForTimeout(300);
-  await p.check('#obAdult'); await p.check('#obHealth'); await p.click('#obNext'); await p.waitForTimeout(300);
+  await p.check('#obAdult'); await p.check('#obHealth'); await p.check('#obConsent'); await p.click('#obNext'); await p.waitForTimeout(300);
   await p.click('#obNext'); await p.waitForTimeout(300);
   await p.click('#obFinish'); await p.waitForTimeout(1600);
   await dismiss();

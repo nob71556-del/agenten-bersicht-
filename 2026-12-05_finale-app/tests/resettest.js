@@ -9,7 +9,7 @@ let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? '
   await p.exposeFunction('__bridge', async m => { if (m.type === 'storage.get') return stored; if (m.type === 'storage.set') { stored = m.value; return true; } if (m.type === 'sub.status') return { state: 'active', expires: Date.now() + 9e9 }; return true; });
   await p.addInitScript(() => { window.webkit = { messageHandlers: { fastflow: { postMessage: m => window.__bridge(m) } } }; });
   await p.goto('file://' + process.argv[2]); await p.waitForFunction(() => state.ready === true); await p.waitForTimeout(400);
-  await p.click('#obNext'); await p.fill('#obName', 'Noel'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.click('#obNext'); await p.fill('#obStart', '09:00'); await p.click('#obNext'); await p.click('#obFinish'); await p.waitForTimeout(1500);
+  await p.click('#obNext'); await p.fill('#obName', 'Noel'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.check('#obConsent'); await p.click('#obNext'); await p.fill('#obStart', '09:00'); await p.click('#obNext'); await p.click('#obFinish'); await p.waitForTimeout(1500);
   await p.evaluate(async () => { for (let k = 1; k <= 5; k++) { const e = new Date(2026, 10, 10 + k, 12).getTime(); await store.putSession({ id: 's_x' + k, v: 2, start: e - 16 * 3600000, actualEnd: e, plannedStart: e - 16 * 3600000, plannedEnd: e, target: 960, manual: true }); } await store.putWeight({ id: 'w_1', date: Date.now() - 86400000, kg: 78.4 }); });
   await p.waitForTimeout(500);
   const dismiss = async () => { for (let i = 0; i < 6; i++) { const u = await p.$('.unlock button'); if (!u) break; await u.click(); await p.waitForTimeout(450); } };
@@ -41,13 +41,13 @@ let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? '
   const file = JSON.parse(stored);
   T('Gespeicherter Stand ist leer, mit Reset-Marke', !file.profile && file.sessions.length === 0 && file.weights.length === 0 && file.meta.resetAt > 0, JSON.stringify(file.meta));
   // Neu einrichten: nichts Altes kommt zurück
-  await p.click('#obNext'); await p.fill('#obName', 'Frisch'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.click('#obNext'); await p.fill('#obStart', '08:00'); await p.click('#obNext'); await p.click('#obFinish'); await p.waitForTimeout(1500);
+  await p.click('#obNext'); await p.fill('#obName', 'Frisch'); await p.click('#obNext'); await p.check('#obAdult'); await p.check('#obHealth'); await p.check('#obConsent'); await p.click('#obNext'); await p.fill('#obStart', '08:00'); await p.click('#obNext'); await p.click('#obFinish'); await p.waitForTimeout(1500);
   const again = await counts(); T('Neu eingerichtet: leer, neuer Name', again.s === 0 && again.w === 0 && again.n === 'Frisch', JSON.stringify(again));
   await p.waitForTimeout(500); const f2 = JSON.parse(stored); T('Datei danach: nur der neue Stand', f2.profile.name === 'Frisch' && f2.sessions.length === 0);
   T('Keine JS-Fehler', errs.length === 0, errs.join());
   // Browser-Version ohne iOS: ebenfalls zwei Schritte
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await c2.newPage(); await q.goto('file://' + process.argv[2]); await q.waitForFunction(() => state.ready === true); await q.waitForTimeout(400);
-  await q.click('#obNext'); await q.fill('#obName', 'Web'); await q.click('#obNext'); await q.check('#obAdult'); await q.check('#obHealth'); await q.click('#obNext'); await q.click('#obNext'); await q.click('#obFinish'); await q.waitForTimeout(1500);
+  await q.click('#obNext'); await q.fill('#obName', 'Web'); await q.click('#obNext'); await q.check('#obAdult'); await q.check('#obHealth'); await q.check('#obConsent'); await q.click('#obNext'); await q.click('#obNext'); await q.click('#obFinish'); await q.waitForTimeout(1500);
   const qd = async () => { for (let i = 0; i < 6; i++) { const u = await q.$('.unlock button'); if (!u) break; await u.click(); await q.waitForTimeout(450); } };
   await qd(); await q.click('a[data-tab="profil"]'); await q.waitForTimeout(500);
   T('Browser-Version: Zurücksetzen ebenfalls mit zwei Schritten', !!(await q.$('#resetStart')) && await (async () => { await tapReset(q); await q.waitForTimeout(300); await q.click('#rsNext'); await q.waitForTimeout(300); const ok = /Letzte Warnung/.test(await q.evaluate(() => document.querySelector('.sheet').innerText)); await q.click('.sheet [data-close]'); return ok; })());

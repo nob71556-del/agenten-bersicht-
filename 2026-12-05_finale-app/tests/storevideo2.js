@@ -60,7 +60,7 @@ function tap(x,y){const t=$('tap');t.style.left=x+'px';t.style.top=y+'px';t.clas
   await p.evaluate(() => { $('phone').style.transition = 'none'; $('phone').className = 'up'; });
   const dismiss = async () => { for (let i = 0; i < 6; i++) { const u = await fr.$('.unlock button'); if (!u) break; await u.click(); await p.waitForTimeout(350); } };
   await fr.click('#obNext'); await p.waitForTimeout(300); await fr.fill('#obName', 'Mia'); await fr.click('#obNext'); await p.waitForTimeout(300);
-  await fr.check('#obAdult'); await fr.check('#obHealth'); await fr.click('#obNext'); await p.waitForTimeout(300); await fr.click('#obNext'); await p.waitForTimeout(300);
+  await fr.check('#obAdult'); await fr.check('#obHealth'); await fr.check('#obConsent'); await fr.click('#obNext'); await p.waitForTimeout(300); await fr.click('#obNext'); await p.waitForTimeout(300);
   await fr.click('#obFinish'); await p.waitForTimeout(1600); await dismiss();
   await fr.evaluate(async () => {
     const real = new Date();

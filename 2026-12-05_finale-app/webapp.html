@@ -2272,7 +2272,7 @@ function viewProfil() {
 }
 
 // ================= Onboarding =================
-const ob = { step: 0, name: '', adult: false, health: false, preset: 'p16', start: PRESETS.p16.start, blocked: false };
+const ob = { step: 0, name: '', adult: false, health: false, consent: false, preset: 'p16', start: PRESETS.p16.start, blocked: false };
 const obTimeRow = () => PRESETS[ob.preset].fixed ? '' : `<div class="obtime"><label class="field">Essen ab<span class="tf"><input type="time" id="obStart" value="${fmtM(ob.start)}"></span></label><p class="small" id="obEnd">bis <b>${fmtM((ob.start + PRESETS[ob.preset].len) % 1440)} Uhr</b> · ${PRESETS[ob.preset].sub}</p></div>`;
 function renderOnboarding() {
   const p = $('obPanel');
@@ -2294,7 +2294,8 @@ function renderOnboarding() {
     html = `<div class="hero"><h1>Kurz und wichtig, ${esc(ob.name.trim())}</h1></div>
       <label class="check"><input type="checkbox" id="obAdult" ${ob.adult ? 'checked' : ''}><span>Ich bin <b>mindestens 18 Jahre alt</b>.</span></label>
       <label class="check"><input type="checkbox" id="obHealth" ${ob.health ? 'checked' : ''}><span>Ich weiß: FastenWelle ersetzt keine ärztliche Beratung. Bei Schwangerschaft, Stillzeit, Essstörungen (auch früher), Diabetes oder regelmäßigen Medikamenten spreche ich vorher mit einer Ärztin oder einem Arzt.</span></label>
-      ${dots}<div class="row between"><button type="button" class="ghost" id="obPrev">Zurück</button><button type="button" class="primary" id="obNext" ${ob.adult && ob.health ? '' : 'disabled'}>Weiter</button></div>
+      <label class="check"><input type="checkbox" id="obConsent" ${ob.consent ? 'checked' : ''}><span>Ich willige ausdrücklich ein, dass FastenWelle meine Gesundheitsangaben (zum Beispiel Gewicht, Fastenzeiten und Wasser) auf diesem Gerät speichert und verarbeitet. Die Angaben werden nicht an den Anbieter übertragen. Ich kann meine Einwilligung jederzeit widerrufen: Im Profil löscht „Alles zurücksetzen“ alle Angaben. Mehr steht in der <a href="https://www.liebhaberei-design.de/fastenwelle/datenschutz.html">Datenschutzerklärung</a>.</span></label>
+      ${dots}<div class="row between"><button type="button" class="ghost" id="obPrev">Zurück</button><button type="button" class="primary" id="obNext" ${ob.adult && ob.health && ob.consent ? '' : 'disabled'}>Weiter</button></div>
       <button type="button" class="link" id="obMinor">Ich bin jünger als 18</button>`;
   } else if (ob.step === 3) {
     html = `<div class="hero"><h1>Welcher Rhythmus passt zu dir?</h1><p class="muted">Wähle eine Vorlage und deine Uhrzeit. Später kannst du jeden Tag einzeln ändern.</p></div>
@@ -2318,7 +2319,8 @@ $('obPanel').addEventListener('input', e => {
 $('obPanel').addEventListener('change', e => {
   if (e.target.id === 'obAdult') ob.adult = e.target.checked;
   if (e.target.id === 'obHealth') ob.health = e.target.checked;
-  const n = $('obNext'); if (n && ob.step === 2) n.disabled = !(ob.adult && ob.health);
+  if (e.target.id === 'obConsent') ob.consent = e.target.checked;
+  const n = $('obNext'); if (n && ob.step === 2) n.disabled = !(ob.adult && ob.health && ob.consent);
 });
 $('obPanel').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -2334,6 +2336,7 @@ $('obPanel').addEventListener('click', async e => {
   else if (b.id === 'obFinish') {
     b.disabled = true;
     state.profile = { name: ob.name.trim().slice(0, 30), onboarded: true, since: Date.now() };
+    lsSet('ff-consent-at', String(Date.now())); // Nachweis der Einwilligung (lokal)
     state.plan = presetRules(ob.preset, ob.start); state.planSaved = true;
     try { await store.saveProfile(); await store.savePlan(); } catch (err) { toast('Speichern fehlgeschlagen, FastenWelle läuft trotzdem'); }
     $('onboard').hidden = true; await enterApp();
@@ -2553,7 +2556,7 @@ function subCard() {
 function showOnboarding() {
   closeSheet(true);
   $('app').hidden = true; $('tabbar').hidden = true; $('buddy').hidden = true;
-  Object.assign(ob, { step: 0, name: '', adult: false, health: false, preset: 'p16', start: PRESETS.p16.start, blocked: false });
+  Object.assign(ob, { step: 0, name: '', adult: false, health: false, consent: false, preset: 'p16', start: PRESETS.p16.start, blocked: false });
   $('onboard').hidden = false; renderOnboarding();
 }
 function showApp() {
