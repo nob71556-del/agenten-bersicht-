@@ -34,3 +34,9 @@ Stand: 13.12.2026. Entscheidung der Inhaberin: **iCloud-Sicherung/-Abgleich im n
 ## Stand 13.12.2026: Version 1.0.1 vorbereitet (im Repo, nicht gebaut)
 Änderungen: iCloud-Code und Entitlement entfernt, Einwilligungs-Haken (#obConsent) mit Zeitstempel, Textkorrekturen, Version 1.0.1 / Build 2, Tests angepasst. Unterlagen: veroeffentlichen/1.0.1/ (Datenschutz, Support, Anmerkungen EN, Neuerungen DE, CHECKLISTE.md).
 Nachtrag 14.12.2026: Einwilligung wird für Altnutzer beim ersten Start nachgeholt (Fenster, nicht wegtippbar; „Ablehnen“ löscht alles). Neuer Test tests/consenttest.js. Offen: Löschung der alten iCloud-Kopie (nicht gebaut).
+
+## Merken: Preis in Dollar und Anmeldefenster beim Testen in Xcode (14.12.2026)
+Ursache (vom Nutzer bestätigt): In Xcode war keine StoreKit Configuration gewählt. Dann fragt die App den echten Sandbox-Store: Preis in US-Dollar (8,99 $) und das Fenster „Bei Apple Account anmelden“. Kein Fehler im Code (Subscription.swift, FastFlow.storekit unverändert seit 1.0).
+Lösung zum Testen: Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration → FastFlow.storekit (Simulator zeigt dann 9,99 €). Gilt nur für Xcode-Läufe, nicht für Archive/TestFlight/App Store.
+Beobachtung: Auf dem echten iPhone per Kabel erscheint mit gewählter StoreKit-Konfiguration kein Abo (Ursache offen; Code nicht geändert). Echter Preis zeigt sich in TestFlight.
+Wenn der Preis in Dollar erscheint oder das Anmeldefenster kommt: zuerst diese Einstellung prüfen.
