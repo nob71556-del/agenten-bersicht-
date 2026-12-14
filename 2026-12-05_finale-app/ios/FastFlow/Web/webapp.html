@@ -1646,12 +1646,12 @@ const signed = m => (m >= 5 ? '+' : m <= -5 ? '−' : '±') + hoursText(Math.abs
 
 // ---------- Sheets (Fenster von unten) ----------
 let sheetEl = null;
-function openSheet(html) {
+function openSheet(html, blocking = false) {
   closeSheet(true);
   const o = document.createElement('div'); o.className = 'sheetwrap';
   o.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
   document.body.appendChild(o); sheetEl = o; floHide();
-  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeSheet(); });
+  if (!blocking) o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeSheet(); });
   return o.firstElementChild;
 }
 function closeSheet(instant = false) {
@@ -2536,7 +2536,7 @@ function doReset() {
   Object.assign(state, { profile: null, planSaved: false, sessions: [], weights: [], plan: presetRules('p16'), tomb: {}, extra: {}, device: { notifyOn: false } });
   setDays(null); setPrefs(null); seenRewards = null;
   state.meta = { t: { plan: 0, profile: 0, days: 0, prefs: 0 }, resetAt: stamp, savedAt: stamp }; // „Zurückgesetzt“ gilt auch für iCloud und andere Geräte
-  notify.on = false; lsSet('ff-notify-on', '0'); scheduleNative(); store.saveLocal();
+  notify.on = false; lsSet('ff-notify-on', '0'); lsSet('ff-consent-at', ''); scheduleNative(); store.saveLocal();
   if (NATIVE && cloud.status?.available) cloud.push();
   location.hash = '#heute'; showOnboarding();
 }
@@ -2565,9 +2565,22 @@ function showApp() {
   mountOtters(); renderView(); recordCompleted(); watchStage(); scheduleNative(); window.ffResume();
   setTimeout(() => floNext(currentView(), true), 700);
 }
+/** Wer die App schon vor 1.0.1 eingerichtet hat, hat die ausdrückliche Einwilligung noch nicht gegeben: einmal nachholen. */
+function askConsentIfMissing() {
+  if (!state.profile || lsGet('ff-consent-at')) return;
+  const el = openSheet(`<p class="eyebrow">Datenschutz</p><h2>Deine Einwilligung</h2>
+    <p>FastenWelle speichert Gesundheitsangaben (zum Beispiel Gewicht, Fastenzeiten und Wasser) nur auf diesem Gerät und überträgt sie nicht an den Anbieter. Dafür brauchen wir deine ausdrückliche Einwilligung.</p>
+    <label class="check"><input type="checkbox" id="rcBox"><span>Ich willige ausdrücklich ein, dass FastenWelle meine Gesundheitsangaben auf diesem Gerät speichert und verarbeitet. Ich kann meine Einwilligung jederzeit widerrufen: Im Profil löscht „Alles zurücksetzen“ alle Angaben. Mehr steht in der <a href="https://www.liebhaberei-design.de/fastenwelle/datenschutz.html">Datenschutzerklärung</a>.</span></label>
+    <div class="row"><button type="button" class="primary" id="rcYes" disabled>Einwilligen und weiter</button><button type="button" class="danger" id="rcNo">Ablehnen und alles löschen</button></div>
+    <p class="small muted">Ohne Einwilligung kann die App nicht genutzt werden. „Ablehnen“ löscht alle Angaben auf diesem Gerät.</p>`, true);
+  const box = el.querySelector('#rcBox'), yes = el.querySelector('#rcYes');
+  box.addEventListener('change', () => { yes.disabled = !box.checked; });
+  yes.addEventListener('click', () => { if (!box.checked) return; lsSet('ff-consent-at', String(Date.now())); closeSheet(); });
+  el.querySelector('#rcNo').addEventListener('click', doReset);
+}
 async function boot() {
   state.ready = true;
-  if (state.profile) await enterApp(); else showOnboarding();
+  if (state.profile) { await enterApp(); askConsentIfMissing(); } else showOnboarding();
   const sp = $('splash'); if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.remove(), 500); }
 }
 

@@ -19,7 +19,7 @@ let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? '
       if (m.type === 'sub.restore') return { result: sub.restore };
       return true;
     });
-    if (native) await p.addInitScript(() => { window.webkit = { messageHandlers: { fastflow: { postMessage: m => window.__bridge(m) } } }; });
+    if (native) await p.addInitScript(() => { try { localStorage.setItem('ff-consent-at', '1'); } catch (e) {} window.webkit = { messageHandlers: { fastflow: { postMessage: m => window.__bridge(m) } } }; });
     await p.goto('file://' + process.argv[2]); await p.waitForFunction(() => state.ready === true); await p.waitForTimeout(500);
     return { p, ctx, errs };
   };

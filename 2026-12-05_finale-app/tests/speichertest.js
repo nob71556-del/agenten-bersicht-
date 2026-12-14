@@ -9,7 +9,7 @@ let fails = 0; const T = (n, c, x = '') => { if (!c) fails++; console.log((c ? '
     stored = initial; const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); p.setDefaultTimeout(8000);
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.exposeFunction('__bridge', async m => { calls.push(m.type); if (m.type === 'storage.get') return stored; if (m.type === 'storage.set') { try { JSON.parse(m.value); stored = m.value; return true; } catch (e) { return false; } } if (m.type === 'sub.status') return { state: 'active', expires: Date.now() + 86400000 * 300 }; return true; });
-    await p.addInitScript(() => { window.webkit = { messageHandlers: { fastflow: { postMessage: m => window.__bridge(m) } } }; });
+    await p.addInitScript(() => { try { localStorage.setItem('ff-consent-at', '1'); } catch (e) {} window.webkit = { messageHandlers: { fastflow: { postMessage: m => window.__bridge(m) } } }; });
     await p.goto('file://' + process.argv[2]); await p.waitForFunction(() => state.ready === true); await p.waitForTimeout(400);
     return { p, ctx, errs };
   };

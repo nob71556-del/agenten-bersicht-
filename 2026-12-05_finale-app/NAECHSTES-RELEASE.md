@@ -33,3 +33,4 @@ Stand: 13.12.2026. Entscheidung der Inhaberin: **iCloud-Sicherung/-Abgleich im n
 
 ## Stand 13.12.2026: Version 1.0.1 vorbereitet (im Repo, nicht gebaut)
 Änderungen: iCloud-Code und Entitlement entfernt, Einwilligungs-Haken (#obConsent) mit Zeitstempel, Textkorrekturen, Version 1.0.1 / Build 2, Tests angepasst. Unterlagen: veroeffentlichen/1.0.1/ (Datenschutz, Support, Anmerkungen EN, Neuerungen DE, CHECKLISTE.md).
+Nachtrag 14.12.2026: Einwilligung wird für Altnutzer beim ersten Start nachgeholt (Fenster, nicht wegtippbar; „Ablehnen“ löscht alles). Neuer Test tests/consenttest.js. Offen: Löschung der alten iCloud-Kopie (nicht gebaut).

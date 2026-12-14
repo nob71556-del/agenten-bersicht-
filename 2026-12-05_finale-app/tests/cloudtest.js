@@ -29,7 +29,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         default: return true;
       }
     });
-    await p.addInitScript(() => { window.webkit = { messageHandlers: { fastflow: { postMessage: m => window.__bridge(m) } } }; });
+    await p.addInitScript(() => { try { localStorage.setItem('ff-consent-at', '1'); } catch (e) {} window.webkit = { messageHandlers: { fastflow: { postMessage: m => window.__bridge(m) } } }; });
     dev.page = p; dev.ctx = ctx;
     await p.goto('file://' + FILE);
     return dev;
