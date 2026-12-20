@@ -598,6 +598,9 @@ svg.chart .trend { filter: none; }
 @keyframes pearlglow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 .tiptext { font-weight: 600; font-size: 22px; line-height: 1.3; color: var(--moon); }
 .wtip { background: var(--card); }
+.wtip[data-tipnext] { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+.wtip[data-tipnext]:active { transform: scale(.985); }
+.wtip .tiphint { margin: 12px 0 0; font-size: 13px; }
 .moonsvg { filter: none; }
 
 /* Tab-Leiste */
@@ -2055,20 +2058,33 @@ const BADGE_PROG = {
   first: c => [c.goals, 1, 'Phasen'], s3: c => [c.best, 3, 'Tagen'], s7: c => [c.best, 7, 'Tagen'], s14: c => [c.best, 14, 'Tagen'], s30: c => [c.best, 30, 'Tagen'],
   h50: c => [c.hours, 50, 'Stunden'], h150: c => [c.hours, 150, 'Stunden'], h500: c => [c.hours, 500, 'Stunden'], deep: c => [c.longest, 20, 'Stunden'], scale: c => [c.weights, 5, 'Einträgen'],
 };
-const TIPS = [
-  'Wasser, ungesüßter Tee und schwarzer Kaffee passen in die Fastenzeit.',
-  'Hunger kommt meist in Wellen und lässt nach einer Weile wieder nach.',
-  'Seeotter haben das dichteste Fell aller Tiere.',
-  'Ebbe und Flut entstehen vor allem durch die Anziehungskraft des Mondes.',
-  'Zwischen Hochwasser und Niedrigwasser liegen gut sechs Stunden.',
-  'Zu wenig Schlaf kann den Appetit steigern. Ausgeschlafen fastet es sich leichter.',
-  'Seeotter knacken Muscheln mit Steinen – sie benutzen Werkzeug.',
-  'Eiweiß sättigt meist stärker als Kohlenhydrate oder Fett.',
-  'Bei Springflut stehen Sonne, Mond und Erde in einer Linie.',
-  'Seeotter halten sich beim Schlafen manchmal an den Pfoten, um nicht abzutreiben.',
-  'Ein Plan, den du gut halten kannst, bringt mehr als ein perfekter, der dich stresst.',
-  'Schlaf zählt zur Fastenzeit – die entspannteste Strecke überhaupt.',
+// Flos Notizbuch: Notizen in Flos Stimme. c = wann sie passen: f Fastenzeit (Ebbe), e Essenszeit (Flut), n Nacht, * immer.
+const NOTES = [
+  { c: 'f', t: 'Wasser, ungesüßter Tee und schwarzer Kaffee passen in die Fastenzeit. Ich hab es mir dick unterstrichen.' },
+  { c: 'f', t: 'Hunger kommt meist in Wellen und lässt nach einer Weile wieder nach. Ein Glas Wasser hilft vielen.' },
+  { c: 'f', t: 'Ausgeschlafen fastet es sich leichter. Müdigkeit kann den Appetit steigern.' },
+  { c: 'e', t: 'Eiweiß sättigt meist stärker als Kohlenhydrate oder Fett. Das hab ich mir fürs Essensfenster notiert.' },
+  { c: 'e', t: 'Iss in Ruhe und mit Genuss. Das Sättigungsgefühl meldet sich nach einer Weile, und ich warte gern mit dir.' },
+  { c: 'n', t: 'Schlaf zählt zur Fastenzeit, die entspannteste Strecke überhaupt. Gute Nacht von mir!' },
+  { c: '*', t: 'Seeotter haben das dichteste Fell aller Tiere. Ich pflege meins jeden Tag.' },
+  { c: '*', t: 'Seeotter knacken Muscheln mit Steinen. Sie benutzen Werkzeug, genau wie ich meinen Stift.' },
+  { c: '*', t: 'Seeotter halten sich beim Schlafen manchmal an den Pfoten, damit sie nicht abtreiben. Ich halt mich an dir fest!' },
+  { c: '*', t: 'Ebbe und Flut entstehen vor allem durch die Anziehungskraft des Mondes. Deshalb schau ich ihm so gern zu.' },
+  { c: '*', t: 'Zwischen Hochwasser und Niedrigwasser liegen gut sechs Stunden. Ich hab nachgezählt.' },
+  { c: '*', t: 'Bei Springflut stehen Sonne, Mond und Erde in einer Linie. Dann fällt die Flut besonders hoch aus.' },
+  { c: '*', t: 'Ein Plan, den du gut halten kannst, bringt mehr als ein perfekter, der dich stresst.' },
 ];
+let noteStep = 0, noteTold = '';
+/** Die aktuelle Notiz passt zur Phase (Ebbe/Flut, Nacht), wechselt etwa alle vier Stunden und mit jedem Antippen. */
+function floNote() {
+  const d = new Date(+now), h = d.getHours(), snap = resolve(now, state.plan);
+  const ctx = [snap && snap.mode === 'eating' ? 'e' : 'f', ...(h >= 22 || h < 5 ? ['n'] : [])];
+  const list = NOTES.filter(n => n.c === '*' || ctx.includes(n.c));
+  const slot = Math.floor((+now - d.getTimezoneOffset() * 60000) / 14400000);
+  const i = (slot + noteStep) % list.length;
+  return list[i].t;
+}
+
 const waterToday = () => state.days.water[dayKey(new Date())] || 0;
 let waterPop = false;
 const dropSvg = (on, fresh) => `<svg viewBox="0 0 24 30" class="drop${on ? ' on' : ''}${fresh ? ' new' : ''}" aria-hidden="true"><path d="M12 2C8 9 4 13 4 19a8 8 0 0 0 16 0c0-6-4-10-8-17z"/></svg>`;
@@ -2159,8 +2175,7 @@ function wMoon(c) {
     <p class="small muted">${f ? `Er füllt sich mit deiner Fastenzeit. Vollmond ist ${dayWord(c.snap.end)} um ${hhmm(c.snap.end)} Uhr.` : 'Zeit zu essen. Mit der nächsten Ebbe nimmt er wieder zu.'}</p></div></div></div>`;
 }
 function wTip() {
-  const d = new Date(), i = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000) % TIPS.length;
-  return `<div class="card wtip"><p class="eyebrow">Aus Flos Notizbuch</p><p class="tiptext">${TIPS[i]}</p></div>`;
+  return `<div class="card wtip" role="button" tabindex="0" data-tipnext aria-label="Nächste Notiz von Flo"><p class="eyebrow">Aus Flos Notizbuch</p><p class="tiptext">${floNote()}</p><p class="small muted tiphint">Antippen für die nächste Notiz</p></div>`;
 }
 function wReminders() {
   const rem = plannedReminders(new Date(), state.plan, leadMin(), 3);
@@ -2178,7 +2193,7 @@ const WIDGETS = {
   moon: { name: 'Dein Mond', desc: 'Füllt sich mit deiner Fastenzeit', icon: 'moon', html: wMoon },
   weight: { name: 'Gewichtstrend', desc: 'Mini-Kurve deines Trends', icon: 'shell', html: wWeight },
   records: { name: 'Rekorde', desc: 'Längste Ebbe, beste Serie, Stunden gesamt', icon: 'shell', html: wRecords },
-  tip: { name: 'Flos Notiz', desc: 'Jeden Tag ein kurzer Fakt', icon: 'moon', html: wTip },
+  tip: { name: 'Flos Notiz', desc: 'Flos Notiz passend zur Phase, zum Weiterblättern', icon: 'moon', html: wTip },
   reminders: { name: 'Erinnerungen', desc: 'Die nächsten drei Erinnerungen', icon: 'star', html: wReminders },
 };
 function openWidgetSheet() {
@@ -2879,12 +2894,20 @@ $('app').addEventListener('submit', async e => {
   try { await store.putWeight({ id: 'w_' + d, date: new Date(y, m - 1, dd, 8).getTime(), kg }); document.activeElement?.blur(); toast('Gewicht eingetragen'); renderView(false); floNext('gewicht', true); }
   catch (err) { toast('Gewicht nicht gespeichert'); }
 });
+function nextNote() {
+  noteStep++;
+  const slot = document.querySelector('.wslot[data-wid="tip"]'); if (slot) slot.innerHTML = wTip();
+  noteTold = floNote(); floSay(noteTold, { user: true });
+}
+$('app').addEventListener('click', e => { if (e.target.closest('[data-tipnext]')) nextNote(); });
+$('app').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest?.('[data-tipnext]')) { e.preventDefault(); nextNote(); } });
 $('app').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.flohead !== undefined) {
     const o = b.querySelector('.otter');
     if (o && !REDUCE) { o.classList.remove('happy'); void o.getBoundingClientRect(); o.classList.add('happy'); setTimeout(() => o.classList.remove('happy'), 2200); }
     if (!$('bubble').hidden && !flo.pending) { floHide(); return; }
+    if (currentView() === 'heute' && state.prefs.widgets.includes('tip') && !flo.pending && noteTold !== floNote()) { noteTold = floNote(); floSay(noteTold, { user: true }); return; }
     floNext(currentView(), false, true);
   }
   else if (b.dataset.flo) {
