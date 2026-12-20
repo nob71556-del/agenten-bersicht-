@@ -9,16 +9,16 @@ import SwiftUI
 import WidgetKit
 
 enum Tide {
-    static let night = Color(red: 0.02, green: 0.05, blue: 0.10)
-    static let deep = Color(red: 0.04, green: 0.13, blue: 0.20)
-    static let sea = Color(red: 0.06, green: 0.24, blue: 0.32)
+    static let night = Color(red: 0.039, green: 0.114, blue: 0.200)
+    static let deep = Color(red: 0.027, green: 0.098, blue: 0.165)
+    static let sea = Color(red: 0.043, green: 0.165, blue: 0.227)
     static let glow = Color(red: 0.37, green: 0.89, blue: 0.82)
     static let sky = Color(red: 0.50, green: 0.71, blue: 1.00)
     static let moon = Color(red: 0.96, green: 0.93, blue: 0.78)
-    static let coral = Color(red: 1.00, green: 0.56, blue: 0.43)
+    static let coral = Color(red: 1.00, green: 0.70, blue: 0.54)
     static let ok = Color(red: 0.55, green: 0.89, blue: 0.65)
-    static let ink = Color(red: 0.92, green: 0.96, blue: 0.95)
-    static let muted = Color(red: 0.58, green: 0.71, blue: 0.73)
+    static let ink = Color(red: 0.957, green: 0.933, blue: 0.863)
+    static let muted = Color(red: 0.616, green: 0.722, blue: 0.745)
 
     static func rounded(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font {
         .system(size: size, weight: weight, design: .rounded)

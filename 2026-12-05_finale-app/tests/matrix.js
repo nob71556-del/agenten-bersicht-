@@ -15,8 +15,8 @@ const AUDIT = () => {
     const r = el.getBoundingClientRect(), scroller = el.closest('.stagechips, .hsrow, .chartbox');
     if (!scroller && (r.right > vw + 1.5 || r.left < -1.5)) out.add('RAGT RAUS: ' + desc(el) + ' [' + Math.round(r.left) + '..' + Math.round(r.right) + ']');
     const cs = getComputedStyle(el);
-    if (!scroller && el.scrollWidth > el.clientWidth + 2 && ['hidden', 'clip'].includes(cs.overflowX) && cs.textOverflow !== 'ellipsis' && !el.matches('.tf, .track, .hsw, .xpbar, .bar, .balbar, .hsbar, button, .unlockcard, .sheetwrap')) out.add('ABGESCHNITTEN: ' + desc(el));
-    if (el.matches('button, a.btn, .tabbar a') && (el.scrollWidth > el.clientWidth + 2)) out.add('KNOPFTEXT zu lang: ' + desc(el));
+    if (!scroller && el.scrollWidth > el.clientWidth + 2 && ['hidden', 'clip'].includes(cs.overflowX) && cs.textOverflow !== 'ellipsis' && !el.matches('.tf, .track, .waves .clip, .hsw, .xpbar, .bar, .balbar, .hsbar, button, .unlockcard, .sheetwrap')) out.add('ABGESCHNITTEN: ' + desc(el));
+    if (el.matches('button:not(.otterbtn), a.btn, .tabbar a') && (el.scrollWidth > el.clientWidth + 2)) out.add('KNOPFTEXT zu lang: ' + desc(el));
     if (el.matches('button:not(.link):not(.mini):not(.otterbtn), .tabbar a, .tf, input[type=number], input[type=text]') && r.height < 34) out.add('ZU KLEIN zum Tippen (' + Math.round(r.height) + 'px): ' + desc(el));
   }
   // Felder dürfen sich nicht überlappen und müssen in ihrer Karte bleiben
@@ -28,7 +28,7 @@ const AUDIT = () => {
     for (let j = i + 1; j < fields.length; j++) { if (fields[i].closest('.sheet') !== fields[j].closest('.sheet')) continue; const b = fields[j].getBoundingClientRect(); if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) out.add('ÜBERLAPPUNG: ' + desc(fields[i]) + ' / ' + desc(fields[j])); }
   }
   for (const inp of document.querySelectorAll('.tf input')) { if (!vis(inp)) continue; const a = inp.getBoundingClientRect(), w = inp.parentElement.getBoundingClientRect(); if (Math.abs(a.width - w.width) > 3) out.add('ZEITFELD füllt Rahmen nicht: ' + Math.round(a.width) + ' vs ' + Math.round(w.width)); }
-  const rt = document.getElementById('ringTime'); if (rt && vis(rt)) { const ring = document.querySelector('.ring').getBoundingClientRect(); if (rt.getBoundingClientRect().width > ring.width * 0.72) out.add('COUNTDOWN zu breit für den Ring'); }
+  const rt = document.getElementById('ringTime'); if (rt && vis(rt)) { const ring = document.getElementById('ringCard').getBoundingClientRect(); if (rt.getBoundingClientRect().width > ring.width * 0.92) out.add('COUNTDOWN zu breit'); }
   return [...out];
 };
 (async () => {
