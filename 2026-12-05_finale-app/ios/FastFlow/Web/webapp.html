@@ -706,6 +706,11 @@ img.otter.hello, img.otter.cheer { -webkit-mask-image: linear-gradient(#000 76%,
 button.tile24 b.long { font-size: 18px; line-height: 1.25; hyphens: none; overflow-wrap: anywhere; }
 @media (max-width: 340px) { button.tile24 b.long { font-size: 15px; } }
 .sheet { overscroll-behavior-y: contain; }
+
+/* Sprechblase: Flo steht ruhig, ohne Wippen und Drehen */
+.bubble img.otter { animation: none; transform: none; }
+.bubble img.otter.happy { animation: bubbleHop .8s ease-out 1; }
+@keyframes bubbleHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } 70% { transform: translateY(0); } 85% { transform: translateY(-3px); } }
 </style>
 
 <div id="bgTide" aria-hidden="true"></div><div id="bgFlut" aria-hidden="true"></div>
