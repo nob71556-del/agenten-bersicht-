@@ -720,9 +720,16 @@ button.tile24 b.long { font-size: 18px; line-height: 1.25; hyphens: none; overfl
 .wavelo { top: 6px; }
 .wavelo img.otter { animation: floSwim 6s ease-in-out infinite; transform-origin: 50% 85%; }
 @keyframes floSwim { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(5px) rotate(1.5deg); } }
+
+/* Sterne: einzelne, ganz dezente Punkte, die unabhängig voneinander langsam funkeln */
+#bgTide::after { display: none; }
+#stars { position: fixed; inset: 0 0 38% 0; z-index: 0; pointer-events: none; }
+#stars i { position: absolute; border-radius: 50%; background: #fff; opacity: var(--o); animation: sparkle var(--d) ease-in-out var(--l) infinite; }
+#stars i.w { background: var(--moon); }
+@keyframes sparkle { 0%, 100% { opacity: calc(var(--o) * .2); } 50% { opacity: var(--o); } }
 </style>
 
-<div id="bgTide" aria-hidden="true"></div><div id="bgFlut" aria-hidden="true"></div>
+<div id="bgTide" aria-hidden="true"></div><div id="bgFlut" aria-hidden="true"></div><div id="stars" aria-hidden="true"></div>
 <div id="toastRoot"></div>
 
 <div class="splash" id="splash">
@@ -2928,7 +2935,17 @@ setInterval(() => { if (state.profile) { now = new Date(); now.setSeconds(0, 0);
 
 document.documentElement.lang = 'de';
 mountOtters();
-/* Das Meer-Canvas ist ersetzt: Hintergrundverlauf, Mond und Wellen. */
+/* Das Meer-Canvas ist ersetzt: Hintergrundverlauf, Mond und Wellen. Dazu ein paar Sterne, die einzeln und ganz leise funkeln. */
+(function buildStars() {
+  const host = $('stars'); if (!host) return;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++) {
+    const s = document.createElement('i'), size = rnd() < .2 ? 2 : 1.3;
+    s.style.cssText = `left:${(rnd() * 100).toFixed(1)}%;top:${(rnd() * 100).toFixed(1)}%;width:${size}px;height:${size}px;--o:${(0.35 + rnd() * 0.4).toFixed(2)};--d:${(3.5 + rnd() * 4.5).toFixed(1)}s;--l:-${(rnd() * 8).toFixed(1)}s`;
+    if (rnd() < .3) s.className = 'w';
+    host.appendChild(s);
+  }
+})();
 store.init();
 </script>
 </body></html>
