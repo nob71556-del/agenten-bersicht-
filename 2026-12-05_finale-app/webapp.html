@@ -710,6 +710,15 @@ button.tile24 b.long { font-size: 18px; line-height: 1.25; hyphens: none; overfl
 .bubble img.otter { animation: none; transform: none; }
 .bubble img.otter.happy { animation: bubbleHop .8s ease-out 1; }
 @keyframes bubbleHop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-8px); } 70% { transform: translateY(0); } 85% { transform: translateY(-3px); } }
+
+/* Flo schwimmt auf dem Rücken im Wasser: unteres Drittel liegt unter der vorderen Welle, er hebt und senkt sich ruhig mit dem Wasser */
+.waves { height: 112px; margin-top: 0; }
+.waves::after { top: 112px; }
+.wv.back { top: 40px; }
+.wv.front { top: 62px; height: 50px; }
+.wavelo { top: 6px; }
+.wavelo img.otter { animation: floSwim 6s ease-in-out infinite; transform-origin: 50% 85%; }
+@keyframes floSwim { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(5px) rotate(1.5deg); } }
 </style>
 
 <div id="bgTide" aria-hidden="true"></div><div id="bgFlut" aria-hidden="true"></div>
