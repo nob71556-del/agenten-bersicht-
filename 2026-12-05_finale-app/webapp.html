@@ -517,7 +517,7 @@ h3 { font-size: 19px; line-height: 1.25; font-weight: 700; }
 .card { background: var(--card); border: 1px solid var(--edge); border-radius: 24px; padding: 16px; gap: 12px; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .view-host { gap: 16px; }
 .view-host.view:not(.quiet) { animation: none; }
-.view-host.view:not(.quiet) > * { animation: rise .6s cubic-bezier(.2, .8, .2, 1) both; }
+.view-host.view:not(.quiet) > * { animation: rise .6s cubic-bezier(.2, .8, .2, 1) backwards; }
 .view-host.view:not(.quiet) > *:nth-child(2) { animation-delay: .06s; }
 .view-host.view:not(.quiet) > *:nth-child(3) { animation-delay: .12s; }
 .view-host.view:not(.quiet) > *:nth-child(4) { animation-delay: .18s; }
@@ -2577,7 +2577,7 @@ function renderView(animate = true) {
   ringFromZero = animate;
   host.innerHTML = { heute: viewHeute, plan: viewPlan, analyse: viewAnalyse, gewicht: viewGewicht, profil: viewProfil }[v]();
   mountOtters();
-  if (animate) { host.classList.remove('view'); void host.offsetWidth; host.classList.add('view'); }
+  if (animate) { host.classList.remove('view'); void host.offsetWidth; host.classList.add('view'); clearTimeout(host._vt); host._vt = setTimeout(() => host.classList.remove('view'), 1300); }
   host.classList.toggle('quiet', !animate);
   document.querySelectorAll('.tabbar a').forEach(a => { if (a.dataset.tab === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   countUp(host, !animate);
