@@ -704,6 +704,7 @@ img.otter.hello, img.otter.cheer { -webkit-mask-image: linear-gradient(#000 76%,
 .rays { opacity: .4; -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 68%); mask-image: radial-gradient(circle, #000 15%, transparent 68%); }
 button.tile24 b.long { font-size: 18px; line-height: 1.25; hyphens: none; overflow-wrap: anywhere; }
 @media (max-width: 340px) { button.tile24 b.long { font-size: 15px; } }
+.sheet { overscroll-behavior-y: contain; }
 </style>
 
 <div id="bgTide" aria-hidden="true"></div><div id="bgFlut" aria-hidden="true"></div>
@@ -1861,8 +1862,31 @@ function openSheet(html, blocking = false) {
   const o = document.createElement('div'); o.className = 'sheetwrap';
   o.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
   document.body.appendChild(o); sheetEl = o; floHide();
-  if (!blocking) o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeSheet(); });
+  if (!blocking) { o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-close]')) closeSheet(); }); sheetSwipe(o, o.firstElementChild); }
   return o.firstElementChild;
+}
+/** Wischen nach unten schließt das Fenster (nur wenn der Inhalt ganz oben steht, sonst scrollt es normal). */
+function sheetSwipe(o, sheet) {
+  let y0 = 0, dy = 0, drag = false, t0 = 0, top0 = false;
+  sheet.addEventListener('touchstart', e => { if (e.touches.length !== 1) return; y0 = e.touches[0].clientY; dy = 0; drag = false; t0 = Date.now(); top0 = sheet.scrollTop <= 0; }, { passive: true });
+  sheet.addEventListener('touchmove', e => {
+    const d = e.touches[0].clientY - y0;
+    if (!drag) { if (top0 && d > 8 && sheet.scrollTop <= 0) { drag = true; sheet.style.animation = 'none'; sheet.style.transition = 'none'; } else return; }
+    dy = Math.max(0, d); sheet.style.transform = `translateY(${dy}px)`; o.style.background = `rgba(2,8,16,${(0.6 * (1 - Math.min(1, dy / 400))).toFixed(3)})`;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const end = () => {
+    if (!drag) return; drag = false;
+    const fast = dy / Math.max(1, Date.now() - t0) > 0.6;
+    if (dy > 110 || (fast && dy > 40)) {
+      haptic('light'); sheet.style.transition = 'transform .2s ease-in'; sheet.style.transform = 'translateY(100%)'; o.style.transition = 'opacity .2s'; o.style.opacity = '0';
+      setTimeout(() => { if (sheetEl === o) closeSheet(true); else o.remove(); }, 210);
+    } else {
+      sheet.style.transition = 'transform .25s cubic-bezier(.2,.9,.25,1.1)'; sheet.style.transform = ''; o.style.background = '';
+      setTimeout(() => { sheet.style.transition = ''; }, 260);
+    }
+  };
+  sheet.addEventListener('touchend', end); sheet.addEventListener('touchcancel', end);
 }
 function closeSheet(instant = false) {
   const o = sheetEl; if (!o) return; sheetEl = null;
