@@ -726,6 +726,13 @@ button.tile24 b.long { font-size: 18px; line-height: 1.25; hyphens: none; overfl
 #stars i { position: absolute; border-radius: 50%; background: #fff; opacity: var(--o); animation: sparkle var(--d) ease-in-out var(--l) infinite; }
 #stars i.w { background: var(--moon); }
 @keyframes sparkle { 0%, 100% { opacity: calc(var(--o) * .2); } 50% { opacity: var(--o); } }
+
+/* Plan: Tagesart */
+.mode3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mode3 button { min-height: 44px; padding: 6px 4px; font-size: 14px; line-height: 1.15; border-radius: 14px; overflow-wrap: anywhere; }
+.mode3 .m-win[aria-pressed="true"] { background: rgba(246, 236, 200, .18); color: var(--moon); }
+.mode3 .m-eat[aria-pressed="true"] { background: rgba(255, 179, 138, .2); color: var(--coral); }
+.mode3 .m-fast[aria-pressed="true"] { background: rgba(95, 227, 208, .2); color: var(--glow); }
 </style>
 
 <div id="bgTide" aria-hidden="true"></div><div id="bgFlut" aria-hidden="true"></div><div id="stars" aria-hidden="true"></div>
@@ -788,7 +795,7 @@ function fastingAfter(plan, i) {
   for (let k = 1; k <= 7; k++) { const n = plan[(i + k) % 7]; if (n.enabled) return Math.max(0, k * 1440 + R.start(n) - endAbs); }
   return null;
 }
-function badge(plan, i) { const f = fastingAfter(plan, i); return f === null ? '–' : Math.round(f / 60) + ':' + R.hours(plan[i]); }
+function badge(plan, i) { if (plan[i].all) return 'Fastenpause'; const f = fastingAfter(plan, i); return f === null ? '–' : Math.round(f / 60) + ':' + R.hours(plan[i]); }
 const at = (day, m) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), Math.floor(m / 60), m % 60, 0);
 // Tages-Anpassungen: 'YYYY-MM-DD' -> { start, end } (Minuten). Ersetzt für diesen Tag die Planregel.
 let OV = {};
@@ -876,12 +883,13 @@ function validate(plan) {
   const nextOn = i => { for (let k = 1; k <= 7; k++) { const j = (i + k) % 7; if (plan[j].enabled) return j; } return -1; };
   const out = [];
   for (const i of on) {
-    const r = plan[i];
+    const r = plan[i]; if (r.all) continue;
     if (R.start(r) === R.end(r)) { out.push({ sev: 'warning', day: i, msg: `${FULL[i]}: Start und Ende sind gleich. Das ergibt 24 Stunden Essen.`, tip: `Bei ${FULL[i]} sind Start und Ende gleich, das ergibt 24 Stunden Essen. Magst du eine Endzeit wählen?` }); continue; }
     if (R.dur(r) > 720) out.push({ sev: 'info', day: i, msg: `${FULL[i]}: Essensfenster länger als 12 Stunden.`, tip: `Dein Essensfenster am ${FULL[i]} ist ${hoursText(R.dur(r))} lang. Wenn du magst, kannst du es später etwas kürzen.` });
     const p = fastingAfter(plan, i), n = nextOn(i);
-    if (p === 0) out.push({ sev: 'warning', day: i, msg: `${FULL[i]}: Fenster reicht bis in das Fenster von ${FULL[n]}. Beide werden zu einem Fenster zusammengelegt.`, tip: `Die Fenster von ${FULL[i]} und ${FULL[n]} gehen ineinander über. Ich hab sie zu einem verbunden.` });
-    else if (p !== null && p < 720) out.push({ sev: 'info', day: i, msg: `${FULL[i]}: Nur ${hoursText(p)} Pause bis ${FULL[n]}.`, tip: `Zwischen ${FULL[i]} und ${FULL[n]} liegen ${hoursText(p)} Ebbe. Mit etwas späterem Essen wird die Pause länger, wenn du magst.` });
+    if (p === 0 && plan[n].all) { /* Fastenpause am Folgetag: kein Hinweis nötig */ }
+    else if (p === 0) out.push({ sev: 'warning', day: i, msg: `${FULL[i]}: Fenster reicht bis in das Fenster von ${FULL[n]}. Beide werden zu einem Fenster zusammengelegt.`, tip: `Die Fenster von ${FULL[i]} und ${FULL[n]} gehen ineinander über. Ich hab sie zu einem verbunden.` });
+    else if (p !== null && p < 720 && !plan[n].all) out.push({ sev: 'info', day: i, msg: `${FULL[i]}: Nur ${hoursText(p)} Pause bis ${FULL[n]}.`, tip: `Zwischen ${FULL[i]} und ${FULL[n]} liegen ${hoursText(p)} Ebbe. Mit etwas späterem Essen wird die Pause länger, wenn du magst.` });
   }
   return out.sort((a, b) => (a.sev === b.sev ? a.day - b.day : a.sev === 'warning' ? -1 : 1));
 }
@@ -980,7 +988,7 @@ const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
 
 function cleanRules(p) {
   if (!Array.isArray(p) || p.length !== 7) return null;
-  const out = p.map(r => isObj(r) ? { enabled: !!r.enabled, start: Math.min(1439, Math.max(0, Math.round(num(r.start)))), end: Math.min(1439, Math.max(0, Math.round(num(r.end)))) } : null);
+  const out = p.map(r => isObj(r) && r.enabled && r.all ? { enabled: true, all: true, start: 0, end: 0 } : isObj(r) ? { enabled: !!r.enabled, start: Math.min(1439, Math.max(0, Math.round(num(r.start)))), end: Math.min(1439, Math.max(0, Math.round(num(r.end)))) } : null);
   return out.every(Boolean) ? out : null;
 }
 function cleanSession(x) {
@@ -1986,6 +1994,10 @@ async function runQuickAction(act) {
 }
 function openDaySheet() {
   const real = new Date(), day = startOfDay(real), r = state.plan[dayIdx(day)];
+  if (r.all) {
+    openSheet(`<h2>Heute anpassen</h2><p class="muted">Heute ist laut Plan Fastenpause: Du isst den ganzen Tag ohne festes Fenster. Willst du ein Zeitfenster, stelle ${FULL[dayIdx(day)]} im Plan auf „Zeitfenster“.</p><button type="button" data-close>Schließen</button>`);
+    return;
+  }
   if (!r.enabled) {
     openSheet(`<h2>Heute anpassen</h2><p class="muted">Heute ist laut Plan kein Essensfenster. Aktiviere ${FULL[dayIdx(day)]} im Plan, wenn du heute essen möchtest.</p><button type="button" data-close>Schließen</button>`);
     return;
@@ -2297,14 +2309,18 @@ function viewPlan() {
       <p class="muted small">Tipp eine Vorlage an und wähle die Uhrzeit selbst, zum Beispiel 16:8 ab 9 Uhr. Jeder Tag lässt sich danach einzeln ändern. Liegt das Ende vor dem Start, läuft das Fenster über Mitternacht.</p>
     </div>
     <div class="stack" id="planHints">${planHintsHtml()}</div>
-    ${state.plan.map((r, i) => `<div class="day${r.enabled ? '' : ' off'}" style="animation:viewIn .4s ${i * 50}ms both">
-        <div class="row between"><h3>${FULL[i]}</h3>
-          <label class="switch" title="${FULL[i]} an/aus"><input type="checkbox" id="en${i}" data-i="${i}" data-k="enabled" ${r.enabled ? 'checked' : ''} aria-label="${FULL[i]} aktiv"><span></span></label></div>
-        ${r.enabled ? `<div class="times2">
+    ${state.plan.map((r, i) => `<div class="day${r.enabled ? '' : ' off'}" style="animation:viewIn .4s ${i * 50}ms backwards">
+        <div class="row between"><h3>${FULL[i]}</h3></div>
+        <div class="mode3" role="group" aria-label="${FULL[i]}: Art des Tages">
+          <button type="button" class="m-win" data-daymode="window" data-i="${i}" aria-pressed="${r.enabled && !r.all}">Zeitfenster</button>
+          <button type="button" class="m-eat" data-daymode="eat" data-i="${i}" aria-pressed="${!!r.all}">Ganz essen</button>
+          <button type="button" class="m-fast" data-daymode="fast" data-i="${i}" aria-pressed="${!r.enabled}">Ganz fasten</button></div>
+        ${r.all ? `<p class="muted small">Fastenpause: An diesem Tag isst du ohne festes Fenster. Die Ebbe ruht von 0 bis 24 Uhr.</p>`
+        : (r.enabled ? `<div class="times2">
           <label class="field">Essen ab<span class="tf"><input type="time" id="st${i}" data-i="${i}" data-k="start" value="${fmtM(R.start(r))}"></span></label>
           <label class="field">Essen bis<span class="tf"><input type="time" id="et${i}" data-i="${i}" data-k="end" value="${fmtM(R.end(r))}"></span></label></div>
         <div class="meta" id="meta${i}">${dayMetaHtml(i)}</div>`
-        : `<p class="muted small">Kein Essensfenster – an diesem Tag ist durchgehend Ebbe.</p>`}
+        : `<p class="muted small">Ganzer Tag fasten: An diesem Tag ist durchgehend Ebbe.</p>`)}
       </div>`).join('')}
   </div>`;
 }
@@ -2851,6 +2867,17 @@ const isField = el => !!el?.matches?.('input:not([type="checkbox"]), textarea');
 document.addEventListener('focusin', e => { if (isField(e.target)) floHide(); });
 
 // Zeitfelder im Plan: live rechnen, nie das Feld schließen. Gespeichert wird beim Verlassen des Feldes.
+/* Tagesart im Plan: Zeitfenster, ganzer Tag essen (Fastenpause) oder ganzer Tag fasten */
+const planMemo = {};
+$('app').addEventListener('click', e => {
+  const b = e.target.closest('[data-daymode]'); if (!b) return;
+  const i = +b.dataset.i, r = state.plan[i], mode = b.dataset.daymode;
+  if (mode === 'eat') { if (!r.all && r.enabled && r.start !== r.end) planMemo[i] = { start: r.start, end: r.end }; state.plan[i] = { enabled: true, all: true, start: 0, end: 0 }; }
+  else if (mode === 'fast') { state.plan[i] = { enabled: false, start: r.all ? (planMemo[i]?.start ?? 720) : r.start, end: r.all ? (planMemo[i]?.end ?? 1200) : r.end }; }
+  else { const m = planMemo[i]; state.plan[i] = r.all || r.start === r.end ? { enabled: true, start: m?.start ?? 720, end: m?.end ?? 1200 } : { enabled: true, start: r.start, end: r.end }; }
+  planDirty = false; clearTimeout(planIdle); savePlanSoon(); renderView(false); haptic('light');
+  const hints = validate(state.plan); if (hints.length) floSay(`Kleiner Tipp von mir: ${hints[0].tip}`);
+});
 $('app').addEventListener('input', e => { const t = e.target; if (t.type === 'time' && t.dataset.k) planTimeInput(t); });
 $('app').addEventListener('focusout', e => { const t = e.target; if (t.type === 'time' && t.dataset.k) commitPlanTimes(); });
 $('app').addEventListener('change', async e => {
